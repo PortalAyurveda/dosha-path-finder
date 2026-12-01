@@ -4,6 +4,14 @@ import { faltamMenosDe3Dias, useAgora, useCashBlack } from "@/lib/cashBlack";
 import { samkhyaTokens } from "@/components/samkhya/tokens";
 import Relogio from "./Relogio";
 import SaldoFaixa from "./SaldoFaixa";
+import { useUser } from "@/contexts/UserContext";
+import { useMeuCashback } from "@/lib/cashBlack";
+
+/** R$ com centavos só quando o valor tem centavos. */
+const reais = (n: number) => {
+  const inteiro = Math.round(n * 100) % 100 === 0;
+  return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: inteiro ? 0 : 2, maximumFractionDigits: 2 });
+};
 
 /** Faixa fina acima do menu durante a Cash Black. */
 const FaixaCashBlack = () => {
@@ -11,17 +19,34 @@ const FaixaCashBlack = () => {
   const { pathname } = useLocation();
   const agora = useAgora(ativa);
   const ref = useRef<HTMLDivElement>(null);
+  const { user, isAnonymous } = useUser();
+  const logado = !!user && !isAnonymous;
+  const { data } = useMeuCashback(!ativa && logado);
+  const saldo = Number(data?.total) || 0;
+  const posCampanha = !ativa && logado && !!data && saldo > 0;
+  const mostra = ativa || posCampanha;
   // Informa a altura da faixa para o espaço do menu fixo e as barras que grudam abaixo dele.
   useEffect(() => {
     const raiz = document.documentElement;
     const el = ref.current;
-    if (!ativa || !el) { raiz.style.removeProperty("--cb-faixa"); return; }
+    if (!mostra || !el) { raiz.style.removeProperty("--cb-faixa"); return; }
     const aplicar = () => raiz.style.setProperty("--cb-faixa", `${el.offsetHeight}px`);
     aplicar();
     const ro = new ResizeObserver(aplicar);
     ro.observe(el);
     return () => { ro.disconnect(); raiz.style.removeProperty("--cb-faixa"); };
-  }, [ativa]);
+  }, [mostra]);
+  if (posCampanha) {
+    const cor = { color: samkhyaTokens.footerTexto };
+    return (
+      <div ref={ref} className="w-full" style={{ background: samkhyaTokens.roxoDark, color: samkhyaTokens.footerTexto }}>
+        <Link to="/usar-credito" className="block whitespace-nowrap px-3 py-1.5 text-center text-[11px] leading-tight hover:opacity-95 sm:text-xs md:text-sm">
+          <span className="md:hidden" style={cor}>Crédito disponível: {reais(saldo)} · Usar ›</span>
+          <span className="hidden md:inline" style={cor}>Você tem {reais(saldo)} de crédito até 31/05/2027 · Usar crédito ›</span>
+        </Link>
+      </div>
+    );
+  }
   if (!ativa) return null;
   const naLoja = pathname.startsWith("/samkhya");
   const reta = faltamMenosDe3Dias(fimMs, agora);
