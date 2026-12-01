@@ -1,3 +1,4 @@
+import { usePaginaInexistente } from "@/hooks/usePaginaInexistente";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -25,6 +26,8 @@ const SamkhyaProduto = () => {
   const [quemLevou, setQuemLevou] = useState<Array<{ slug: string; nome: string; preco: number; imagem: string | null; resumo: string | null; pontos?: number }>>([]);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [inexistente, setInexistente] = useState(false);
+  usePaginaInexistente(inexistente);
 
   useEffect(() => {
     if (!slug) return;
@@ -32,8 +35,9 @@ const SamkhyaProduto = () => {
     (async () => {
       setLoading(true);
       setNotFound(false);
+      setInexistente(false);
 
-      const { data: prod } = await lojaSupabase
+      const { data: prod, error: erroProd } = await lojaSupabase
         .from("produtos")
         .select(`*, produto_categorias ( categorias ( slug, nome ) )`)
         .eq("slug", slug)
@@ -44,6 +48,7 @@ const SamkhyaProduto = () => {
 
       if (!prod) {
         setNotFound(true);
+        if (!erroProd) setInexistente(true);
         setLoading(false);
         return;
       }

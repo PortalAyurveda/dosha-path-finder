@@ -40,6 +40,8 @@ interface UserContextType {
   loading: boolean;
   /** true enquanto o perfil (plano/assinatura) ainda está sendo buscado */
   profileLoading: boolean;
+  /** true enquanto a busca do teste de dosha da conta ainda não terminou. */
+  doshaLoading: boolean;
   roleLoading: boolean;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
@@ -59,9 +61,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
   const [roleLoading, setRoleLoading] = useState(true);
   const [profileLoading, setProfileLoading] = useState(true);
   const ultimoUserId = useRef(null as string | null);
+  const [doshaLoading, setDoshaLoading] = useState(false);
+  // De quem é o perfil já carregado: revalidação da mesma conta não volta a "carregando".
+  const perfilDe = useRef(null as string | null);
 
   const fetchProfile = async (userId: string) => {
-    setProfileLoading(true);
+    if (perfilDe.current !== userId) setProfileLoading(true);
     try {
       const { data, error } = await supabase
         .from("user_profiles")
@@ -71,6 +76,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
       if (!error && data) {
         setProfile(data as UserProfile);
+        perfilDe.current = userId;
       }
     } finally {
       setProfileLoading(false);
@@ -206,6 +212,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
     setUser(null);
     setSession(null);
     setProfile(null);
+    perfilDe.current = null;
     setDoshaResult(null);
     setRole(null);
     // scope: 'local' → desloga apenas neste dispositivo/navegador.
@@ -223,7 +230,10 @@ export function UserProvider({ children }: { children: ReactNode }) {
     const hydrateAuthenticatedUser = (currentUser: User) => {
       void fetchProfile(currentUser.id);
       void fetchRole(currentUser.id);
-      void fetchDoshaByEmail(currentUser.email ?? null, currentUser.id);
+      setDoshaLoading(true);
+      fetchDoshaByEmail(currentUser.email ?? null, currentUser.id)
+        .catch(() => {})
+        .finally(() => setDoshaLoading(false));
     };
 
     // Fonte ÚNICA de verdade de sessão: onAuthStateChange.
@@ -272,6 +282,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
         // não há sessão (sessão inicial resolvida sem usuário, ou signOut
         // explícito). Evita falso "deslogado" durante eventos intermediários.
         setProfile(null);
+        perfilDe.current = null;
+        setDoshaLoading(false);
         setProfileLoading(false);
         setRole(null);
         setRoleLoading(false);
@@ -293,7 +305,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
 
   return (
     <UserContext.Provider
-      value={{ user, isAnonymous: (user as any)?.is_anonymous === true, session, profile, doshaResult, role, loading, profileLoading, roleLoading, signOut, refreshProfile, claimTest, setDoshaResultFromId }}
+      value={{ user, isAnonymous: (user as any)?.is_anonymous === true, session, profile, doshaResult, role, loading, profileLoading, doshaLoading, roleLoading, signOut, refreshProfile, claimTest, setDoshaResultFromId }}
     >
       {children}
     </UserContext.Provider>

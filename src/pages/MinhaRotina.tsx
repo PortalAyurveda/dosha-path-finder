@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, lazy, Suspense } from "react";
+import { meu } from "@/lib/terapiaMeu";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -227,7 +228,7 @@ const MinhaRotina = () => {
   }, [agniInfo]);
 
   // Análise clínica (objetivos_tratamento) — mesma query usada por DiagnosticoCompleto
-  const { data: analise } = useQuery({
+  const analiseQ = useQuery({
     queryKey: ["minha-rotina-analise", user?.email],
     enabled: !!user?.email,
     queryFn: async () => {
@@ -242,6 +243,23 @@ const MinhaRotina = () => {
     },
     staleTime: 30_000,
   });
+  const analise = analiseQ.data;
+
+  // Dados do topo (orientações do terapeuta + plano da semana): a página só aparece
+  // quando responderem (ou após 3 s), para nada entrar depois empurrando o resto.
+  const indicacoesQ = useQuery({ queryKey: ["minhas-indicacoes"], queryFn: meu.indicacoes, enabled: !!user && temAcessoRotina });
+  const [indicacoesChunk, setIndicacoesChunk] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    import("@/components/terapia/meu/IndicacoesNaRotina").then(() => vivo && setIndicacoesChunk(true), () => vivo && setIndicacoesChunk(true));
+    return () => { vivo = false; };
+  }, []);
+  const [topoEsgotou, setTopoEsgotou] = useState(false);
+  useEffect(() => {
+    if (!user) return;
+    const t = window.setTimeout(() => setTopoEsgotou(true), 3000);
+    return () => window.clearTimeout(t);
+  }, [user]);
 
   const { data: testeId } = useQuery({
     queryKey: ["rotina-teste-id", doshaResult?.idPublico],
@@ -537,9 +555,14 @@ const MinhaRotina = () => {
   const [erroPecas, setErroPecas] = useState(false);
 
 
+  // Gate de login — spinner de tela inteira só na primeira carga (revalidação não desmonta).
+  const jaMontou = useRef(false);
+  const esperaPrimeira = !jaMontou.current && (loading || (user && profileLoading));
+  const topoPronto = indicacoesQ.fetchStatus === "idle" && analiseQ.fetchStatus === "idle" && indicacoesChunk;
+  if (!esperaPrimeira && user && !jaMontou.current && (topoPronto || topoEsgotou)) jaMontou.current = true;
   // Gate de login — espera também o perfil (plano/assinatura) chegar,
   // senão o assinante cairia no paywall por corrida de carregamento.
-  if (loading || (user && profileLoading)) {
+  if (esperaPrimeira || (user && temAcessoRotina && !jaMontou.current && !topoPronto && !topoEsgotou)) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
         <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />

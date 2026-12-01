@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Search } from "lucide-react";
+import { MarcaPaginaInexistente } from "@/hooks/usePaginaInexistente";
 import Seo from "@/components/Seo";
 import BannerSlot from "@/components/banners/BannerSlot";
 import { Input } from "@/components/ui/input";
@@ -72,6 +73,7 @@ export default function ClassicosObra() {
   if (!obra) {
     return (
       <main className="w-full max-w-6xl mx-auto px-4 py-20 text-center">
+        {estante.isSuccess && <MarcaPaginaInexistente />}
         <h1>Obra não encontrada</h1>
         <Link to="/textos-classicos/estante" className="mt-4 inline-block text-base text-classics hover:underline">Ver a estante</Link>
       </main>

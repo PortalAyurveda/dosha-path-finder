@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
+import { MarcaPaginaInexistente } from "@/hooks/usePaginaInexistente";
 import Seo from "@/components/Seo";
 import BannerSlot from "@/components/banners/BannerSlot";
 import { fonteDevanagari, numero, rpcClassicos } from "@/lib/classicos";
@@ -35,6 +36,7 @@ export default function ClassicosPlanta() {
   if (!planta.data) {
     return (
       <main className="w-full max-w-6xl mx-auto px-4 py-20 text-center">
+        {planta.isSuccess && <MarcaPaginaInexistente />}
         <h1>Entrada não encontrada</h1>
         <Link to="/textos-classicos/plantas" className="mt-4 inline-block text-base text-classics hover:underline">Ver a lista de A a Z</Link>
       </main>

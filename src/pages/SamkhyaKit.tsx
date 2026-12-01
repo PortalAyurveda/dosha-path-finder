@@ -1,3 +1,4 @@
+import { usePaginaInexistente } from "@/hooks/usePaginaInexistente";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -60,6 +61,8 @@ const SamkhyaKit = () => {
   const [kit, setKit] = useState<KitDetalhe | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [inexistente, setInexistente] = useState(false);
+  usePaginaInexistente(inexistente);
   const [selecoes, setSelecoes] = useState<Record<string, number>>({});
 
   useEffect(() => {
@@ -68,16 +71,19 @@ const SamkhyaKit = () => {
     (async () => {
       setLoading(true);
       setNotFound(false);
+      setInexistente(false);
       const { data, error } = await supabase.rpc("kit_detalhe" as never, { p_slug: slug } as never);
       if (cancelled) return;
       if (error || !data) {
         setNotFound(true);
+        if (!error) setInexistente(true);
         setLoading(false);
         return;
       }
       const k = (Array.isArray(data) ? data[0] : data) as KitDetalhe | null;
       if (!k) {
         setNotFound(true);
+        setInexistente(true);
         setLoading(false);
         return;
       }

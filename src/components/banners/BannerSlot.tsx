@@ -70,6 +70,22 @@ function agniTag(agni: string | null | undefined): string | null {
   return null;
 }
 
+const CHAVE_SLOT = (slot: string) => `banner_slot_tinha:${slot}`;
+function slotTinhaBanner(slot: string): boolean {
+  try {
+    return typeof window !== "undefined" && window.localStorage.getItem(CHAVE_SLOT(slot)) === "1";
+  } catch {
+    return false;
+  }
+}
+function lembrarSlot(slot: string, tinha: boolean) {
+  try {
+    window.localStorage.setItem(CHAVE_SLOT(slot), tinha ? "1" : "0");
+  } catch {
+    /* navegador sem armazenamento: segue sem memória */
+  }
+}
+
 const BannerSlot = ({ slot, className, fallback, minHeight, rotacao = "diaria", fallbackWhileLoading }: BannerSlotProps) => {
   const { user, profile, doshaResult } = useUser();
 
@@ -200,9 +216,16 @@ const BannerSlot = ({ slot, className, fallback, minHeight, rotacao = "diaria", 
 
   const alturaReservada = minHeight ?? SLOT_MIN_HEIGHT[slot] ?? DEFAULT_MIN_HEIGHT;
 
-  // Enquanto o banner não chega, o espaço já fica reservado (evita CLS).
+  // Memória por slot: só reserva espaço se na última visita havia banner aqui.
+  useEffect(() => {
+    if (bannersLoading) return;
+    lembrarSlot(slot, !!escolhido);
+  }, [bannersLoading, escolhido, slot]);
+
+  // Enquanto o banner não chega, o espaço só fica reservado se ele costuma existir (evita CLS).
   if (bannersLoading) {
     if (fallbackWhileLoading) return <>{fallback ?? null}</>;
+    if (!slotTinhaBanner(slot) || alturaReservada <= 0) return null;
     return (
       <div className={className} aria-hidden="true">
         {/* filho vazio garante que o `[&:empty]:hidden` dos slots não esconda a reserva */}

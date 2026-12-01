@@ -1,6 +1,7 @@
 import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { usePaginaInexistente } from "@/hooks/usePaginaInexistente";
 import { aplicarRedirecionamento, buscarRedirecionamento, juntarBusca } from "@/lib/redirecionamentos";
 
 const NotFound = () => {
@@ -28,13 +29,7 @@ const NotFound = () => {
   // O canonical é escrito por DOM pelo hook global useCanonical (em RoutedApp, o pai
   // desta página). Como o efeito do pai roda DEPOIS do efeito do filho, o setTimeout
   // é obrigatório: sem ele o canonical volta logo em seguida.
-  useEffect(() => {
-    const remover = () =>
-      document.querySelectorAll('link[rel="canonical"]').forEach((el) => el.remove());
-    remover();
-    const t = window.setTimeout(remover, 0);
-    return () => window.clearTimeout(t);
-  }, []);
+  usePaginaInexistente(true);
 
   if (verificando) return <div className="min-h-screen bg-muted" />;
 

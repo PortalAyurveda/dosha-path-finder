@@ -1100,7 +1100,6 @@ const MeuDosha = () => {
         )}
 
         {isVisitor && <JornadaDestaqueCard />}
-        {!isVisitor && <ConvitePesquisa />}
         {isVisitor && <BannerSlot slot="meu_dosha_meio" className="[&:empty]:hidden" />}
 
         {/* ===== TABS ===== */}
@@ -1262,6 +1261,7 @@ const MeuDosha = () => {
                 </SheetContent>
               </Sheet>
             </div>
+            <ConvitePesquisa />
             <BannerSlot slot="meu_dosha_meio" className="[&:empty]:hidden" />
             <AkashaPerguntas dosha={result.doshaprincipal || primaryDosha} />
             <ArtigosComecar dosha={result.doshaprincipal || primaryDosha} />

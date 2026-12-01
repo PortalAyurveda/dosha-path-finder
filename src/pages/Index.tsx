@@ -633,7 +633,15 @@ const orgSchema = {
 };
 
 const Index = () => {
-  const { doshaResult, user, isAnonymous, loading, refreshProfile } = useUser();
+  const { doshaResult, user, isAnonymous, loading, doshaLoading, refreshProfile } = useUser();
+  // Conta logada: espera a busca do dosha terminar (máx. 3 s) antes de escolher hero/redirecionamento.
+  const [doshaEsgotou, setDoshaEsgotou] = useState(false);
+  const esperandoDosha = !!(user && !isAnonymous && doshaLoading && !doshaResult?.idPublico);
+  useEffect(() => {
+    if (!esperandoDosha) return;
+    const t = window.setTimeout(() => setDoshaEsgotou(true), 3000);
+    return () => window.clearTimeout(t);
+  }, [esperandoDosha]);
   const isLoggedWithDosha = !!(user && !isAnonymous && doshaResult?.idPublico);
 
   useEffect(() => {
@@ -655,7 +663,7 @@ const Index = () => {
     (!!localStorage.getItem("activeDoshaId") ||
       document.cookie.includes("sb-") ||
       Object.keys(localStorage).some((k) => k.startsWith("sb-")));
-  const shouldWait = loading && hasStoredSession && !isLoggedWithDosha;
+  const shouldWait = (loading && hasStoredSession && !isLoggedWithDosha) || (esperandoDosha && !doshaEsgotou);
 
   if (!loading && user && !isAnonymous && doshaResult?.idPublico) {
     return <Navigate to={`/meu-dosha?id=${doshaResult.idPublico}`} replace />;
