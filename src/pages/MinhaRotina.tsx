@@ -55,6 +55,7 @@ import { lojaSupabase } from "@/integrations/supabase/loja-client";
 import { premiumSupabase, type ObjetivoTratamento } from "@/integrations/supabase/premium-client";
 import { cn } from "@/lib/utils";
 import { normalizarDosha } from "@/lib/dosha";
+import { getFaixa, type DoshaNome } from "@/data/doshaLevels";
 import { toast } from "@/hooks/use-toast";
 import NuggetDetalhe, { type Nugget } from "@/components/rotina/NuggetDetalhe";
 
@@ -1130,28 +1131,6 @@ const DOSHA_BADGE: Record<"Vata" | "Pitta" | "Kapha", string> = {
   Kapha: "bg-green-100 text-green-700 border-green-300",
 };
 
-const getNivel = (score: number, dosha: "Vata" | "Pitta" | "Kapha"): string => {
-  if (dosha === "Vata") {
-    if (score >= 50) return "Fixado";
-    if (score >= 36) return "Adoecido";
-    if (score >= 25) return "Acúmulo";
-    if (score >= 15) return "Normal";
-    return "Pouco";
-  }
-  if (dosha === "Pitta") {
-    if (score >= 50) return "Fixado";
-    if (score >= 41) return "Adoecido";
-    if (score >= 31) return "Acúmulo";
-    if (score >= 15) return "Normal";
-    return "Pouco";
-  }
-  if (score >= 60) return "Fixado";
-  if (score >= 51) return "Adoecido";
-  if (score >= 36) return "Acúmulo";
-  if (score >= 15) return "Normal";
-  return "Pouco";
-};
-
 const SemanaHeader = ({ agniPrincipal, analise, vata, pitta, kapha, ultimaRevisao }: SemanaHeaderProps) => {
   const v = vata ?? 0;
   const p = pitta ?? 0;
@@ -1230,7 +1209,7 @@ const SemanaHeader = ({ agniPrincipal, analise, vata, pitta, kapha, ultimaRevisa
             <div className="flex flex-wrap gap-1.5">
               {(["Vata", "Pitta", "Kapha"] as const).map((name) => {
                 const score = scores[name];
-                const nivel = getNivel(score, name);
+                const nivel = getFaixa(name.toLowerCase() as DoshaNome, score);
                 return (
                   <span
                     key={name}
@@ -2094,7 +2073,7 @@ interface ProdutoNugget {
 }
 
 const isAgravado = (score: number, dosha: "Vata" | "Pitta" | "Kapha") => {
-  const nivel = getNivel(score, dosha);
+  const nivel = getFaixa(dosha.toLowerCase() as DoshaNome, score);
   return nivel === "Acúmulo" || nivel === "Adoecido" || nivel === "Fixado";
 };
 

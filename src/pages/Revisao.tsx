@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Loader2, Minus, Plus } from "lucide-react";
@@ -9,6 +9,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import { getFaixa, type DoshaNome } from "@/data/doshaLevels";
 
 interface DoshaTeste {
   id: string;
@@ -36,6 +37,10 @@ interface RevisaoResultado {
   kaphascore_depois?: number;
   kst_antes?: string;
   kst_depois?: string;
+  vevol?: string;
+  pevol?: string;
+  kevol?: string;
+  agniEvol?: string;
   novoDosha?: string;
   agniNovo?: string;
   pesoStr?: string;
@@ -49,6 +54,7 @@ interface RevisaoResultado {
 interface Pergunta {
   id: number;
   pergunta: string;
+  opcoes?: { letra: Letra; texto: string }[] | null;
 }
 
 type Letra = "A" | "B" | "C" | "D" | "E";
@@ -77,27 +83,19 @@ const PIE_COLORS: Record<string, string> = {
   Kapha: "#9ED88B",
 };
 
-const getNivel = (score: number, dosha: "Vata" | "Pitta" | "Kapha"): string => {
-  if (dosha === "Vata") {
-    if (score >= 50) return "Fixado";
-    if (score >= 36) return "Adoecido";
-    if (score >= 25) return "Acúmulo";
-    if (score >= 15) return "Normal";
-    return "Pouco";
-  }
-  if (dosha === "Pitta") {
-    if (score >= 50) return "Fixado";
-    if (score >= 41) return "Adoecido";
-    if (score >= 31) return "Acúmulo";
-    if (score >= 15) return "Normal";
-    return "Pouco";
-  }
-  if (score >= 60) return "Fixado";
-  if (score >= 51) return "Adoecido";
-  if (score >= 36) return "Acúmulo";
-  if (score >= 15) return "Normal";
-  return "Pouco";
+const faixa = (score: number, dosha: "Vata" | "Pitta" | "Kapha") =>
+  getFaixa(dosha.toLowerCase() as DoshaNome, score);
+
+const opcoesDa = (pq: Pergunta) =>
+  Array.isArray(pq.opcoes) && pq.opcoes.length > 0 ? pq.opcoes : OPCOES;
+
+const EVOL_COR: Record<string, string> = {
+  melhorou: "text-green-700",
+  piorou: "text-red-700",
+  "ficou igual": "text-gray-500",
 };
+
+const chaveRascunho = (id: string) => `revisao-rascunho:${id}`;
 
 const DOSHA_BADGE: Record<"Vata" | "Pitta" | "Kapha", string> = {
   Vata: "bg-blue-100 text-blue-700 border-blue-300",
@@ -143,26 +141,18 @@ const Revisao = () => {
     return () => clearTimeout(t);
   }, [ultimaRevisao]);
 
-  const fetchUltimaRevisao = useCallback(async (email: string) => {
-    const { data } = await supabase
-      .from("reteste_sessao" as any)
-      .select("resultado")
-      .eq("user_email", email)
-      .eq("status", "concluido")
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const res = (data as any)?.resultado as RevisaoResultado | undefined;
-    setUltimaRevisao(res ?? null);
-  }, []);
-
-  const loadAll = useCallback(async (email: string) => {
-    const [testeRes, ultimaRes, andamentoRes, pesoRes] = await Promise.all([
+  const loadAll = useCallback(async (emailRaw: string, userId?: string) => {
+    const email = emailRaw.toLowerCase();
+    const filtroConta = userId
+      ? `user_id.eq.${userId},email.eq."${email}"`
+      : `email.eq."${email}"`;
+    const [testeRes, ultimaRes, andamentoRes] = await Promise.all([
       supabase
         .from("doshas_registros")
-        .select('id, "idPublico", nome, vatascore, pittascore, kaphascore, "agniPrincipal", doshaprincipal, created_at')
-        .eq("email", email)
-        .eq("tipo", "teste")
+        .select('id, "idPublico", nome, vatascore, pittascore, kaphascore, "agniPrincipal", doshaprincipal, created_at, peso')
+        .in("tipo", ["teste", "reteste"])
+        .is("criado_por", null)
+        .or(filtroConta)
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle(),
@@ -182,14 +172,6 @@ const Revisao = () => {
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle(),
-      supabase
-        .from("doshas_registros")
-        .select("peso")
-        .eq("email", email)
-        .eq("tipo", "teste")
-        .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle(),
     ]);
 
     if (testeRes.data) setTeste(testeRes.data as DoshaTeste);
@@ -197,7 +179,7 @@ const Revisao = () => {
     const ultRes = (ultimaRes.data as any)?.resultado as RevisaoResultado | undefined;
     setUltimaRevisao(ultRes ?? null);
 
-    const pesoVal = (pesoRes.data as any)?.peso;
+    const pesoVal = (testeRes.data as any)?.peso;
     setPesoOriginal(pesoVal != null && String(pesoVal).trim() !== "" ? String(pesoVal) : null);
 
     const sess = andamentoRes.data as any;
@@ -223,7 +205,7 @@ const Revisao = () => {
 
     let cancelled = false;
     (async () => {
-      await loadAll(user.email!);
+      await loadAll(user.email!, user.id);
       if (cancelled) return;
       setLoading(false);
     })();
@@ -231,7 +213,33 @@ const Revisao = () => {
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user?.email, loadAll]);
+  }, [authLoading, user?.email, user?.id, loadAll]);
+
+  // Rascunho das respostas no sessionStorage, ligado à sessão
+  const restauradoPara = useRef<string | null>(null);
+  useEffect(() => {
+    if (flow !== "form" || !sessaoId || restauradoPara.current === sessaoId) return;
+    restauradoPara.current = sessaoId;
+    try {
+      const raw = sessionStorage.getItem(chaveRascunho(sessaoId));
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (d && typeof d.respostas === "object") setRespostas(d.respostas);
+      if (typeof d?.pesoDelta === "number") setPesoDelta(d.pesoDelta);
+    } catch {
+      /* rascunho inválido: ignora */
+    }
+  }, [flow, sessaoId]);
+  useEffect(() => {
+    if (flow !== "form" || !sessaoId || restauradoPara.current !== sessaoId) return;
+    try {
+      sessionStorage.setItem(chaveRascunho(sessaoId), JSON.stringify({ respostas, pesoDelta }));
+    } catch {
+      /* armazenamento indisponível */
+    }
+  }, [flow, sessaoId, respostas, pesoDelta]);
+
+  const enviandoRef = useRef(false);
 
   const callWebhook = async (body: Record<string, unknown>) => {
     const isCalcular = body?.action === "calcular";
@@ -257,7 +265,7 @@ const Revisao = () => {
         // Timeout de 60s — n8n pode ter completado mesmo assim.
         // Aguarda 2s e busca o resultado direto do banco.
         await new Promise((r) => setTimeout(r, 2000));
-        if (user?.email) await loadAll(user.email);
+        if (user?.email) await loadAll(user.email, user.id);
         return null;
       }
       throw e;
@@ -310,7 +318,9 @@ const Revisao = () => {
   };
 
   const handleEnviarRevisao = async () => {
-    if (!user?.email) return;
+    if (!user?.email || enviandoRef.current) return;
+    enviandoRef.current = true;
+    const sessaoEnviada = sessaoId;
     setErro(null);
     const prev = flow;
     setFlow("calcular_loading");
@@ -334,11 +344,16 @@ const Revisao = () => {
       setRespostas({});
       setPesoDelta(0);
       setSinteseNova("");
-      await loadAll(user.email);
+      if (sessaoEnviada) {
+        try { sessionStorage.removeItem(chaveRascunho(sessaoEnviada)); } catch { /* ignora */ }
+      }
+      await loadAll(user.email, user.id);
     } catch (e) {
       console.error(e);
       setErro("Erro ao processar. Tente novamente.");
       setFlow(prev);
+    } finally {
+      enviandoRef.current = false;
     }
   };
 
@@ -346,8 +361,8 @@ const Revisao = () => {
     setPesoDelta((v) => Math.max(-20, Math.min(20, v + delta)));
   };
 
-  const todasRespondidas =
-    perguntas.length > 0 && Object.keys(respostas).length === perguntas.length;
+  const faltam = perguntas.filter((pq) => !respostas[pq.id]).length;
+  const todasRespondidas = perguntas.length > 0 && faltam === 0;
 
   if (authLoading) {
     return (
@@ -453,7 +468,7 @@ const Revisao = () => {
                       ] as ["Vata" | "Pitta" | "Kapha", number, number][]
                     ).map(([name, antes, depois]) => {
                       const score = showDepois ? depois : antes;
-                      const nivel = getNivel(score, name);
+                      const nivel = faixa(score, name);
                       const grey = hasRev && !showDepois;
                       const label = hasRev && showDepois && antes !== depois
                         ? `${name} ${antes}→${depois} · ${nivel}`
@@ -462,7 +477,7 @@ const Revisao = () => {
                         <span
                           key={name}
                           className={cn(
-                            "text-[10px] px-2 py-0.5 rounded-full border font-semibold transition-all duration-700",
+                            "text-[13px] px-2 py-0.5 rounded-full border font-semibold transition-all duration-700",
                             grey
                               ? "bg-muted text-muted-foreground border-border opacity-70"
                               : DOSHA_BADGE[name]
@@ -504,47 +519,53 @@ const Revisao = () => {
                       {
                         title: "Antes",
                         scores: [
-                          ["Vata", ultimaRevisao.vatascore_antes ?? 0, ultimaRevisao.vst_antes],
-                          ["Pitta", ultimaRevisao.pittascore_antes ?? 0, ultimaRevisao.pst_antes],
-                          ["Kapha", ultimaRevisao.kaphascore_antes ?? 0, ultimaRevisao.kst_antes],
+                          ["Vata", ultimaRevisao.vatascore_antes ?? 0, undefined],
+                          ["Pitta", ultimaRevisao.pittascore_antes ?? 0, undefined],
+                          ["Kapha", ultimaRevisao.kaphascore_antes ?? 0, undefined],
                         ] as ["Vata" | "Pitta" | "Kapha", number, string | undefined][],
                       },
                       {
                         title: "Agora",
                         scores: [
-                          ["Vata", ultimaRevisao.vatascore_depois ?? 0, ultimaRevisao.vst_depois],
-                          ["Pitta", ultimaRevisao.pittascore_depois ?? 0, ultimaRevisao.pst_depois],
-                          ["Kapha", ultimaRevisao.kaphascore_depois ?? 0, ultimaRevisao.kst_depois],
+                          ["Vata", ultimaRevisao.vatascore_depois ?? 0, ultimaRevisao.vevol],
+                          ["Pitta", ultimaRevisao.pittascore_depois ?? 0, ultimaRevisao.pevol],
+                          ["Kapha", ultimaRevisao.kaphascore_depois ?? 0, ultimaRevisao.kevol],
                         ] as ["Vata" | "Pitta" | "Kapha", number, string | undefined][],
                       },
                       {
                         title: "Próximo objetivo",
                         scores: [
-                          ["Vata", ultimaRevisao.metaV, "Meta"],
-                          ["Pitta", ultimaRevisao.metaP, "Meta"],
-                          ["Kapha", ultimaRevisao.metaK, "Meta"],
-                        ] as ["Vata" | "Pitta" | "Kapha", number | undefined, string][],
+                          ["Vata", ultimaRevisao.metaV, undefined],
+                          ["Pitta", ultimaRevisao.metaP, undefined],
+                          ["Kapha", ultimaRevisao.metaK, undefined],
+                        ] as ["Vata" | "Pitta" | "Kapha", number | undefined, string | undefined][],
                       },
                     ] as const
                   ).map((col) => (
-                    <div key={col.title} className="rounded-lg border border-border bg-muted/30 p-2 space-y-1.5">
+                    <div key={col.title} className="rounded-lg border border-border bg-muted/30 p-1.5 sm:p-2 space-y-1.5">
                       <p className="text-[10px] uppercase tracking-wide text-muted-foreground text-center font-semibold">
                         {col.title}
                       </p>
-                      {col.scores.map(([name, score, status]) => {
+                      {col.scores.map(([name, score, evol]) => {
                         const s = score ?? 0;
-                        const st = status ?? getNivel(s, name);
+                        const st = faixa(s, name);
+                        const ev = typeof evol === "string" ? evol.trim().toLowerCase() : "";
                         return (
                           <div
                             key={name}
                             className={cn(
-                              "rounded-md border px-2 py-1 text-center",
+                              "rounded-md border px-1 py-1.5 text-center",
                               DOSHA_BADGE[name]
                             )}
                           >
-                            <p className="text-[10px] font-bold uppercase tracking-wide leading-none">{name}</p>
-                            <p className="text-xs font-semibold leading-none mt-0.5">{s}</p>
-                            <p className="text-[10px] opacity-80 leading-none mt-0.5">{st}</p>
+                            <p className="text-[13px] font-bold uppercase tracking-wide leading-none">{name}</p>
+                            <p className="text-xl font-bold leading-none mt-1">{s}</p>
+                            <p className="text-[13px] opacity-80 leading-none mt-1">{st}</p>
+                            {ev && (
+                              <p className={cn("text-[13px] font-semibold leading-none mt-1 bg-white/70 rounded px-1 py-0.5", EVOL_COR[ev] ?? "text-gray-500")}>
+                                {ev}
+                              </p>
+                            )}
                           </div>
                         );
                       })}
@@ -666,7 +687,7 @@ const Revisao = () => {
                         {idx + 1}. {pq.pergunta}
                       </p>
                       <div className="space-y-2">
-                        {OPCOES.map((o) => {
+                        {opcoesDa(pq).map((o) => {
                           const selected = respostas[pq.id] === o.letra;
                           return (
                             <button
@@ -682,7 +703,7 @@ const Revisao = () => {
                                   : "border-border bg-card hover:border-primary/40"
                               )}
                             >
-                              {o.letra}) {o.texto}
+                              {o.texto}
                             </button>
                           );
                         })}
@@ -722,7 +743,16 @@ const Revisao = () => {
                     </div>
                   </div>
 
-                  <Button onClick={handleEnviarRevisao} disabled={!todasRespondidas} className="w-full">
+                  {faltam > 0 && (
+                    <p className="text-sm text-muted-foreground text-center">
+                      {faltam === 1 ? "Falta 1 pergunta" : `Faltam ${faltam} perguntas`}
+                    </p>
+                  )}
+                  <Button
+                    onClick={handleEnviarRevisao}
+                    disabled={!todasRespondidas || flow !== "form"}
+                    className="w-full"
+                  >
                     Enviar revisão
                   </Button>
                 </div>
