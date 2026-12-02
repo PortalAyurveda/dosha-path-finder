@@ -1186,6 +1186,22 @@ export type Database = {
         }
         Relationships: []
       }
+      _bkp_revisao_maria_20261202: {
+        Row: {
+          dado: Json | null
+          t: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          dado?: Json | null
+          t?: string | null
+        }
+        Update: {
+          dado?: Json | null
+          t?: string | null
+        }
+        Relationships: []
+      }
       _bkp_rotinas_cardapio_20261127: {
         Row: {
           created_at: string | null
