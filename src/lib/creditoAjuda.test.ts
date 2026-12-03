@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cabemPrimeiro, cpfValido, faltaParaContinuar, marcarDoCarrinho } from "./creditoAjuda";
+import { cabemPrimeiro, cpfValido, faltaEntregaCredito, faltaParaContinuar, marcarDoCarrinho } from "./creditoAjuda";
 
 describe("crédito: regras da página", () => {
   it("valida CPF pelos dígitos", () => {
@@ -35,4 +35,16 @@ describe("faltaParaContinuar — UF válida", () => {
   const base = { algoEscolhido: true, temProdutos: true, cep: "01001000", rua: "Rua A", numero: "1", bairro: "Centro", cidade: "Rio", frete: true, nome: "Ana Souza", cpf: "52998224725", whats: "11999998888" };
   it("recusa sigla inexistente como RI", () => { expect(faltaParaContinuar({ ...base, uf: "RI" })).toEqual(["UF válida"]); });
   it("aceita RJ e rj", () => { expect(faltaParaContinuar({ ...base, uf: "RJ" })).toEqual([]); expect(faltaParaContinuar({ ...base, uf: "rj" })).toEqual([]); });
+});
+
+describe("barra fixa — o que conta como entrega", () => {
+  const base = { algoEscolhido: true, temProdutos: true, cep: "01001000", rua: "Rua A", numero: "1", bairro: "Centro", cidade: "Rio", frete: true, nome: "Ana Souza", cpf: "52998224725", whats: "11999998888" };
+  it("UF inválida sozinha faz a barra oferecer Preencher entrega", () => {
+    const f = faltaParaContinuar({ ...base, uf: "RI" });
+    expect(f).toEqual(["UF válida"]);
+    expect(faltaEntregaCredito(f)).toBe(true);
+  });
+  it("sem pendências a barra não oferece Preencher entrega", () => {
+    expect(faltaEntregaCredito(faltaParaContinuar({ ...base, uf: "RJ" }))).toBe(false);
+  });
 });

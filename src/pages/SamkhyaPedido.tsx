@@ -245,7 +245,7 @@ const SamkhyaPedido = () => {
             <div className="space-y-6">
               {aguardandoPix && (
                 <section className="rounded-lg border-2 p-5 bg-white" style={{ borderColor: samkhyaTokens.ouro, color: samkhyaTokens.texto }}>
-                  <p className="text-xl md:text-2xl font-bold" style={{ color: samkhyaTokens.roxo, fontFamily: samkhyaTokens.fonteTitulo }}>
+                  <p className="text-[22px] md:text-2xl font-bold" style={{ color: samkhyaTokens.roxo }}>
                     Falta pagar {fmtBRL(Number(pedido.total))} para enviar o pedido.
                   </p>
                   {pagoCredito && <p className="mt-2 text-base">Você pode pagar o Pix abaixo ou voltar e retirar um produto.</p>}

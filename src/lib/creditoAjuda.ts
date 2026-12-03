@@ -47,6 +47,10 @@ export function faltaParaContinuar(p: Pendencias): string[] {
   return f;
 }
 
+/** Os campos cuja falta faz a barra fixa mostrar "Preencher entrega". */
+export const CAMPOS_ENTREGA = ["CEP", "rua", "número", "bairro", "cidade", "UF", "UF válida", "opção de frete", "nome completo", "CPF válido", "WhatsApp com DDD"];
+export const faltaEntregaCredito = (falta: string[]) => falta.some((f) => CAMPOS_ENTREGA.includes(f));
+
 export type ItemCarrinhoCredito = { key: string; slug: string; quantidade: number; escolhas?: Record<string, number> };
 /** Marca, na ordem do carrinho, cada item que ainda couber no crédito (as unidades que couberem). */
 export function marcarDoCarrinho(

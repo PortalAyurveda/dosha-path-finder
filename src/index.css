@@ -399,3 +399,18 @@ body {
 .akasha-scroll::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--akasha) / 0.55);
 }
+
+/* Akasha: sobe quando existe uma barra fixa na base da tela (ex.: "Usar meu crédito") */
+.akasha-flutuante { --akasha-base: 1rem; }
+.akasha-painel { --akasha-base: 70px; }
+@media (min-width: 640px) {
+  .akasha-flutuante { --akasha-base: 1.5rem; }
+  .akasha-painel { --akasha-base: 76px; }
+}
+body.com-barra-credito .akasha-flutuante {
+  bottom: calc(var(--akasha-base) + var(--barra-credito-altura, 0px));
+}
+body.com-barra-credito .akasha-painel {
+  bottom: calc(var(--akasha-base) + var(--barra-credito-altura, 0px));
+  max-height: calc(100dvh - 90px - var(--barra-credito-altura, 0px));
+}

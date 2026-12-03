@@ -14,7 +14,7 @@ import { samkhyaTokens as t } from "@/components/samkhya/tokens";
 import { cartoesAssinatura, dataBR, linhaAssinatura, NOME_PLANO, somarMeses, totalPlano, type PlanoCredito, type StatusAssinatura } from "@/lib/creditoAssinatura";
 import ComoFuncionaCredito from "@/components/cashblack/ComoFuncionaCredito";
 import { useCart } from "@/contexts/CartContext";
-import { CARRINHO_CREDITO_KEY, cabemPrimeiro, cpfValido, faltaParaContinuar, marcarDoCarrinho, type ItemCarrinhoCredito } from "@/lib/creditoAjuda";
+import { CARRINHO_CREDITO_KEY, cabemPrimeiro, cpfValido, faltaEntregaCredito, faltaParaContinuar, marcarDoCarrinho, type ItemCarrinhoCredito } from "@/lib/creditoAjuda";
 import KitEscolhas, { escolhasPadrao, rotuloEscolhas, type EscolhaGrupo } from "@/components/samkhya/KitEscolhas";
 
 type CursoCredito = { id: string; slug: string; titulo: string; capa_url: string | null; preco: number | null; acesso_meses: number | null; acesso_ate: string | null };
@@ -233,6 +233,29 @@ const UsarCredito = () => {
     return () => window.clearTimeout(id);
   }, [params.get("t"), params.get("do"), params.get("aba"), total > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Barra fixa na base: o botão flutuante da Akasha sobe para não cobrir o botão da barra
+  const barraRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const medir = () => {
+      const h = barraRef.current?.getBoundingClientRect().height ?? 0;
+      if (h > 0) {
+        document.body.style.setProperty("--barra-credito-altura", `${Math.round(h)}px`);
+        document.body.classList.add("com-barra-credito");
+      } else {
+        document.body.style.removeProperty("--barra-credito-altura");
+        document.body.classList.remove("com-barra-credito");
+      }
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    if (barraRef.current) ro.observe(barraRef.current);
+    return () => {
+      ro.disconnect();
+      document.body.style.removeProperty("--barra-credito-altura");
+      document.body.classList.remove("com-barra-credito");
+    };
+  }, [valorLeva > 0]);
+
   if (!loading && !logado) return <Navigate to={`/entrar?redirect=${encodeURIComponent("/usar-credito" + (params.toString() ? `?${params}` : ""))}`} replace />;
 
   const escolherLoja = async (i: ItemLoja) => {
@@ -393,11 +416,16 @@ const UsarCredito = () => {
 
   const algoEscolhido = escolhidos.length > 0 || !!plano || itensEscolhidos.length > 0;
   const falta = faltaParaContinuar({ algoEscolhido, temProdutos: itensEscolhidos.length > 0, cep: end.cep, rua: end.logradouro, numero: end.numero, bairro: end.bairro, cidade: end.cidade, uf: end.estado, frete: !!frete, nome: receb.nome, cpf: receb.cpf, whats: receb.whats });
-  const CAMPOS_ENTREGA = ["CEP", "rua", "número", "bairro", "cidade", "UF", "opção de frete", "nome completo", "CPF válido", "WhatsApp com DDD"];
-  const faltaEntrega = falta.some((f) => CAMPOS_ENTREGA.includes(f));
+  const faltaEntrega = faltaEntregaCredito(falta);
   const irParaEntrega = () => {
-    if (falta.some((f) => ["CEP", "rua", "número", "bairro", "cidade", "UF"].includes(f))) setTrocando(true);
-    document.getElementById("entrega-credito")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (falta.some((f) => ["CEP", "rua", "número", "bairro", "cidade", "UF", "UF válida"].includes(f))) setTrocando(true);
+    const soUf = falta.length === 1 && falta[0] === "UF válida";
+    window.setTimeout(() => {
+      const alvo = document.getElementById(soUf ? "campo-estado" : "entrega-credito");
+      if (!alvo) return;
+      alvo.focus({ preventScroll: true });
+      alvo.scrollIntoView({ behavior: "smooth", block: soUf ? "center" : "start" });
+    }, 60);
   };
   const podeUsar = algoEscolhido && falta.length === 0;
   const temQuePagar = !!frete && itensEscolhidos.length > 0 && totalAPagar > 0;
@@ -418,7 +446,7 @@ const UsarCredito = () => {
   );
   const campo = (k: keyof End, rotulo: string, cls = "") => (
     <label className={`block text-xs ${cls}`}>{rotulo}
-      <input value={end[k]} onChange={(e) => {
+      <input id={`campo-${k}`} value={end[k]} onChange={(e) => {
         if (k === "cep" && so(e.target.value) !== so(end.cep)) cepMudou.current = true;
         setEnd({ ...end, [k]: e.target.value });
       }} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-base" style={{ borderColor: t.cardBorder }} />
@@ -628,7 +656,7 @@ const UsarCredito = () => {
         </aside>
       </div>
       {valorLeva > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t pl-4 pr-20 pt-3 lg:hidden" style={{ background: t.fundo, borderColor: t.cardBorder, paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+        <div ref={barraRef} className="fixed inset-x-0 bottom-0 z-40 border-t px-4 pt-3 lg:hidden" style={{ background: t.fundo, borderColor: t.cardBorder, paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
           {falta.length > 0 && <p className="mb-2 text-xs font-semibold" style={{ color: t.roxoDark }}>Para continuar, falta: {falta.join(", ")}</p>}
           <div className="flex items-center justify-between gap-3">
           <span className="text-sm font-semibold">Você leva: <span className="whitespace-nowrap">{brl(valorLeva)}</span></span>
