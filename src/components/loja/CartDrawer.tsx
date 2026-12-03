@@ -822,6 +822,8 @@ const CartDrawer = () => {
                 })}
               </ul>
 
+              <div className="pt-4"><CreditoNoCarrinho /></div>
+
               <div className="pt-4 border-t" style={{ borderColor: samkhyaTokens.cardBorder }}>
                 <Label className="text-sm" style={{ color: samkhyaTokens.texto }}>
                   Calcular frete

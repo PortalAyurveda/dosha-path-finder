@@ -22,8 +22,7 @@ const ComoFuncionaCredito = () => {
   return (
     <section className="mt-4 rounded-2xl border bg-white p-5" style={{ borderColor: t.cardBorder, fontFamily: t.fonteCorpo }}>
       <h2 className="font-serif text-xl font-bold" style={{ color: t.roxo }}>Como funciona seu crédito</h2>
-      <h3 className="mt-3 font-semibold" style={{ color: t.roxoDark }}>{primeira.assunto}</h3>
-      <p className="mt-1 whitespace-pre-line text-base leading-relaxed">{primeira.resposta_curta}</p>
+      <p className="mt-3 whitespace-pre-line text-base leading-relaxed">{primeira.resposta_curta}</p>
       {resto.length > 0 && (
         <details className="group/duvida mt-4 border-t" style={{ borderColor: t.cardBorder }}>
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 font-semibold [&::-webkit-details-marker]:hidden" style={{ color: t.roxo }}>

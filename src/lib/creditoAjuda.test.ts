@@ -23,3 +23,10 @@ describe("crédito: regras da página", () => {
     expect(r).toEqual({ a: { qtd: 3, key: "a", escolhas: undefined }, c: { qtd: 1, key: "c", escolhas: undefined } });
   });
 });
+
+describe("faltaParaContinuar — bairro, cidade e UF", () => {
+  it("cita bairro, cidade e UF vazios", () => {
+    const f = faltaParaContinuar({ algoEscolhido: true, temProdutos: true, cep: "01001000", rua: "Rua A", numero: "1", bairro: "", cidade: " ", uf: "", frete: true, nome: "Ana Souza", cpf: "52998224725", whats: "11999998888" });
+    expect(f).toEqual(["bairro", "cidade", "UF"]);
+  });
+});

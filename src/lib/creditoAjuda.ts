@@ -26,7 +26,7 @@ export function cabemPrimeiro<T extends { preco: number }>(itens: T[], limite: n
 }
 
 export type Pendencias = {
-  algoEscolhido: boolean; temProdutos: boolean; cep: string; rua: string; numero: string;
+  algoEscolhido: boolean; temProdutos: boolean; cep: string; rua: string; numero: string; bairro?: string; cidade?: string; uf?: string;
   frete: boolean; nome: string; cpf: string; whats: string;
 };
 /** Lista do que falta para o botão "Usar meu crédito" ligar. */
@@ -36,6 +36,9 @@ export function faltaParaContinuar(p: Pendencias): string[] {
   if (so(p.cep).length !== 8) f.push("CEP");
   if (!p.rua.trim()) f.push("rua");
   if (!p.numero.trim()) f.push("número");
+  if (p.bairro !== undefined && !p.bairro.trim()) f.push("bairro");
+  if (p.cidade !== undefined && !p.cidade.trim()) f.push("cidade");
+  if (p.uf !== undefined && !p.uf.trim()) f.push("UF");
   if (!p.frete) f.push("opção de frete");
   if (!nomeCompleto(p.nome)) f.push("nome completo");
   if (!cpfValido(p.cpf)) f.push("CPF válido");

@@ -44,6 +44,7 @@ const UsarCredito = () => {
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [liberados, setLiberados] = useState<{ itens: ItemLiberado[]; sobra: number } | null>(null);
+  const [cepErro, setCepErro] = useState<string | null>(null);
   const [end, setEnd] = useState<End>({ cep: "", logradouro: "", numero: "", complemento: "", bairro: "", cidade: "", estado: "" });
   const [trocando, setTrocando] = useState(false);
   const [fretes, setFretes] = useState<Frete[]>([]);
@@ -199,6 +200,30 @@ const UsarCredito = () => {
     }, 500);
     return () => { cancel = true; window.clearTimeout(id); };
   }, [chaveFrete, tentativa]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const c = so(end.cep);
+    if (c.length !== 8) { setCepErro(null); return; }
+    let cancelado = false;
+    const aviso = "Não conseguimos encontrar esse CEP automaticamente. Preencha rua, bairro, cidade e estado manualmente.";
+    (async () => {
+      try {
+        const r = await fetch(`https://viacep.com.br/ws/${c}/json/`);
+        const d = await r.json();
+        if (cancelado) return;
+        if (d.erro) { setCepErro(aviso); return; }
+        setCepErro(null);
+        setEnd((prev) => ({ ...prev, logradouro: prev.logradouro || d.logradouro || "", bairro: prev.bairro || d.bairro || "", cidade: d.localidade || prev.cidade, estado: d.uf || prev.estado }));
+      } catch { if (!cancelado) setCepErro(aviso); }
+    })();
+    return () => { cancelado = true; };
+  }, [end.cep]);
+
+  useEffect(() => {
+    if (params.get("do") !== "carrinho" && params.get("aba") !== "samkhya") return;
+    const id = window.setTimeout(() => document.getElementById("abas-credito")?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
+    return () => window.clearTimeout(id);
+  }, [params.get("t"), params.get("do"), params.get("aba"), total > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!loading && !logado) return <Navigate to={`/entrar?redirect=${encodeURIComponent("/usar-credito" + (params.toString() ? `?${params}` : ""))}`} replace />;
 
@@ -359,7 +384,13 @@ const UsarCredito = () => {
   }
 
   const algoEscolhido = escolhidos.length > 0 || !!plano || itensEscolhidos.length > 0;
-  const falta = faltaParaContinuar({ algoEscolhido, temProdutos: itensEscolhidos.length > 0, cep: end.cep, rua: end.logradouro, numero: end.numero, frete: !!frete, nome: receb.nome, cpf: receb.cpf, whats: receb.whats });
+  const falta = faltaParaContinuar({ algoEscolhido, temProdutos: itensEscolhidos.length > 0, cep: end.cep, rua: end.logradouro, numero: end.numero, bairro: end.bairro, cidade: end.cidade, uf: end.estado, frete: !!frete, nome: receb.nome, cpf: receb.cpf, whats: receb.whats });
+  const CAMPOS_ENTREGA = ["CEP", "rua", "número", "bairro", "cidade", "UF", "opção de frete", "nome completo", "CPF válido", "WhatsApp com DDD"];
+  const faltaEntrega = falta.some((f) => CAMPOS_ENTREGA.includes(f));
+  const irParaEntrega = () => {
+    if (falta.some((f) => ["CEP", "rua", "número", "bairro", "cidade", "UF"].includes(f))) setTrocando(true);
+    document.getElementById("entrega-credito")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   const podeUsar = algoEscolhido && falta.length === 0;
   const AvisoFalta = falta.length > 0 ? <p className="text-sm font-semibold" style={{ color: t.roxoDark }}>Para continuar, falta: {falta.join(", ")}</p> : null;
   const temCredito = total > 0;
@@ -383,7 +414,7 @@ const UsarCredito = () => {
       {QuadroSaldoTopo}
       <ComoFuncionaCredito />
       {temCredito && (
-        <div className="mt-6 inline-flex rounded-full p-1" style={{ background: t.roxoLight }} role="tablist">
+        <div id="abas-credito" className="mt-6 inline-flex scroll-mt-28 rounded-full p-1" style={{ background: t.roxoLight }} role="tablist">
           {(["portal", "samkhya"] as const).map((a) => (
             <button key={a} role="tab" aria-selected={aba === a} type="button" onClick={() => setAba(a)}
               className="min-h-11 rounded-full px-5 text-sm font-semibold"
@@ -497,7 +528,7 @@ const UsarCredito = () => {
           </div>
 
           {itensEscolhidos.length > 0 && (
-            <div className="rounded-2xl border bg-white p-5" style={{ borderColor: t.cardBorder }}>
+            <div id="entrega-credito" className="scroll-mt-24 rounded-2xl border bg-white p-5" style={{ borderColor: t.cardBorder }}>
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-semibold" style={{ color: t.roxo }}>Endereço de entrega</h3>
                 {!trocando && <button type="button" onClick={() => setTrocando(true)} className="min-h-11 px-2 text-sm font-semibold underline" style={{ color: t.roxo }}>Trocar</button>}
@@ -516,6 +547,7 @@ const UsarCredito = () => {
                 <p className="mt-2 text-sm">{end.logradouro}, {end.numero}{end.complemento ? ` · ${end.complemento}` : ""}<br />{end.bairro} · {end.cidade}/{end.estado} · CEP {end.cep}</p>
               )}
               {!cepOk && <p className="mt-2 text-xs text-destructive">Informe o CEP.</p>}
+              {cepErro && <p className="mt-2 text-xs text-destructive">{cepErro}</p>}
               {calculando && <p className="mt-3 text-sm">Calculando frete…</p>}
               {!calculando && erroFrete && (
                 <div className="mt-3 rounded-lg border p-3 text-sm" style={{ borderColor: t.cardBorder }}>
@@ -570,7 +602,9 @@ const UsarCredito = () => {
           {falta.length > 0 && <p className="mb-2 text-xs font-semibold" style={{ color: t.roxoDark }}>Para continuar, falta: {falta.join(", ")}</p>}
           <div className="flex items-center justify-between gap-3">
           <span className="text-sm font-semibold">Você leva: <span className="whitespace-nowrap">{brl(valorLeva)}</span></span>
-          <button type="button" disabled={!podeUsar || enviando} onClick={usar} className="min-h-12 shrink-0 whitespace-nowrap rounded-full px-4 font-semibold disabled:opacity-50" style={{ background: t.ouro, color: "#fff" }}>Usar meu crédito</button>
+          {faltaEntrega ? (
+            <button type="button" onClick={irParaEntrega} className="min-h-12 shrink-0 whitespace-nowrap rounded-full border-2 px-4 font-semibold" style={{ borderColor: t.roxo, color: t.roxo, background: "#fff" }}>Preencher entrega</button>
+          ) : <button type="button" disabled={!podeUsar || enviando} onClick={usar} className="min-h-12 shrink-0 whitespace-nowrap rounded-full px-4 font-semibold disabled:opacity-50" style={{ background: t.ouro, color: "#fff" }}>Usar meu crédito</button>}
           </div>
         </div>
       )}
