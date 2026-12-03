@@ -114,3 +114,4 @@
 
 - [x] Crédito pós-campanha: Como funciona, parte Samkhya, Quem vai receber, falta, frete, carrinho, pedido e perfil
 - [ ] Conferir o crédito com conta real — bloqueado: sem conta com crédito para entrar
+- [x] Crédito: corrigir rolagem no retorno interno após carregar/marcar produtos e fonte da janela, sem alterar textos.

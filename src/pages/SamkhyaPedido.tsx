@@ -284,7 +284,7 @@ const SamkhyaPedido = () => {
                   )}
                   <Dialog open={mudarAberto} onOpenChange={(o) => !mudando && setMudarAberto(o)}>
                     <DialogContent className="max-w-md" style={{ color: samkhyaTokens.texto }}>
-                      <DialogTitle className="text-2xl font-bold" style={{ color: samkhyaTokens.roxo, fontFamily: samkhyaTokens.fonteTitulo }}>Mudar o pedido?</DialogTitle>
+                      <DialogTitle className="text-[22px] md:text-2xl font-bold" style={{ color: samkhyaTokens.roxo, fontFamily: samkhyaTokens.fonteCorpo }}>Mudar o pedido?</DialogTitle>
                       <DialogDescription className="text-base" style={{ color: samkhyaTokens.texto }}>Este pedido será cancelado e o seu crédito volta na hora. Depois é só escolher os produtos de novo. Se você mudar, não pague o código Pix deste pedido.</DialogDescription>
                       {erroMudar && <p className="text-sm text-destructive" role="alert">{erroMudar}</p>}
                       <div className="mt-2 space-y-3">

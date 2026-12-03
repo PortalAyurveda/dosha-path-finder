@@ -42,6 +42,8 @@ const UsarCredito = () => {
   const [plano, setPlano] = useState<PlanoCredito | null>(null);
   const [meses, setMeses] = useState<Record<PlanoCredito, number>>({ rotina: 1, mensal: 1, anual: 12 });
   const [loja, setLoja] = useState<Record<string, Escolha>>({});
+  const [carrinhoPronto, setCarrinhoPronto] = useState<string | null>(null);
+  const entradaCarrinho = params.toString();
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [liberados, setLiberados] = useState<{ itens: ItemLiberado[]; sobra: number } | null>(null);
@@ -132,7 +134,7 @@ const UsarCredito = () => {
     let lista: ItemCarrinhoCredito[] = [];
     try { lista = JSON.parse(sessionStorage.getItem(CARRINHO_CREDITO_KEY) ?? "[]"); } catch { lista = []; }
     sessionStorage.removeItem(CARRINHO_CREDITO_KEY);
-    if (!lista.length) return;
+    if (!lista.length) { setCarrinhoPronto(entradaCarrinho); return; }
     const precos = Object.fromEntries(itensLoja.map((i) => [i.slug, i.preco]));
     const marcados = marcarDoCarrinho(lista, precos, Math.min(ambos, total));
     setAba("samkhya");
@@ -148,6 +150,7 @@ const UsarCredito = () => {
         novo[slug] = { qtd: m.qtd, key: m.key, noCarrinho: lista.find((c) => c.key === m.key)?.quantidade, grupos, escolhas: m.escolhas ?? (grupos ? escolhasPadrao(grupos) : undefined) };
       }
       setLoja(novo);
+      setCarrinhoPronto(entradaCarrinho);
     })();
   }, [itensLoja, saldo, params.get("t")]); // eslint-disable-line react-hooks/exhaustive-deps
   const lista = cursos ?? [];
@@ -229,9 +232,15 @@ const UsarCredito = () => {
 
   useEffect(() => {
     if (params.get("do") !== "carrinho" && params.get("aba") !== "samkhya") return;
-    const id = window.setTimeout(() => document.getElementById("abas-credito")?.scrollIntoView({ behavior: "smooth", block: "start" }), 300);
-    return () => window.clearTimeout(id);
-  }, [params.get("t"), params.get("do"), params.get("aba"), total > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (loading || !logado || !saldo || total <= 0 || !itensLoja) return;
+    if (params.get("do") === "carrinho" && carrinhoPronto !== entradaCarrinho) return;
+    let quadro = window.requestAnimationFrame(() => {
+      quadro = window.requestAnimationFrame(() => {
+        document.getElementById("abas-credito")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+    return () => window.cancelAnimationFrame(quadro);
+  }, [entradaCarrinho, loading, logado, !!saldo, total > 0, !!itensLoja, carrinhoPronto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Barra fixa na base: o botão flutuante da Akasha sobe para não cobrir o botão da barra
   const barraRef = useRef<HTMLDivElement>(null);

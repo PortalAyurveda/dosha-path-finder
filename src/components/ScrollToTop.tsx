@@ -230,6 +230,9 @@ const ScrollToTop = () => {
 
     restauracaoAtiva?.parar(true);
     window.scrollTo({ top: 0, left: 0 });
+    // O crédito rola às abas depois de carregar e marcar os produtos; não disputar essa rolagem.
+    const parametros = new URLSearchParams(search);
+    if (pathname === "/usar-credito" && (parametros.get("do") === "carrinho" || parametros.get("aba") === "samkhya")) return;
     // A tela nova chega aos pedaços (carregamento sob demanda, dados do banco) e o
     // navegador às vezes "segura" a rolagem antiga ou ancora no rodapé. Mantém no topo
     // por alguns quadros, até a pessoa mexer.
