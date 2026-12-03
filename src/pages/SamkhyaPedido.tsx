@@ -83,6 +83,7 @@ const SamkhyaPedido = () => {
 
   const pagoCredito = !!pedido && pedido.metodo_pagamento === "pix" && Number(pedido.subtotal) === 0 && (pedido.itens?.length ?? 0) > 0;
   const valorProdutos = pagoCredito ? pedido!.itens.reduce((s, it) => s + (it.preco_unitario ?? it.preco_pix ?? it.preco ?? 0) * it.quantidade, 0) : 0;
+  const aguardandoPix = !!pedido && pedido.metodo_pagamento === "pix" && Number(pedido.total) > 0 && pedido.status_etapa >= 0 && pedido.status_etapa < 2 && !pedido.paid_at;
   const pagoComCredito = pagoCredito ? Math.max(0, valorProdutos + Number(pedido!.frete_valor || 0) - Number(pedido!.total || 0)) : 0;
 
   useEffect(() => {
@@ -204,6 +205,41 @@ const SamkhyaPedido = () => {
 
           {!loading && pedido && (
             <div className="space-y-6">
+              {aguardandoPix && (
+                <section className="rounded-lg border-2 p-5 bg-white" style={{ borderColor: samkhyaTokens.ouro, color: samkhyaTokens.texto }}>
+                  <p className="text-xl md:text-2xl font-bold" style={{ color: samkhyaTokens.roxo, fontFamily: samkhyaTokens.fonteTitulo }}>
+                    Falta pagar {fmtBRL(Number(pedido.total))} para enviar o pedido.
+                  </p>
+                  <div className="mt-4 rounded-lg p-4" style={{ background: samkhyaTokens.cardBg }}>
+                    <div className="text-sm">Valor do Pix</div>
+                    <div className="text-2xl font-bold" style={{ color: samkhyaTokens.roxo }}>{fmtBRL(Number(pedido.total))}</div>
+                    {pixCodigo ? (
+                      <>
+                        <div className="mt-3 p-2 rounded text-xs font-mono break-all max-h-24 overflow-y-auto bg-white">{pixCodigo}</div>
+                        <button type="button" onClick={() => copiarPix(pixCodigo)} className="mt-3 w-full min-h-12 rounded-full px-4 text-white text-base font-semibold" style={{ background: samkhyaTokens.roxo }}>
+                          {pixCopiado ? "Copiado!" : "Copiar código Pix"}
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        {pixExpirado && <p className="mt-3 text-sm">O código Pix deste pedido expirou.</p>}
+                        <button type="button" onClick={gerarNovoPix} disabled={renovandoPix} className="mt-3 w-full min-h-12 rounded-full px-4 text-white text-base font-semibold disabled:opacity-60" style={{ background: samkhyaTokens.roxo }}>
+                          {renovandoPix ? "Gerando..." : "Gerar código Pix"}
+                        </button>
+                      </>
+                    )}
+                  </div>
+                  <ol className="mt-4 space-y-1 text-base">
+                    <li>1. Toque em Copiar código Pix.</li>
+                    <li>2. Abra o aplicativo do seu banco.</li>
+                    <li>3. Escolha Pix e depois Pix Copia e Cola.</li>
+                    <li>4. Cole o código e confirme.</li>
+                  </ol>
+                  {pagoCredito && (
+                    <p className="mt-3 text-base font-semibold">Se você não pagar o Pix até o vencimento, o pedido será cancelado e o crédito voltará para você.</p>
+                  )}
+                </section>
+              )}
               {/* Header */}
               <header
                 className="rounded-lg border p-5 md:p-6 bg-white"
@@ -254,7 +290,7 @@ const SamkhyaPedido = () => {
               {/* Ações */}
               {(() => {
                 const faltaFrete = pedido.metodo_pagamento === "pix" && Number(pedido.total) > 0 && !pixCodigo && !pixExpirado && pedido.status_etapa >= 0 && pedido.status_etapa < 2 && !pedido.paid_at;
-                return faltaFrete && (
+                return faltaFrete && !aguardandoPix && (
                   <div className="rounded-lg border p-4 bg-white" style={{ borderColor: samkhyaTokens.cardBorder }}>
                     <p className="text-sm mb-3" style={{ color: samkhyaTokens.texto }}>Falta pagar o frete.</p>
                     <button type="button" onClick={gerarNovoPix} disabled={renovandoPix}
@@ -264,9 +300,9 @@ const SamkhyaPedido = () => {
                   </div>
                 );
               })()}
-              {(pedido.boleto_url || pedido.rastreio_url || pedido.nfe_url || pixCodigo || pixExpirado) && (
+              {(pedido.boleto_url || pedido.rastreio_url || pedido.nfe_url || (!aguardandoPix && (pixCodigo || pixExpirado))) && (
                 <div className="grid gap-3 md:grid-cols-2">
-                  {pixExpirado && !pixCodigo && (
+                  {!aguardandoPix && pixExpirado && !pixCodigo && (
                     <div
                       className="rounded-lg border p-4 bg-white"
                       style={{ borderColor: samkhyaTokens.cardBorder }}
@@ -285,7 +321,7 @@ const SamkhyaPedido = () => {
                       </button>
                     </div>
                   )}
-                  {pixCodigo && (
+                  {!aguardandoPix && pixCodigo && (
                     <div
                       className="rounded-lg border p-4 bg-white"
                       style={{ borderColor: samkhyaTokens.cardBorder }}

@@ -30,3 +30,9 @@ describe("faltaParaContinuar — bairro, cidade e UF", () => {
     expect(f).toEqual(["bairro", "cidade", "UF"]);
   });
 });
+
+describe("faltaParaContinuar — UF válida", () => {
+  const base = { algoEscolhido: true, temProdutos: true, cep: "01001000", rua: "Rua A", numero: "1", bairro: "Centro", cidade: "Rio", frete: true, nome: "Ana Souza", cpf: "52998224725", whats: "11999998888" };
+  it("recusa sigla inexistente como RI", () => { expect(faltaParaContinuar({ ...base, uf: "RI" })).toEqual(["UF válida"]); });
+  it("aceita RJ e rj", () => { expect(faltaParaContinuar({ ...base, uf: "RJ" })).toEqual([]); expect(faltaParaContinuar({ ...base, uf: "rj" })).toEqual([]); });
+});

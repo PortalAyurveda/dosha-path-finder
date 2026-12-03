@@ -1,5 +1,6 @@
 import "@/components/samkhya/samkhya-fonts.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Minus, Plus } from "lucide-react";
@@ -45,6 +46,8 @@ const UsarCredito = () => {
   const [erro, setErro] = useState<string | null>(null);
   const [liberados, setLiberados] = useState<{ itens: ItemLiberado[]; sobra: number } | null>(null);
   const [cepErro, setCepErro] = useState<string | null>(null);
+  const cepMudou = useRef(false);
+  const [perguntaPix, setPerguntaPix] = useState(false);
   const [end, setEnd] = useState<End>({ cep: "", logradouro: "", numero: "", complemento: "", bairro: "", cidade: "", estado: "" });
   const [trocando, setTrocando] = useState(false);
   const [fretes, setFretes] = useState<Frete[]>([]);
@@ -213,7 +216,12 @@ const UsarCredito = () => {
         if (cancelado) return;
         if (d.erro) { setCepErro(aviso); return; }
         setCepErro(null);
-        setEnd((prev) => ({ ...prev, logradouro: prev.logradouro || d.logradouro || "", bairro: prev.bairro || d.bairro || "", cidade: d.localidade || prev.cidade, estado: d.uf || prev.estado }));
+        if (cepMudou.current) {
+          cepMudou.current = false;
+          setEnd((prev) => ({ ...prev, logradouro: d.logradouro || "", bairro: d.bairro || "", cidade: d.localidade || "", estado: d.uf || "", numero: "", complemento: "" }));
+        } else {
+          setEnd((prev) => ({ ...prev, logradouro: prev.logradouro || d.logradouro || "", bairro: prev.bairro || d.bairro || "", cidade: d.localidade || prev.cidade, estado: d.uf || prev.estado }));
+        }
       } catch { if (!cancelado) setCepErro(aviso); }
     })();
     return () => { cancelado = true; };
@@ -392,6 +400,13 @@ const UsarCredito = () => {
     document.getElementById("entrega-credito")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const podeUsar = algoEscolhido && falta.length === 0;
+  const temQuePagar = !!frete && itensEscolhidos.length > 0 && totalAPagar > 0;
+  const rotuloBotao = temQuePagar ? `Continuar e pagar ${brl(totalAPagar)}` : "Usar meu crédito";
+  const tocarBotao = () => (temQuePagar ? setPerguntaPix(true) : usar());
+  const voltarProdutos = () => {
+    setPerguntaPix(false);
+    window.setTimeout(() => document.getElementById("abas-credito")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
   const AvisoFalta = falta.length > 0 ? <p className="text-sm font-semibold" style={{ color: t.roxoDark }}>Para continuar, falta: {falta.join(", ")}</p> : null;
   const temCredito = total > 0;
   const listaLoja = cabemPrimeiro(itensLoja ?? [], Math.min(ambos, total));
@@ -403,7 +418,10 @@ const UsarCredito = () => {
   );
   const campo = (k: keyof End, rotulo: string, cls = "") => (
     <label className={`block text-xs ${cls}`}>{rotulo}
-      <input value={end[k]} onChange={(e) => setEnd({ ...end, [k]: e.target.value })} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-base" style={{ borderColor: t.cardBorder }} />
+      <input value={end[k]} onChange={(e) => {
+        if (k === "cep" && so(e.target.value) !== so(end.cep)) cepMudou.current = true;
+        setEnd({ ...end, [k]: e.target.value });
+      }} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-base" style={{ borderColor: t.cardBorder }} />
     </label>
   );
 
@@ -567,12 +585,24 @@ const UsarCredito = () => {
                 </div>
               )}
               {frete && (
+                totalAPagar > 0 ? (
+                <div className="mt-4 rounded-xl border-2 p-4" style={{ background: "#fff", borderColor: t.ouro }}>
+                  <div className="font-serif text-2xl font-bold" style={{ color: t.roxoDark }}>Faltam {brl(totalAPagar)}</div>
+                  <ul className="mt-3 space-y-1.5 text-base">
+                    <li className="flex justify-between gap-2"><span>Produtos</span><span className="whitespace-nowrap">{brl(gastoLoja)}</span></li>
+                    <li className="flex justify-between gap-2"><span>Frete</span><span className="whitespace-nowrap">{brl(frete.preco)}</span></li>
+                    <li className="flex justify-between gap-2"><span>Seu crédito paga</span><span className="whitespace-nowrap">− {brl(gastoLoja + freteCoberto)}</span></li>
+                    <li className="mt-1 flex justify-between gap-2 border-t pt-2 text-lg font-bold" style={{ borderColor: t.cardBorder, color: t.roxoDark }}><span>Falta pagar</span><span className="whitespace-nowrap">{brl(totalAPagar)}</span></li>
+                  </ul>
+                </div>
+                ) : (
                 <div className="mt-4 rounded-xl p-4" style={{ background: t.roxoLight }}>
                   <div className="font-serif text-xl font-bold" style={{ color: t.roxoDark }}>Total a pagar: {brl(totalAPagar)}</div>
                   <p className="mt-1 text-sm">{totalAPagar === 0
                     ? "Seu crédito paga os produtos e o frete. Você não paga nada."
                     : `Seu crédito paga os produtos e parte do frete. Falta pagar ${brl(totalAPagar)}, por Pix.`}</p>
                 </div>
+                )
               )}
             </div>
           )}
@@ -591,9 +621,9 @@ const UsarCredito = () => {
 
           {AvisoFalta}
           {erro && <p className="text-sm text-destructive" role="alert">{erro}</p>}
-          <button type="button" disabled={!podeUsar || enviando} onClick={usar}
+          <button type="button" disabled={!podeUsar || enviando} onClick={tocarBotao}
             className="min-h-12 w-full rounded-full font-semibold disabled:opacity-50" style={{ background: t.ouro, color: "#fff" }}>
-            Usar meu crédito
+            {rotuloBotao}
           </button>
         </aside>
       </div>
@@ -604,10 +634,25 @@ const UsarCredito = () => {
           <span className="text-sm font-semibold">Você leva: <span className="whitespace-nowrap">{brl(valorLeva)}</span></span>
           {faltaEntrega ? (
             <button type="button" onClick={irParaEntrega} className="min-h-12 shrink-0 whitespace-nowrap rounded-full border-2 px-4 font-semibold" style={{ borderColor: t.roxo, color: t.roxo, background: "#fff" }}>Preencher entrega</button>
-          ) : <button type="button" disabled={!podeUsar || enviando} onClick={usar} className="min-h-12 shrink-0 whitespace-nowrap rounded-full px-4 font-semibold disabled:opacity-50" style={{ background: t.ouro, color: "#fff" }}>Usar meu crédito</button>}
+          ) : <button type="button" disabled={!podeUsar || enviando} onClick={tocarBotao} className="min-h-12 shrink-0 whitespace-nowrap rounded-full px-4 font-semibold disabled:opacity-50" style={{ background: t.ouro, color: "#fff" }}>{rotuloBotao}</button>}
           </div>
         </div>
       )}
+      <Dialog open={perguntaPix} onOpenChange={setPerguntaPix}>
+        <DialogContent className="max-w-md" style={{ color: t.texto }}>
+          <DialogTitle className="font-serif text-2xl font-bold" style={{ color: t.roxoDark }}>Faltam {brl(totalAPagar)}. O que você prefere?</DialogTitle>
+          <div className="mt-2 space-y-4">
+            <div>
+              <button type="button" disabled={enviando} onClick={() => { setPerguntaPix(false); usar(); }} className="min-h-14 w-full rounded-full text-lg font-semibold disabled:opacity-50" style={{ background: t.ouro, color: "#fff" }}>Pagar {brl(totalAPagar)} por Pix</button>
+              <p className="mt-2 text-sm">Na próxima tela, você verá o código Pix. O pedido só será enviado depois do pagamento.</p>
+            </div>
+            <div>
+              <button type="button" onClick={voltarProdutos} className="min-h-14 w-full rounded-full border-2 text-lg font-semibold" style={{ borderColor: t.roxo, color: t.roxo, background: "#fff" }}>Voltar e retirar um produto</button>
+              <p className="mt-2 text-sm">Assim, seu crédito cobre uma parte maior do frete.</p>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 };

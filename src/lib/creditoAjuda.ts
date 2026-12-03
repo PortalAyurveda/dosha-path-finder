@@ -39,6 +39,7 @@ export function faltaParaContinuar(p: Pendencias): string[] {
   if (p.bairro !== undefined && !p.bairro.trim()) f.push("bairro");
   if (p.cidade !== undefined && !p.cidade.trim()) f.push("cidade");
   if (p.uf !== undefined && !p.uf.trim()) f.push("UF");
+  else if (p.uf !== undefined && !ufValida(p.uf)) f.push("UF válida");
   if (!p.frete) f.push("opção de frete");
   if (!nomeCompleto(p.nome)) f.push("nome completo");
   if (!cpfValido(p.cpf)) f.push("CPF válido");
@@ -67,3 +68,6 @@ export function marcarDoCarrinho(
 }
 
 export const CARRINHO_CREDITO_KEY = "credito:carrinho";
+
+export const UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+export const ufValida = (uf: string) => UFS.includes((uf ?? "").trim().toUpperCase());
