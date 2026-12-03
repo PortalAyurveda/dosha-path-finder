@@ -23,7 +23,7 @@ const CreditosCashBlack = () => {
   ];
   return (
     <section className="bg-white border border-border/60 shadow-sm p-6 md:p-8" style={{ borderRadius: "28px 28px 22px 22px" }}>
-      <h2 className="font-serif font-bold text-xl mb-4" style={{ color: samkhyaTokens.roxo }}>Seus créditos Cash Black</h2>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2"><h2 className="font-serif font-bold text-xl" style={{ color: samkhyaTokens.roxo }}>Seu crédito</h2><Link to="/usar-credito" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4" style={{ color: samkhyaTokens.roxo }}>Como funciona</Link></div>
       <div className="grid gap-3 sm:grid-cols-3">
         {numeros.map(([r, v]) => (
           <div key={r} className="rounded-xl p-4" style={{ background: samkhyaTokens.roxoLight }}>

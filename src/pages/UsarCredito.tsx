@@ -11,11 +11,14 @@ import { brl, prazoAcesso, useMeuCashback } from "@/lib/cashBlack";
 import { prepararPedidoSamkhya, totaisCreditoSamkhya, type ResgateSamkhya } from "@/lib/creditoSamkhya";
 import { samkhyaTokens as t } from "@/components/samkhya/tokens";
 import { cartoesAssinatura, dataBR, linhaAssinatura, NOME_PLANO, somarMeses, totalPlano, type PlanoCredito, type StatusAssinatura } from "@/lib/creditoAssinatura";
+import ComoFuncionaCredito from "@/components/cashblack/ComoFuncionaCredito";
+import { useCart } from "@/contexts/CartContext";
+import { CARRINHO_CREDITO_KEY, cabemPrimeiro, cpfValido, faltaParaContinuar, marcarDoCarrinho, type ItemCarrinhoCredito } from "@/lib/creditoAjuda";
 import KitEscolhas, { escolhasPadrao, rotuloEscolhas, type EscolhaGrupo } from "@/components/samkhya/KitEscolhas";
 
 type CursoCredito = { id: string; slug: string; titulo: string; capa_url: string | null; preco: number | null; acesso_meses: number | null; acesso_ate: string | null };
 type ItemLoja = { slug: string; nome: string; imagem_url: string | null; preco: number; peso: number; tipo: "produto" | "kit" };
-type Escolha = { qtd: number; escolhas?: Record<string, number>; grupos?: EscolhaGrupo[] };
+type Escolha = { qtd: number; key?: string; escolhas?: Record<string, number>; grupos?: EscolhaGrupo[] };
 type Frete = { id: string | number; nome: string; empresa?: string; preco: number; prazo_dias: number; frete_gratis?: boolean };
 type End = { cep: string; logradouro: string; numero: string; complemento: string; bairro: string; cidade: string; estado: string };
 
@@ -46,6 +49,11 @@ const UsarCredito = () => {
   const [fretes, setFretes] = useState<Frete[]>([]);
   const [freteId, setFreteId] = useState("");
   const [calculando, setCalculando] = useState(false);
+  const [erroFrete, setErroFrete] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
+  const [receb, setReceb] = useState({ nome: "", cpf: "", whats: "" });
+  const [perfilVazio, setPerfilVazio] = useState({ nome_completo: true, cpf: true, telefone: true });
+  const { removerItem } = useCart();
 
   const { data: statusRaw } = useQuery({
     queryKey: ["meu_status_assinatura", user?.id],
@@ -96,7 +104,9 @@ const UsarCredito = () => {
   // Endereço salvo no perfil
   useEffect(() => {
     if (!logado) return;
-    supabase.from("user_profiles").select("endereco").eq("id", user!.id).maybeSingle().then(({ data }) => {
+    supabase.from("user_profiles").select("endereco,nome_completo,cpf,telefone").eq("id", user!.id).maybeSingle().then(({ data }) => {
+      setReceb({ nome: data?.nome_completo ?? "", cpf: data?.cpf ?? "", whats: data?.telefone ?? "" });
+      setPerfilVazio({ nome_completo: !data?.nome_completo?.trim(), cpf: !so(data?.cpf ?? ""), telefone: !so(data?.telefone ?? "") });
       const e = (data?.endereco ?? {}) as Record<string, string | undefined>;
       setEnd({ cep: e.cep ?? "", logradouro: e.rua ?? e.logradouro ?? "", numero: e.numero ?? "", complemento: e.complemento ?? "", bairro: e.bairro ?? "", cidade: e.cidade ?? "", estado: e.uf ?? e.estado ?? "" });
       if (!so(e.cep ?? "")) setTrocando(true);
@@ -111,6 +121,31 @@ const UsarCredito = () => {
   }, [cursos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const total = Number(saldo?.total) || 0;
+
+  // ?do=carrinho: marca os itens do carrinho que cabem no crédito, na ordem do carrinho
+  useEffect(() => {
+    if (params.get("do") !== "carrinho" || !itensLoja || !saldo) return;
+    let lista: ItemCarrinhoCredito[] = [];
+    try { lista = JSON.parse(sessionStorage.getItem(CARRINHO_CREDITO_KEY) ?? "[]"); } catch { lista = []; }
+    sessionStorage.removeItem(CARRINHO_CREDITO_KEY);
+    if (!lista.length) return;
+    const precos = Object.fromEntries(itensLoja.map((i) => [i.slug, i.preco]));
+    const marcados = marcarDoCarrinho(lista, precos, Math.min(ambos, total));
+    setAba("samkhya");
+    (async () => {
+      const novo: Record<string, Escolha> = {};
+      for (const [slug, m] of Object.entries(marcados)) {
+        let grupos: EscolhaGrupo[] | undefined;
+        if (itensLoja.find((i) => i.slug === slug)?.tipo === "kit") {
+          const { data } = await supabase.rpc("kit_detalhe" as never, { p_slug: slug } as never);
+          const k = (Array.isArray(data) ? (data as unknown[])[0] : data) as { escolhas?: EscolhaGrupo[] } | null;
+          if (k?.escolhas?.length) grupos = k.escolhas;
+        }
+        novo[slug] = { qtd: m.qtd, key: m.key, grupos, escolhas: m.escolhas ?? (grupos ? escolhasPadrao(grupos) : undefined) };
+      }
+      setLoja(novo);
+    })();
+  }, [itensLoja, saldo]); // eslint-disable-line react-hooks/exhaustive-deps
   const lista = cursos ?? [];
   const escolhidosCursos = useMemo(() => lista.filter((c) => escolhidos.includes(c.id)), [lista, escolhidos]);
   const itensEscolhidos = useMemo(() => (itensLoja ?? []).filter((i) => loja[i.slug]).map((i) => ({ ...i, ...loja[i.slug] })), [itensLoja, loja]);
@@ -132,7 +167,7 @@ const UsarCredito = () => {
   // Frete, do mesmo jeito do carrinho da Samkhya
   const chaveFrete = JSON.stringify([so(end.cep), itensEscolhidos.map((i) => [i.slug, i.qtd, i.escolhas])]);
   useEffect(() => {
-    setFretes([]); setFreteId("");
+    setFretes([]); setFreteId(""); setErroFrete(false);
     if (!cepOk || !itensEscolhidos.length) return;
     let cancel = false;
     const id = window.setTimeout(async () => {
@@ -154,15 +189,16 @@ const UsarCredito = () => {
         }
         if (cancel) return;
         setFretes(ops);
+        if (!ops.length) setErroFrete(true);
         if (ops[0]) setFreteId(String(ops[0].id));
       } catch {
-        if (!cancel) setFretes([]);
+        if (!cancel) { setFretes([]); setErroFrete(true); }
       } finally {
         if (!cancel) setCalculando(false);
       }
     }, 500);
     return () => { cancel = true; window.clearTimeout(id); };
-  }, [chaveFrete]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [chaveFrete, tentativa]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!loading && !logado) return <Navigate to={`/entrar?redirect=${encodeURIComponent("/usar-credito" + (params.toString() ? `?${params}` : ""))}`} replace />;
 
@@ -219,10 +255,16 @@ const UsarCredito = () => {
         qc.invalidateQueries({ queryKey: ["meu_status_assinatura"] });
       }
       if (itensEscolhidos.length) {
-        const { data: perfil } = await supabase.from("user_profiles").select("nome_completo,nome,telefone,cpf").eq("id", user!.id).maybeSingle();
+        const vazios: Record<string, string> = {};
+        if (perfilVazio.nome_completo) vazios.nome_completo = receb.nome.trim();
+        if (perfilVazio.cpf) vazios.cpf = so(receb.cpf);
+        if (perfilVazio.telefone) vazios.telefone = so(receb.whats);
+        if (Object.keys(vazios).length) {
+          try { await supabase.from("user_profiles").update(vazios as never).eq("id", user!.id); } catch { /* segue com os dados digitados */ }
+        }
         const { data, error } = await supabase.rpc("cashback_resgatar_samkhya", {
           p_itens: itensEscolhidos.map((i) => ({ slug: i.slug, quantidade: i.qtd, ...(i.escolhas ? { escolhas: i.escolhas } : {}) })),
-          p_comprador: { nome: perfil?.nome_completo || perfil?.nome || "", telefone: so(perfil?.telefone ?? ""), cpf: so(perfil?.cpf ?? "") },
+          p_comprador: { nome: receb.nome.trim(), telefone: so(receb.whats), cpf: so(receb.cpf) },
           p_endereco: { ...end, cep: so(end.cep) },
           p_frete: { preco: frete!.preco, nome: frete!.nome, id: /^\d+$/.test(String(frete!.id)) ? Number(frete!.id) : null, prazo_dias: frete!.prazo_dias },
         } as never);
@@ -232,9 +274,10 @@ const UsarCredito = () => {
           return;
         }
         const r = data as unknown as ResgateSamkhya;
-        const destino = await prepararPedidoSamkhya(r, (pedidoId) =>
-          supabase.functions.invoke("create-pix-pagamento", { body: { renovar_pedido_id: pedidoId } }),
-        );
+        for (const i of itensEscolhidos) if (i.key) removerItem(i.key);
+        const destino = await prepararPedidoSamkhya(r, async (pedidoId) => {
+          try { await supabase.functions.invoke("create-pix-pagamento", { body: { renovar_pedido_id: pedidoId } }); } catch { /* a página do pedido oferece "Gerar código Pix" */ }
+        });
         await atualizarSaldo();
         navigate(destino);
         return;
@@ -311,7 +354,18 @@ const UsarCredito = () => {
     );
   }
 
-  const podeUsar = (escolhidos.length > 0 || !!plano || itensEscolhidos.length > 0) && (!itensEscolhidos.length || (cepOk && !!frete && !!end.numero.trim() && !!end.logradouro.trim()));
+  const algoEscolhido = escolhidos.length > 0 || !!plano || itensEscolhidos.length > 0;
+  const falta = faltaParaContinuar({ algoEscolhido, temProdutos: itensEscolhidos.length > 0, cep: end.cep, rua: end.logradouro, numero: end.numero, frete: !!frete, nome: receb.nome, cpf: receb.cpf, whats: receb.whats });
+  const podeUsar = algoEscolhido && falta.length === 0;
+  const AvisoFalta = falta.length > 0 ? <p className="text-sm font-semibold" style={{ color: t.roxoDark }}>Para continuar, falta: {falta.join(", ")}</p> : null;
+  const temCredito = total > 0;
+  const listaLoja = cabemPrimeiro(itensLoja ?? [], Math.min(ambos, total));
+  const campoR = (k: keyof typeof receb, rotulo: string, extra: { inputMode?: "numeric" | "tel"; erro?: string } = {}) => (
+    <label className="block text-xs">{rotulo}
+      <input value={receb[k]} inputMode={extra.inputMode} onChange={(e) => setReceb({ ...receb, [k]: e.target.value })} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-base" style={{ borderColor: t.cardBorder }} />
+      {extra.erro && <span className="mt-1 block text-xs text-destructive">{extra.erro}</span>}
+    </label>
+  );
   const campo = (k: keyof End, rotulo: string, cls = "") => (
     <label className={`block text-xs ${cls}`}>{rotulo}
       <input value={end[k]} onChange={(e) => setEnd({ ...end, [k]: e.target.value })} className="mt-1 w-full rounded-lg border bg-white px-3 py-2 text-base" style={{ borderColor: t.cardBorder }} />
@@ -323,7 +377,8 @@ const UsarCredito = () => {
       <h1 className="font-serif text-2xl font-bold md:text-3xl" style={{ color: t.roxo }}>Escolha o que levar</h1>
       {naoCobreNada && <p className="mt-3 rounded-xl p-3 text-sm font-semibold" style={{ background: t.roxoLight, color: t.roxoDark }}>{GUARDADO}</p>}
       {QuadroSaldoTopo}
-      {temSamkhya && (
+      <ComoFuncionaCredito />
+      {temCredito && (
         <div className="mt-6 inline-flex rounded-full p-1" style={{ background: t.roxoLight }} role="tablist">
           {(["portal", "samkhya"] as const).map((a) => (
             <button key={a} role="tab" aria-selected={aba === a} type="button" onClick={() => setAba(a)}
@@ -335,7 +390,7 @@ const UsarCredito = () => {
         </div>
       )}
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px] lg:items-start">
-        {aba === "portal" || !temSamkhya ? (
+        {aba === "portal" || !temCredito ? (
           <ul className="space-y-3">
             <li><h2 className="font-serif text-xl font-bold" style={{ color: t.roxo }}>Assinatura</h2></li>
             {cartoes.map((c) => {
@@ -383,9 +438,12 @@ const UsarCredito = () => {
               );
             })}
           </ul>
+        ) : !temSamkhya ? (
+          <p className="rounded-2xl border bg-white p-5 text-base" style={{ borderColor: t.cardBorder, fontFamily: t.fonteCorpo }}>Seu crédito veio de compras na Samkhya. Ele vale em cursos e assinaturas do Portal.</p>
         ) : (
           <ul className="space-y-3" style={{ fontFamily: t.fonteCorpo }}>
-            {(itensLoja ?? []).map((i) => {
+            <li className="rounded-xl p-3 text-sm font-semibold" style={{ background: t.roxoLight, color: t.roxoDark }}>Você pode escolher produtos até o valor do seu crédito. Se faltar para o frete, você paga por Pix.</li>
+            {listaLoja.map((i) => {
               const e = loja[i.slug];
               return (
                 <li key={i.slug} className="rounded-2xl border bg-white p-3" style={{ borderColor: e ? t.roxo : t.cardBorder, opacity: !e && i.preco > restaLoja ? 0.5 : 1 }}>
@@ -455,6 +513,12 @@ const UsarCredito = () => {
               )}
               {!cepOk && <p className="mt-2 text-xs text-destructive">Informe o CEP.</p>}
               {calculando && <p className="mt-3 text-sm">Calculando frete…</p>}
+              {!calculando && erroFrete && (
+                <div className="mt-3 rounded-lg border p-3 text-sm" style={{ borderColor: t.cardBorder }}>
+                  <p>Não conseguimos calcular o frete.</p>
+                  <button type="button" onClick={() => setTentativa((n) => n + 1)} className="mt-2 min-h-11 rounded-full border px-4 font-semibold" style={{ borderColor: t.roxo, color: t.roxo }}>Tentar de novo</button>
+                </div>
+              )}
               {fretes.length > 0 && (
                 <div className="mt-3 space-y-2" role="radiogroup">
                   {fretes.map((f) => (
@@ -477,6 +541,19 @@ const UsarCredito = () => {
             </div>
           )}
 
+          {itensEscolhidos.length > 0 && (
+            <div className="rounded-2xl border bg-white p-5" style={{ borderColor: t.cardBorder }}>
+              <h3 className="font-semibold" style={{ color: t.roxo }}>Quem vai receber</h3>
+              <p className="mt-1 text-sm" style={{ color: t.textoSec }}>Precisamos desses dados para a nota fiscal e a etiqueta de envio.</p>
+              <div className="mt-3 space-y-2">
+                {campoR("nome", "Nome completo")}
+                {campoR("cpf", "CPF", { inputMode: "numeric", erro: so(receb.cpf).length === 11 && !cpfValido(receb.cpf) ? "Confira o CPF." : undefined })}
+                {campoR("whats", "WhatsApp com DDD", { inputMode: "tel" })}
+              </div>
+            </div>
+          )}
+
+          {AvisoFalta}
           {erro && <p className="text-sm text-destructive" role="alert">{erro}</p>}
           <button type="button" disabled={!podeUsar || enviando} onClick={usar}
             className="min-h-12 w-full rounded-full font-semibold disabled:opacity-50" style={{ background: t.ouro, color: "#fff" }}>
@@ -485,9 +562,12 @@ const UsarCredito = () => {
         </aside>
       </div>
       {valorLeva > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t pl-4 pr-20 pt-3 lg:hidden" style={{ background: t.fundo, borderColor: t.cardBorder, paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t pl-4 pr-20 pt-3 lg:hidden" style={{ background: t.fundo, borderColor: t.cardBorder, paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+          {falta.length > 0 && <p className="mb-2 text-xs font-semibold" style={{ color: t.roxoDark }}>Para continuar, falta: {falta.join(", ")}</p>}
+          <div className="flex items-center justify-between gap-3">
           <span className="text-sm font-semibold">Você leva: <span className="whitespace-nowrap">{brl(valorLeva)}</span></span>
           <button type="button" disabled={!podeUsar || enviando} onClick={usar} className="min-h-12 shrink-0 whitespace-nowrap rounded-full px-4 font-semibold disabled:opacity-50" style={{ background: t.ouro, color: "#fff" }}>Usar meu crédito</button>
+          </div>
         </div>
       )}
     </main>

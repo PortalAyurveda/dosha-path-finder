@@ -1242,9 +1242,9 @@ const AssinaturaCard = ({
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <button className="text-sm text-muted-foreground hover:text-foreground underline underline-offset-4">
+              <Button variant="outline" className="rounded-full text-muted-foreground hover:text-foreground">
                 Cancelar assinatura
-              </button>
+              </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>

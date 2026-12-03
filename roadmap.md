@@ -111,3 +111,6 @@
 - [ ] Cash Black fase 3: testar resgate Samkhya e Premium com conta real — bloqueado: Supabase externo sem sessão
 - [x] Simplificar consultas Etapa 1 (terapeuta): menu PC/celular com Mais, Hoje reordenado, página da pessoa com resumo, botão único e 2 abas
 - [x] Simplificar consultas Etapa 2 (paciente): cartão do momento, Seu dia, links no fim, botão de conversa, título na Minha Rotina, linha no Meu Dosha
+
+- [x] Crédito pós-campanha: Como funciona, parte Samkhya, Quem vai receber, falta, frete, carrinho, pedido e perfil
+- [ ] Conferir o crédito com conta real — bloqueado: sem conta com crédito para entrar

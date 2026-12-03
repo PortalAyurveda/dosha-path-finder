@@ -15,6 +15,7 @@ interface ItemPedido {
   nome: string;
   quantidade: number;
   preco_pix?: number;
+  preco_unitario?: number;
   preco?: number;
   imagem_url?: string | null;
 }
@@ -79,6 +80,10 @@ const SamkhyaPedido = () => {
   const [pixCodigo, setPixCodigo] = useState<string | null>(null);
   const [pixExpirado, setPixExpirado] = useState(false);
   const [renovandoPix, setRenovandoPix] = useState(false);
+
+  const pagoCredito = !!pedido && pedido.metodo_pagamento === "pix" && Number(pedido.subtotal) === 0 && (pedido.itens?.length ?? 0) > 0;
+  const valorProdutos = pagoCredito ? pedido!.itens.reduce((s, it) => s + (it.preco_unitario ?? it.preco_pix ?? it.preco ?? 0) * it.quantidade, 0) : 0;
+  const pagoComCredito = pagoCredito ? Math.max(0, valorProdutos + Number(pedido!.frete_valor || 0) - Number(pedido!.total || 0)) : 0;
 
   useEffect(() => {
     setPixCodigo(pedido?.pix_qr_code ?? null);
@@ -247,6 +252,18 @@ const SamkhyaPedido = () => {
               </header>
 
               {/* Ações */}
+              {(() => {
+                const faltaFrete = pedido.metodo_pagamento === "pix" && Number(pedido.total) > 0 && !pixCodigo && !pixExpirado && pedido.status_etapa >= 0 && pedido.status_etapa < 2 && !pedido.paid_at;
+                return faltaFrete && (
+                  <div className="rounded-lg border p-4 bg-white" style={{ borderColor: samkhyaTokens.cardBorder }}>
+                    <p className="text-sm mb-3" style={{ color: samkhyaTokens.texto }}>Falta pagar o frete.</p>
+                    <button type="button" onClick={gerarNovoPix} disabled={renovandoPix}
+                      className="w-full min-h-11 rounded-md px-4 py-2 text-white text-sm font-medium disabled:opacity-60" style={{ background: samkhyaTokens.roxo }}>
+                      {renovandoPix ? "Gerando..." : "Gerar código Pix"}
+                    </button>
+                  </div>
+                );
+              })()}
               {(pedido.boleto_url || pedido.rastreio_url || pedido.nfe_url || pixCodigo || pixExpirado) && (
                 <div className="grid gap-3 md:grid-cols-2">
                   {pixExpirado && !pixCodigo && (
@@ -378,7 +395,7 @@ const SamkhyaPedido = () => {
                 </h2>
                 <ul className="divide-y" style={{ borderColor: samkhyaTokens.cardBorder }}>
                   {pedido.itens?.map((it, idx) => {
-                    const preco = it.preco_pix ?? it.preco ?? 0;
+                    const preco = pagoCredito ? (it.preco_unitario ?? it.preco_pix ?? it.preco ?? 0) : (it.preco_pix ?? it.preco ?? 0);
                     return (
                       <li key={idx} className="py-3 flex items-center gap-3">
                         {it.imagem_url && (
@@ -429,7 +446,7 @@ const SamkhyaPedido = () => {
                   <dl className="text-sm space-y-1.5">
                     <div className="flex justify-between">
                       <dt style={{ color: samkhyaTokens.textoSec }}>Subtotal</dt>
-                      <dd>{fmtBRL(pedido.subtotal)}</dd>
+                      <dd>{fmtBRL(pagoCredito ? valorProdutos : pedido.subtotal)}</dd>
                     </div>
                     <div className="flex justify-between">
                       <dt style={{ color: samkhyaTokens.textoSec }}>
@@ -441,6 +458,12 @@ const SamkhyaPedido = () => {
                           : "Grátis"}
                       </dd>
                     </div>
+                    {pagoCredito && pagoComCredito > 0 && (
+                      <div className="flex justify-between text-green-700">
+                        <dt>Pago com seu crédito</dt>
+                        <dd>− {fmtBRL(pagoComCredito)}</dd>
+                      </div>
+                    )}
                     <div
                       className="flex justify-between pt-2 mt-2 border-t font-semibold text-base"
                       style={{ borderColor: samkhyaTokens.cardBorder, color: samkhyaTokens.roxo }}
