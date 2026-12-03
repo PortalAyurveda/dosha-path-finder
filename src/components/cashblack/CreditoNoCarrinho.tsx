@@ -19,7 +19,7 @@ const CreditoNoCarrinho = () => {
     const lista: ItemCarrinhoCredito[] = itens.map((i) => ({ key: getCartKey(i), slug: i.slug, quantidade: i.quantidade, escolhas: i.escolhas }));
     try { sessionStorage.setItem(CARRINHO_CREDITO_KEY, JSON.stringify(lista)); } catch { /* sem armazenamento */ }
     fecharCarrinho();
-    navigate("/usar-credito?aba=samkhya&do=carrinho");
+    navigate(`/usar-credito?aba=samkhya&do=carrinho&t=${Date.now()}`);
   };
   return (
     <div className="flex flex-col gap-3 rounded-xl px-4 py-3 text-left sm:flex-row sm:items-center" style={{ background: samkhyaTokens.roxoDark, ...cor }} data-testid="faixa-credito">

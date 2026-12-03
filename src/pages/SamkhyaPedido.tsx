@@ -137,7 +137,7 @@ const SamkhyaPedido = () => {
   }, [session_id]);
 
   useEffect(() => {
-    if (pedido && pedido.status_etapa >= 2) limparCarrinho();
+    if (pedido && pedido.status_etapa >= 2 && !(pedido.metodo_pagamento === "pix" && Number(pedido.subtotal) === 0)) limparCarrinho();
   }, [pedido, limparCarrinho]);
 
   const copyRastreio = async (code: string) => {

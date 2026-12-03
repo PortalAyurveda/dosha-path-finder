@@ -18,7 +18,7 @@ import KitEscolhas, { escolhasPadrao, rotuloEscolhas, type EscolhaGrupo } from "
 
 type CursoCredito = { id: string; slug: string; titulo: string; capa_url: string | null; preco: number | null; acesso_meses: number | null; acesso_ate: string | null };
 type ItemLoja = { slug: string; nome: string; imagem_url: string | null; preco: number; peso: number; tipo: "produto" | "kit" };
-type Escolha = { qtd: number; key?: string; escolhas?: Record<string, number>; grupos?: EscolhaGrupo[] };
+type Escolha = { qtd: number; key?: string; noCarrinho?: number; escolhas?: Record<string, number>; grupos?: EscolhaGrupo[] };
 type Frete = { id: string | number; nome: string; empresa?: string; preco: number; prazo_dias: number; frete_gratis?: boolean };
 type End = { cep: string; logradouro: string; numero: string; complemento: string; bairro: string; cidade: string; estado: string };
 
@@ -53,7 +53,7 @@ const UsarCredito = () => {
   const [tentativa, setTentativa] = useState(0);
   const [receb, setReceb] = useState({ nome: "", cpf: "", whats: "" });
   const [perfilVazio, setPerfilVazio] = useState({ nome_completo: true, cpf: true, telefone: true });
-  const { removerItem } = useCart();
+  const { atualizarQuantidade, removerItem } = useCart();
 
   const { data: statusRaw } = useQuery({
     queryKey: ["meu_status_assinatura", user?.id],
@@ -141,11 +141,11 @@ const UsarCredito = () => {
           const k = (Array.isArray(data) ? (data as unknown[])[0] : data) as { escolhas?: EscolhaGrupo[] } | null;
           if (k?.escolhas?.length) grupos = k.escolhas;
         }
-        novo[slug] = { qtd: m.qtd, key: m.key, grupos, escolhas: m.escolhas ?? (grupos ? escolhasPadrao(grupos) : undefined) };
+        novo[slug] = { qtd: m.qtd, key: m.key, noCarrinho: lista.find((c) => c.key === m.key)?.quantidade, grupos, escolhas: m.escolhas ?? (grupos ? escolhasPadrao(grupos) : undefined) };
       }
       setLoja(novo);
     })();
-  }, [itensLoja, saldo]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [itensLoja, saldo, params.get("t")]); // eslint-disable-line react-hooks/exhaustive-deps
   const lista = cursos ?? [];
   const escolhidosCursos = useMemo(() => lista.filter((c) => escolhidos.includes(c.id)), [lista, escolhidos]);
   const itensEscolhidos = useMemo(() => (itensLoja ?? []).filter((i) => loja[i.slug]).map((i) => ({ ...i, ...loja[i.slug] })), [itensLoja, loja]);
@@ -274,7 +274,11 @@ const UsarCredito = () => {
           return;
         }
         const r = data as unknown as ResgateSamkhya;
-        for (const i of itensEscolhidos) if (i.key) removerItem(i.key);
+        for (const i of itensEscolhidos) {
+          if (!i.key) continue;
+          const resta = (i.noCarrinho ?? i.qtd) - i.qtd;
+          if (resta > 0) atualizarQuantidade(i.key, resta); else removerItem(i.key);
+        }
         const destino = await prepararPedidoSamkhya(r, async (pedidoId) => {
           try { await supabase.functions.invoke("create-pix-pagamento", { body: { renovar_pedido_id: pedidoId } }); } catch { /* a página do pedido oferece "Gerar código Pix" */ }
         });

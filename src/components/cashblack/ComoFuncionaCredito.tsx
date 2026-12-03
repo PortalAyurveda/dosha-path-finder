@@ -25,7 +25,12 @@ const ComoFuncionaCredito = () => {
       <h3 className="mt-3 font-semibold" style={{ color: t.roxoDark }}>{primeira.assunto}</h3>
       <p className="mt-1 whitespace-pre-line text-base leading-relaxed">{primeira.resposta_curta}</p>
       {resto.length > 0 && (
-        <div className="mt-4 divide-y border-t" style={{ borderColor: t.cardBorder }}>
+        <details className="group/duvida mt-4 border-t" style={{ borderColor: t.cardBorder }}>
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 font-semibold [&::-webkit-details-marker]:hidden" style={{ color: t.roxo }}>
+            <span>Tirar uma dúvida</span>
+            <ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open/duvida:rotate-180" />
+          </summary>
+        <div className="divide-y border-t" style={{ borderColor: t.cardBorder }}>
           {resto.map((l) => (
             <details key={l.ordem} className="group" style={{ borderColor: t.cardBorder }}>
               <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 font-semibold [&::-webkit-details-marker]:hidden" style={{ color: t.roxoDark }}>
@@ -36,6 +41,7 @@ const ComoFuncionaCredito = () => {
             </details>
           ))}
         </div>
+        </details>
       )}
       <a href={linkAjudaCredito()} target="_blank" rel="noopener noreferrer"
         className="mt-4 inline-flex min-h-12 items-center gap-2 rounded-full px-5 font-semibold text-white" style={{ background: "#25D366" }}>
