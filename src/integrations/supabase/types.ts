@@ -1239,6 +1239,98 @@ export type Database = {
         }
         Relationships: []
       }
+      _bkp_sandra_cash_20261203: {
+        Row: {
+          campanha: string | null
+          criado_em: string | null
+          descricao: string | null
+          email: string | null
+          expira_em: string | null
+          id: string | null
+          libera_em: string | null
+          origem_id: string | null
+          origem_tipo: string | null
+          pago_em: string | null
+          tipo: string | null
+          user_id: string | null
+          vale_em: string | null
+          valor: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          campanha?: string | null
+          criado_em?: string | null
+          descricao?: string | null
+          email?: string | null
+          expira_em?: string | null
+          id?: string | null
+          libera_em?: string | null
+          origem_id?: string | null
+          origem_tipo?: string | null
+          pago_em?: string | null
+          tipo?: string | null
+          user_id?: string | null
+          vale_em?: string | null
+          valor?: number | null
+        }
+        Update: {
+          campanha?: string | null
+          criado_em?: string | null
+          descricao?: string | null
+          email?: string | null
+          expira_em?: string | null
+          id?: string | null
+          libera_em?: string | null
+          origem_id?: string | null
+          origem_tipo?: string | null
+          pago_em?: string | null
+          tipo?: string | null
+          user_id?: string | null
+          vale_em?: string | null
+          valor?: number | null
+        }
+        Relationships: []
+      }
+      _bkp_sandra_mat_20261203: {
+        Row: {
+          criado_em: string | null
+          curso_id: string | null
+          expira_em: string | null
+          id: string | null
+          mp_payment_id: string | null
+          origem: string | null
+          status: string | null
+          stripe_session_id: string | null
+          user_id: string | null
+          valor_pago: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string | null
+          curso_id?: string | null
+          expira_em?: string | null
+          id?: string | null
+          mp_payment_id?: string | null
+          origem?: string | null
+          status?: string | null
+          stripe_session_id?: string | null
+          user_id?: string | null
+          valor_pago?: number | null
+        }
+        Update: {
+          criado_em?: string | null
+          curso_id?: string | null
+          expira_em?: string | null
+          id?: string | null
+          mp_payment_id?: string | null
+          origem?: string | null
+          status?: string | null
+          stripe_session_id?: string | null
+          user_id?: string | null
+          valor_pago?: number | null
+        }
+        Relationships: []
+      }
       _bkp_videos_repetidos_20261016: {
         Row: {
           chave: string | null
@@ -4724,6 +4816,8 @@ export type Database = {
       }
       biblioteca_busca: {
         Row: {
+          apelidos: string | null
+          apelidos_fon: string | null
           atualizado: string | null
           embedding: string | null
           imagem_url: string | null
@@ -4735,10 +4829,13 @@ export type Database = {
           texto: string
           tipo: string
           titulo: string
+          titulo_fon: string | null
           vata: number | null
         }
         ComputedFields: never
         Insert: {
+          apelidos?: string | null
+          apelidos_fon?: never
           atualizado?: string | null
           embedding?: string | null
           imagem_url?: string | null
@@ -4750,9 +4847,12 @@ export type Database = {
           texto: string
           tipo: string
           titulo: string
+          titulo_fon?: never
           vata?: number | null
         }
         Update: {
+          apelidos?: string | null
+          apelidos_fon?: never
           atualizado?: string | null
           embedding?: string | null
           imagem_url?: string | null
@@ -4764,6 +4864,7 @@ export type Database = {
           texto?: string
           tipo?: string
           titulo?: string
+          titulo_fon?: never
           vata?: number | null
         }
         Relationships: []
@@ -18740,9 +18841,11 @@ export type Database = {
         Returns: Json
       }
       auditoria_sugestao_conteudo: { Args: { p_email: string }; Returns: Json }
+      biblio_apelidos: { Args: Record<PropertyKey, never>; Returns: number }
       biblio_carregar: { Args: Record<PropertyKey, never>; Returns: number }
       biblio_embed_lote: { Args: { p_lim?: number }; Returns: number }
       biblio_embed_textos: { Args: { p_textos: string[] }; Returns: string[] }
+      biblio_fon: { Args: { p: string }; Returns: string }
       bulk_merge_verse_sanskrit: {
         Args: { items: Json; target_table: string }
         Returns: number
@@ -18788,6 +18891,23 @@ export type Database = {
           imagem_url: string
           kapha: number
           link: string
+          palavra: number
+          pitta: number
+          resumo: string
+          similaridade: number
+          texto: string
+          tipo: string
+          titulo: string
+          vata: number
+        }[]
+      }
+      buscar_biblioteca_antiga_0312: {
+        Args: { p_n?: number; p_texto: string; p_tipos?: string[] }
+        Returns: {
+          imagem_url: string
+          kapha: number
+          link: string
+          palavra: number
           pitta: number
           resumo: string
           similaridade: number
@@ -20386,6 +20506,7 @@ export type Database = {
           payload: string
         }[]
       }
+      rag2_rev_rodada: { Args: Record<PropertyKey, never>; Returns: undefined }
       rag2_troca_ok: {
         Args: { p_de: string; p_para: string }
         Returns: boolean
