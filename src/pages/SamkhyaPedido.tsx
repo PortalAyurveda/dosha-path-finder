@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import { useUser } from "@/contexts/UserContext";
+import { CARRINHO_CREDITO_KEY } from "@/lib/creditoAjuda";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Helmet } from "react-helmet-async";
 import { ArrowLeft, ExternalLink, FileDown, Copy, CheckCheck } from "lucide-react";
 import SamkhyaLayout from "@/components/samkhya/SamkhyaLayout";
@@ -72,6 +76,40 @@ const fmtDate = (iso?: string | null) =>
 const SamkhyaPedido = () => {
   const { session_id } = useParams<{ session_id: string }>();
   const { limparCarrinho } = useCart();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const { user, isAnonymous } = useUser();
+  const [mudarAberto, setMudarAberto] = useState(false);
+  const [mudando, setMudando] = useState(false);
+  const [erroMudar, setErroMudar] = useState<string | null>(null);
+  const tocarRetirar = () => {
+    if (!user || isAnonymous) {
+      navigate(`/entrar?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`);
+      return;
+    }
+    setErroMudar(null);
+    setMudarAberto(true);
+  };
+  const mudarPedido = async () => {
+    setMudando(true); setErroMudar(null);
+    try {
+      const { data, error } = await supabase.rpc("cashback_desfazer_pedido" as never, { p_pedido_id: session_id } as never);
+      const d = (data ?? {}) as { ok?: boolean; erro?: string; error?: string; mensagem?: string; itens?: { slug: string; quantidade: number }[] };
+      if (error || d.ok === false) {
+        setErroMudar(error?.message || d.mensagem || d.erro || d.error || "Não foi possível mudar o pedido.");
+        return;
+      }
+      await qc.invalidateQueries({ queryKey: ["meu_cashback"] });
+      const lista = (d.itens ?? []).map((i) => ({ key: "", slug: i.slug, quantidade: Number(i.quantidade) || 1 }));
+      try { sessionStorage.setItem(CARRINHO_CREDITO_KEY, JSON.stringify(lista)); } catch { /* sem armazenamento */ }
+      setMudarAberto(false);
+      navigate(`/usar-credito?aba=samkhya&do=carrinho&t=${Date.now()}`);
+    } catch {
+      setErroMudar("Não foi possível mudar o pedido. Tente de novo.");
+    } finally {
+      setMudando(false);
+    }
+  };
   const [pedido, setPedido] = useState<PedidoDetalhe | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -210,6 +248,7 @@ const SamkhyaPedido = () => {
                   <p className="text-xl md:text-2xl font-bold" style={{ color: samkhyaTokens.roxo, fontFamily: samkhyaTokens.fonteTitulo }}>
                     Falta pagar {fmtBRL(Number(pedido.total))} para enviar o pedido.
                   </p>
+                  {pagoCredito && <p className="mt-2 text-base">Você pode pagar o Pix abaixo ou voltar e retirar um produto.</p>}
                   <div className="mt-4 rounded-lg p-4" style={{ background: samkhyaTokens.cardBg }}>
                     <div className="text-sm">Valor do Pix</div>
                     <div className="text-2xl font-bold" style={{ color: samkhyaTokens.roxo }}>{fmtBRL(Number(pedido.total))}</div>
@@ -238,6 +277,26 @@ const SamkhyaPedido = () => {
                   {pagoCredito && (
                     <p className="mt-3 text-base font-semibold">Se você não pagar o Pix até o vencimento, o pedido será cancelado e o crédito voltará para você.</p>
                   )}
+                  {pagoCredito && (
+                    <button type="button" onClick={tocarRetirar} className="mt-4 w-full min-h-14 rounded-full border-2 bg-white px-4 text-lg font-semibold" style={{ borderColor: samkhyaTokens.roxo, color: samkhyaTokens.roxo }}>
+                      Voltar e retirar um produto
+                    </button>
+                  )}
+                  <Dialog open={mudarAberto} onOpenChange={(o) => !mudando && setMudarAberto(o)}>
+                    <DialogContent className="max-w-md" style={{ color: samkhyaTokens.texto }}>
+                      <DialogTitle className="text-2xl font-bold" style={{ color: samkhyaTokens.roxo, fontFamily: samkhyaTokens.fonteTitulo }}>Mudar o pedido?</DialogTitle>
+                      <DialogDescription className="text-base" style={{ color: samkhyaTokens.texto }}>Este pedido será cancelado e o seu crédito volta na hora. Depois é só escolher os produtos de novo. Se você mudar, não pague o código Pix deste pedido.</DialogDescription>
+                      {erroMudar && <p className="text-sm text-destructive" role="alert">{erroMudar}</p>}
+                      <div className="mt-2 space-y-3">
+                        <button type="button" disabled={mudando} onClick={mudarPedido} className="w-full min-h-14 rounded-full px-4 text-lg font-semibold text-white disabled:opacity-60" style={{ background: samkhyaTokens.ouro }}>
+                          {mudando ? "Mudando..." : "Sim, mudar o pedido"}
+                        </button>
+                        <button type="button" disabled={mudando} onClick={() => setMudarAberto(false)} className="w-full min-h-14 rounded-full border-2 bg-white px-4 text-lg font-semibold" style={{ borderColor: samkhyaTokens.roxo, color: samkhyaTokens.roxo }}>
+                          Não, vou pagar o Pix
+                        </button>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                 </section>
               )}
               {/* Header */}
