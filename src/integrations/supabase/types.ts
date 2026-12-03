@@ -19003,6 +19003,7 @@ export type Database = {
         Returns: boolean
       }
       cash_black_virada: { Args: { p_ligar: boolean }; Returns: Json }
+      cashback_desfazer_pedido: { Args: { p_pedido_id: string }; Returns: Json }
       cashback_resgatar_samkhya: {
         Args: {
           p_comprador: Json
