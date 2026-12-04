@@ -33,6 +33,61 @@ export type Database = {
         }
         Relationships: []
       }
+      _bkp_arquitetura_fluxos_20261203: {
+        Row: {
+          ativo: boolean | null
+          created_at: string | null
+          edge_functions: string[] | null
+          fluxo_nome: string | null
+          gatilho: string | null
+          id: string | null
+          observacoes: string | null
+          passos: Json | null
+          resumo: string | null
+          status_saude: string | null
+          tabelas_tocadas: string[] | null
+          telas: string[] | null
+          updated_at: string | null
+          verificado_em: string | null
+          webhooks: string[] | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean | null
+          created_at?: string | null
+          edge_functions?: string[] | null
+          fluxo_nome?: string | null
+          gatilho?: string | null
+          id?: string | null
+          observacoes?: string | null
+          passos?: Json | null
+          resumo?: string | null
+          status_saude?: string | null
+          tabelas_tocadas?: string[] | null
+          telas?: string[] | null
+          updated_at?: string | null
+          verificado_em?: string | null
+          webhooks?: string[] | null
+        }
+        Update: {
+          ativo?: boolean | null
+          created_at?: string | null
+          edge_functions?: string[] | null
+          fluxo_nome?: string | null
+          gatilho?: string | null
+          id?: string | null
+          observacoes?: string | null
+          passos?: Json | null
+          resumo?: string | null
+          status_saude?: string | null
+          tabelas_tocadas?: string[] | null
+          telas?: string[] | null
+          updated_at?: string | null
+          verificado_em?: string | null
+          webhooks?: string[] | null
+        }
+        Relationships: []
+      }
       _bkp_banners_cashblack_link_20261118: {
         Row: {
           html: string | null
@@ -1199,6 +1254,360 @@ export type Database = {
         Update: {
           dado?: Json | null
           t?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_revisao_teste_edson_20261203_dr: {
+        Row: {
+          agniforte: number | null
+          agnifraco: number | null
+          agniirregular: number | null
+          agniPrincipal: string | null
+          agravKaphaTags: string | null
+          agravPittaTags: string | null
+          agravVataTags: string | null
+          aliment: string | null
+          alimKapha: string | null
+          alimPitta: string | null
+          alimVata: string | null
+          altura: string | null
+          cidade: string | null
+          conhecimentoAyurveda: string | null
+          created_at: string | null
+          criado_por: string | null
+          cupom_id: string | null
+          diagn: string | null
+          doshaprincipal: string | null
+          email: string | null
+          espiritual: string | null
+          estado: string | null
+          foto_lingua_path: string | null
+          foto_lingua_url: string | null
+          id: string | null
+          idade: number | null
+          idPublico: string | null
+          imc: number | null
+          kaphascore: number | null
+          mentoria: string | null
+          nome: string | null
+          objetivo1: string | null
+          objetivo2: string | null
+          pais: string | null
+          peso: string | null
+          pittascore: number | null
+          produtos: string | null
+          relato_aberto: string | null
+          remedios: string | null
+          respostas: Json | null
+          reteste_sessao_id: string | null
+          texto_ia: string | null
+          tipo: string | null
+          user_id: string | null
+          vatascore: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          agniforte?: number | null
+          agnifraco?: number | null
+          agniirregular?: number | null
+          agniPrincipal?: string | null
+          agravKaphaTags?: string | null
+          agravPittaTags?: string | null
+          agravVataTags?: string | null
+          aliment?: string | null
+          alimKapha?: string | null
+          alimPitta?: string | null
+          alimVata?: string | null
+          altura?: string | null
+          cidade?: string | null
+          conhecimentoAyurveda?: string | null
+          created_at?: string | null
+          criado_por?: string | null
+          cupom_id?: string | null
+          diagn?: string | null
+          doshaprincipal?: string | null
+          email?: string | null
+          espiritual?: string | null
+          estado?: string | null
+          foto_lingua_path?: string | null
+          foto_lingua_url?: string | null
+          id?: string | null
+          idade?: number | null
+          idPublico?: string | null
+          imc?: number | null
+          kaphascore?: number | null
+          mentoria?: string | null
+          nome?: string | null
+          objetivo1?: string | null
+          objetivo2?: string | null
+          pais?: string | null
+          peso?: string | null
+          pittascore?: number | null
+          produtos?: string | null
+          relato_aberto?: string | null
+          remedios?: string | null
+          respostas?: Json | null
+          reteste_sessao_id?: string | null
+          texto_ia?: string | null
+          tipo?: string | null
+          user_id?: string | null
+          vatascore?: number | null
+        }
+        Update: {
+          agniforte?: number | null
+          agnifraco?: number | null
+          agniirregular?: number | null
+          agniPrincipal?: string | null
+          agravKaphaTags?: string | null
+          agravPittaTags?: string | null
+          agravVataTags?: string | null
+          aliment?: string | null
+          alimKapha?: string | null
+          alimPitta?: string | null
+          alimVata?: string | null
+          altura?: string | null
+          cidade?: string | null
+          conhecimentoAyurveda?: string | null
+          created_at?: string | null
+          criado_por?: string | null
+          cupom_id?: string | null
+          diagn?: string | null
+          doshaprincipal?: string | null
+          email?: string | null
+          espiritual?: string | null
+          estado?: string | null
+          foto_lingua_path?: string | null
+          foto_lingua_url?: string | null
+          id?: string | null
+          idade?: number | null
+          idPublico?: string | null
+          imc?: number | null
+          kaphascore?: number | null
+          mentoria?: string | null
+          nome?: string | null
+          objetivo1?: string | null
+          objetivo2?: string | null
+          pais?: string | null
+          peso?: string | null
+          pittascore?: number | null
+          produtos?: string | null
+          relato_aberto?: string | null
+          remedios?: string | null
+          respostas?: Json | null
+          reteste_sessao_id?: string | null
+          texto_ia?: string | null
+          tipo?: string | null
+          user_id?: string | null
+          vatascore?: number | null
+        }
+        Relationships: []
+      }
+      _bkp_revisao_teste_edson_20261203_ot: {
+        Row: {
+          agni_nivel_atual: number | null
+          agni_nivel_meta: number | null
+          agni_tipo: string | null
+          alimentos_kapha_atual: number | null
+          alimentos_kapha_meta: number | null
+          alimentos_pitta_atual: number | null
+          alimentos_pitta_meta: number | null
+          alimentos_vata_atual: number | null
+          alimentos_vata_meta: number | null
+          causas: Json | null
+          created_at: string | null
+          dados_completos_llm: Json | null
+          data_fim: string | null
+          data_inicio: string | null
+          dosha_registro_id: string | null
+          frase_clinica: string | null
+          id: string | null
+          idade: number | null
+          imc_atual: number | null
+          imc_meta: number | null
+          kapha_atual: number | null
+          kapha_meta: number | null
+          kapha_status: string | null
+          n8n_response: Json | null
+          narrativa_clinica: Json | null
+          narrativa_enqueued_at: string | null
+          o_que_e: string | null
+          objetivos: Json | null
+          objetivos_status: Json | null
+          pitta_atual: number | null
+          pitta_meta: number | null
+          pitta_status: string | null
+          primario_slug: string | null
+          primario_tipo: string | null
+          status: string | null
+          suplementar_slug: string | null
+          upgrade_kit_slug: string | null
+          user_email: string | null
+          vata_atual: number | null
+          vata_meta: number | null
+          vata_status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          agni_nivel_atual?: number | null
+          agni_nivel_meta?: number | null
+          agni_tipo?: string | null
+          alimentos_kapha_atual?: number | null
+          alimentos_kapha_meta?: number | null
+          alimentos_pitta_atual?: number | null
+          alimentos_pitta_meta?: number | null
+          alimentos_vata_atual?: number | null
+          alimentos_vata_meta?: number | null
+          causas?: Json | null
+          created_at?: string | null
+          dados_completos_llm?: Json | null
+          data_fim?: string | null
+          data_inicio?: string | null
+          dosha_registro_id?: string | null
+          frase_clinica?: string | null
+          id?: string | null
+          idade?: number | null
+          imc_atual?: number | null
+          imc_meta?: number | null
+          kapha_atual?: number | null
+          kapha_meta?: number | null
+          kapha_status?: string | null
+          n8n_response?: Json | null
+          narrativa_clinica?: Json | null
+          narrativa_enqueued_at?: string | null
+          o_que_e?: string | null
+          objetivos?: Json | null
+          objetivos_status?: Json | null
+          pitta_atual?: number | null
+          pitta_meta?: number | null
+          pitta_status?: string | null
+          primario_slug?: string | null
+          primario_tipo?: string | null
+          status?: string | null
+          suplementar_slug?: string | null
+          upgrade_kit_slug?: string | null
+          user_email?: string | null
+          vata_atual?: number | null
+          vata_meta?: number | null
+          vata_status?: string | null
+        }
+        Update: {
+          agni_nivel_atual?: number | null
+          agni_nivel_meta?: number | null
+          agni_tipo?: string | null
+          alimentos_kapha_atual?: number | null
+          alimentos_kapha_meta?: number | null
+          alimentos_pitta_atual?: number | null
+          alimentos_pitta_meta?: number | null
+          alimentos_vata_atual?: number | null
+          alimentos_vata_meta?: number | null
+          causas?: Json | null
+          created_at?: string | null
+          dados_completos_llm?: Json | null
+          data_fim?: string | null
+          data_inicio?: string | null
+          dosha_registro_id?: string | null
+          frase_clinica?: string | null
+          id?: string | null
+          idade?: number | null
+          imc_atual?: number | null
+          imc_meta?: number | null
+          kapha_atual?: number | null
+          kapha_meta?: number | null
+          kapha_status?: string | null
+          n8n_response?: Json | null
+          narrativa_clinica?: Json | null
+          narrativa_enqueued_at?: string | null
+          o_que_e?: string | null
+          objetivos?: Json | null
+          objetivos_status?: Json | null
+          pitta_atual?: number | null
+          pitta_meta?: number | null
+          pitta_status?: string | null
+          primario_slug?: string | null
+          primario_tipo?: string | null
+          status?: string | null
+          suplementar_slug?: string | null
+          upgrade_kit_slug?: string | null
+          user_email?: string | null
+          vata_atual?: number | null
+          vata_meta?: number | null
+          vata_status?: string | null
+        }
+        Relationships: []
+      }
+      _bkp_revisao_teste_edson_20261203_rs: {
+        Row: {
+          created_at: string | null
+          direcao_check_in: string | null
+          dosha_registro_origem_id: string | null
+          id: string | null
+          momento: number | null
+          pack_perguntas: Json | null
+          perguntas_subsecao: number | null
+          questao_atual: number | null
+          relato_abertura: string | null
+          respostas_raw: Json | null
+          resultado: Json | null
+          seed: Json | null
+          sinais_agni: number | null
+          sinais_ama: number | null
+          sinais_kapha: number | null
+          sinais_pitta: number | null
+          sinais_vata: number | null
+          status: string | null
+          subsecao: string | null
+          total_sinais: number | null
+          updated_at: string | null
+          user_email: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          direcao_check_in?: string | null
+          dosha_registro_origem_id?: string | null
+          id?: string | null
+          momento?: number | null
+          pack_perguntas?: Json | null
+          perguntas_subsecao?: number | null
+          questao_atual?: number | null
+          relato_abertura?: string | null
+          respostas_raw?: Json | null
+          resultado?: Json | null
+          seed?: Json | null
+          sinais_agni?: number | null
+          sinais_ama?: number | null
+          sinais_kapha?: number | null
+          sinais_pitta?: number | null
+          sinais_vata?: number | null
+          status?: string | null
+          subsecao?: string | null
+          total_sinais?: number | null
+          updated_at?: string | null
+          user_email?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          direcao_check_in?: string | null
+          dosha_registro_origem_id?: string | null
+          id?: string | null
+          momento?: number | null
+          pack_perguntas?: Json | null
+          perguntas_subsecao?: number | null
+          questao_atual?: number | null
+          relato_abertura?: string | null
+          respostas_raw?: Json | null
+          resultado?: Json | null
+          seed?: Json | null
+          sinais_agni?: number | null
+          sinais_ama?: number | null
+          sinais_kapha?: number | null
+          sinais_pitta?: number | null
+          sinais_vata?: number | null
+          status?: string | null
+          subsecao?: string | null
+          total_sinais?: number | null
+          updated_at?: string | null
+          user_email?: string | null
         }
         Relationships: []
       }
@@ -14788,6 +15197,31 @@ export type Database = {
           },
         ]
       }
+      rotinas_giro_estado: {
+        Row: {
+          atualizado_em: string
+          cursor_id: string | null
+          feitos: number
+          mes: string
+          terminado_em: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          cursor_id?: string | null
+          feitos?: number
+          mes: string
+          terminado_em?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          cursor_id?: string | null
+          feitos?: number
+          mes?: string
+          terminado_em?: string | null
+        }
+        Relationships: []
+      }
       rotinas_usuario: {
         Row: {
           created_at: string | null
@@ -18007,6 +18441,16 @@ export type Database = {
           ultimo_pedido: string | null
           ultimo_teste: string | null
           whatsapp: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      vw_documentacao_pendencias: {
+        Row: {
+          detalhe: string | null
+          item: string | null
+          quando: string | null
+          tipo: string | null
         }
         ComputedFields: never
         Relationships: []
