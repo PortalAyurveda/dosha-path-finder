@@ -116,6 +116,8 @@ const formatData = (s?: string) => {
   return d.toLocaleDateString("pt-BR");
 };
 
+const MSG_ERRO = "Não conseguimos abrir sua revisão agora. Tente de novo em alguns minutos.";
+
 const Revisao = () => {
   const { user, isAnonymous, loading: authLoading } = useUser();
   const [loading, setLoading] = useState(true);
@@ -240,6 +242,17 @@ const Revisao = () => {
   }, [flow, sessaoId, respostas, pesoDelta]);
 
   const enviandoRef = useRef(false);
+  const [verUltima, setVerUltima] = useState(false);
+  const blocoNovaRef = useRef<HTMLDivElement | null>(null);
+  const ultimaAcaoRef = useRef<"hello" | "gerar" | "calcular">("hello");
+  const estavaIdle = useRef(true);
+  useEffect(() => {
+    if (flow === "idle") { estavaIdle.current = true; setVerUltima(false); return; }
+    if (estavaIdle.current) {
+      estavaIdle.current = false;
+      requestAnimationFrame(() => blocoNovaRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    }
+  }, [flow]);
 
   const callWebhook = async (body: Record<string, unknown>) => {
     const isCalcular = body?.action === "calcular";
@@ -276,6 +289,7 @@ const Revisao = () => {
     if (!user?.email) return;
     setErro(null);
     const prev = flow;
+    ultimaAcaoRef.current = "hello";
     setFlow("hello_loading");
     try {
       const r = await callWebhook({
@@ -288,7 +302,7 @@ const Revisao = () => {
       setFlow("hello_done");
     } catch (e) {
       console.error(e);
-      setErro("Erro ao processar. Tente novamente.");
+      setErro(MSG_ERRO);
       setFlow(prev);
     }
   };
@@ -297,6 +311,7 @@ const Revisao = () => {
     if (!user?.email) return;
     setErro(null);
     const prev = flow;
+    ultimaAcaoRef.current = "gerar";
     setFlow("gerar_loading");
     try {
       const r = await callWebhook({
@@ -312,7 +327,7 @@ const Revisao = () => {
       setFlow("form");
     } catch (e) {
       console.error(e);
-      setErro("Erro ao processar. Tente novamente.");
+      setErro(MSG_ERRO);
       setFlow(prev);
     }
   };
@@ -323,6 +338,7 @@ const Revisao = () => {
     const sessaoEnviada = sessaoId;
     setErro(null);
     const prev = flow;
+    ultimaAcaoRef.current = "calcular";
     setFlow("calcular_loading");
     try {
       await callWebhook({
@@ -350,11 +366,18 @@ const Revisao = () => {
       await loadAll(user.email, user.id);
     } catch (e) {
       console.error(e);
-      setErro("Erro ao processar. Tente novamente.");
+      setErro(MSG_ERRO);
       setFlow(prev);
     } finally {
       enviandoRef.current = false;
     }
+  };
+
+  const tentarDeNovo = () => {
+    const a = ultimaAcaoRef.current;
+    if (a === "calcular" && flow === "form") return void handleEnviarRevisao();
+    if (a === "gerar" && sessaoId) return void handleGerarRevisao();
+    return void handleFazerRevisao();
   };
 
   const adjustPeso = (delta: number) => {
@@ -498,164 +521,16 @@ const Revisao = () => {
             );
           })()}
 
-          {/* Última revisão concluída */}
-          {ultimaRevisao?.sintese && (() => {
-            const proximaDate = ultimaRevisao.proxima_revisao
-              ? new Date(ultimaRevisao.proxima_revisao)
-              : ultimaRevisao.data_revisao
-                ? new Date(new Date(ultimaRevisao.data_revisao).getTime() + 30 * 24 * 60 * 60 * 1000)
-                : null;
-            const proximaStr = proximaDate && !isNaN(proximaDate.getTime())
-              ? proximaDate.toLocaleDateString("pt-BR")
-              : null;
-            const podeNovaRevisao = !!proximaDate && !isNaN(proximaDate.getTime()) && proximaDate.getTime() <= Date.now();
-            return (
-              <div className="rounded-xl border border-border bg-card p-4">
-                <h2 className="font-serif text-base font-semibold mb-2">Sua última revisão</h2>
-                {/* Evolução: Antes / Agora / Próximo objetivo */}
-                <div className="grid grid-cols-3 gap-2 mb-4">
-                  {(
-                    [
-                      {
-                        title: "Antes",
-                        scores: [
-                          ["Vata", ultimaRevisao.vatascore_antes ?? 0, undefined],
-                          ["Pitta", ultimaRevisao.pittascore_antes ?? 0, undefined],
-                          ["Kapha", ultimaRevisao.kaphascore_antes ?? 0, undefined],
-                        ] as ["Vata" | "Pitta" | "Kapha", number, string | undefined][],
-                      },
-                      {
-                        title: "Agora",
-                        scores: [
-                          ["Vata", ultimaRevisao.vatascore_depois ?? 0, ultimaRevisao.vevol],
-                          ["Pitta", ultimaRevisao.pittascore_depois ?? 0, ultimaRevisao.pevol],
-                          ["Kapha", ultimaRevisao.kaphascore_depois ?? 0, ultimaRevisao.kevol],
-                        ] as ["Vata" | "Pitta" | "Kapha", number, string | undefined][],
-                      },
-                      {
-                        title: "Próximo objetivo",
-                        scores: [
-                          ["Vata", ultimaRevisao.metaV, undefined],
-                          ["Pitta", ultimaRevisao.metaP, undefined],
-                          ["Kapha", ultimaRevisao.metaK, undefined],
-                        ] as ["Vata" | "Pitta" | "Kapha", number | undefined, string | undefined][],
-                      },
-                    ] as const
-                  ).map((col) => (
-                    <div key={col.title} className="rounded-lg border border-border bg-muted/30 p-1.5 sm:p-2 space-y-1.5">
-                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground text-center font-semibold">
-                        {col.title}
-                      </p>
-                      {col.scores.map(([name, score, evol]) => {
-                        const s = score ?? 0;
-                        const st = faixa(s, name);
-                        const ev = typeof evol === "string" ? evol.trim().toLowerCase() : "";
-                        return (
-                          <div
-                            key={name}
-                            className={cn(
-                              "rounded-md border px-1 py-1.5 text-center",
-                              DOSHA_BADGE[name]
-                            )}
-                          >
-                            <p className="text-[13px] font-bold uppercase tracking-wide leading-none">{name}</p>
-                            <p className="text-xl font-bold leading-none mt-1">{s}</p>
-                            <p className="text-[13px] opacity-80 leading-none mt-1">{st}</p>
-                            {ev && (
-                              <p className={cn("text-[13px] font-semibold leading-none mt-1 bg-white/70 rounded px-1 py-0.5", EVOL_COR[ev] ?? "text-gray-500")}>
-                                {ev}
-                              </p>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-                {/* Agni + Peso */}
-                {(ultimaRevisao.agniNovo || ultimaRevisao.pesoStr) && (
-                  <div className="flex flex-wrap gap-3 mb-3 text-xs text-muted-foreground">
-                    {ultimaRevisao.agniNovo && (
-                      <span>
-                        Agni: <span className="text-foreground font-medium">{ultimaRevisao.agniNovo}</span>
-                      </span>
-                    )}
-                    {ultimaRevisao.pesoStr && (
-                      <span>
-                        Peso: <span className="text-foreground font-medium">{ultimaRevisao.pesoStr}</span>
-                      </span>
-                    )}
-                  </div>
-                )}
-                <div className="rounded-lg bg-muted/40 p-3 text-sm whitespace-pre-wrap leading-relaxed">
-                  {ultimaRevisao.sintese}
-                </div>
-                {ultimaRevisao.data_revisao && (
-                  <p className="text-xs text-muted-foreground mt-2">{formatData(ultimaRevisao.data_revisao)}</p>
-                )}
-                {proximaStr && (
-                  <p className="text-xs text-muted-foreground mt-2 pt-2 border-t border-border">
-                    Próxima revisão disponível a partir de: <span className="font-medium text-foreground">{proximaStr}</span>
-                  </p>
-                )}
-                {podeNovaRevisao && flow === "idle" && (
-                  <div className="mt-3">
-                    <Button
-                      onClick={() => {
-                        window.scrollTo({ top: 0, behavior: "smooth" });
-                        handleFazerRevisao();
-                      }}
-                    >
-                      Fazer nova revisão
-                    </Button>
-                  </div>
-                )}
-              </div>
-            );
-          })()}
-
-          {/* Card inicial — apenas quando não há revisão concluída e o fluxo ainda não começou */}
-          {!ultimaRevisao?.sintese && flow === "idle" && (
-            <div className="rounded-xl border border-border bg-card p-4 space-y-4">
-              <div className="flex flex-col items-start gap-2">
-                <p className="text-sm text-muted-foreground">
-                  Pronto para revisar como você está se sentindo nos últimos 30 dias?
-                </p>
-                {(() => {
-                  const testeDate = teste?.created_at ? new Date(teste.created_at) : null;
-                  const dias = testeDate
-                    ? Math.floor((Date.now() - testeDate.getTime()) / (1000 * 60 * 60 * 24))
-                    : null;
-                  const bloqueado = dias !== null && dias < 30;
-                  const dataLiberacao = testeDate
-                    ? new Date(testeDate.getTime() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("pt-BR")
-                    : "";
-                  return (
-                    <>
-                      <Button onClick={handleFazerRevisao} disabled={bloqueado}>
-                        Fazer revisão
-                      </Button>
-                      {bloqueado && (
-                        <p className="text-xs text-muted-foreground">
-                          Sua revisão libera dia {dataLiberacao}
-                        </p>
-                      )}
-                    </>
-                  );
-                })()}
-              </div>
+          {erro && (
+            <div role="alert" className="rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm p-4 space-y-3">
+              <p>{erro}</p>
+              <Button variant="outline" size="sm" onClick={tentarDeNovo}>Tentar de novo</Button>
             </div>
           )}
-
           {/* Estados ativos do fluxo — sempre renderizados, independente de haver revisão anterior */}
           {flow !== "idle" && (
+            <div ref={blocoNovaRef} className="scroll-mt-20">
             <div className="rounded-xl border border-border bg-card p-4 space-y-4">
-              {erro && (
-                <div className="rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm p-2">
-                  {erro}
-                </div>
-              )}
-
               {flow === "hello_loading" && (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Loader2 className="w-4 h-4 animate-spin" /> Akasha está preparando sua revisão...
@@ -764,7 +639,166 @@ const Revisao = () => {
                 </div>
               )}
             </div>
+            </div>
           )}
+          {/* Última revisão concluída */}
+          {ultimaRevisao?.sintese && (() => {
+            const proximaDate = ultimaRevisao.proxima_revisao
+              ? new Date(ultimaRevisao.proxima_revisao)
+              : ultimaRevisao.data_revisao
+                ? new Date(new Date(ultimaRevisao.data_revisao).getTime() + 30 * 24 * 60 * 60 * 1000)
+                : null;
+            const proximaStr = proximaDate && !isNaN(proximaDate.getTime())
+              ? proximaDate.toLocaleDateString("pt-BR")
+              : null;
+            const podeNovaRevisao = !!proximaDate && !isNaN(proximaDate.getTime()) && proximaDate.getTime() <= Date.now();
+            if (flow !== "idle" && !verUltima) {
+              return (
+                <button type="button" onClick={() => setVerUltima(true)} className="text-sm text-muted-foreground underline underline-offset-2 self-start">
+                  Ver última revisão
+                </button>
+              );
+            }
+            return (
+              <div className="rounded-xl border border-border bg-card p-4">
+                {flow !== "idle" && (
+                  <button type="button" onClick={() => setVerUltima(false)} className="text-sm text-muted-foreground underline underline-offset-2 mb-2">
+                    Ver última revisão
+                  </button>
+                )}
+                <h2 className="font-serif text-base font-semibold mb-2">Sua última revisão</h2>
+                {/* Evolução: Antes / Agora / Próximo objetivo */}
+                <div className="grid grid-cols-3 gap-2 mb-4">
+                  {(
+                    [
+                      {
+                        title: "Antes",
+                        scores: [
+                          ["Vata", ultimaRevisao.vatascore_antes ?? 0, undefined],
+                          ["Pitta", ultimaRevisao.pittascore_antes ?? 0, undefined],
+                          ["Kapha", ultimaRevisao.kaphascore_antes ?? 0, undefined],
+                        ] as ["Vata" | "Pitta" | "Kapha", number, string | undefined][],
+                      },
+                      {
+                        title: "Agora",
+                        scores: [
+                          ["Vata", ultimaRevisao.vatascore_depois ?? 0, ultimaRevisao.vevol],
+                          ["Pitta", ultimaRevisao.pittascore_depois ?? 0, ultimaRevisao.pevol],
+                          ["Kapha", ultimaRevisao.kaphascore_depois ?? 0, ultimaRevisao.kevol],
+                        ] as ["Vata" | "Pitta" | "Kapha", number, string | undefined][],
+                      },
+                      {
+                        title: "Próximo objetivo",
+                        scores: [
+                          ["Vata", ultimaRevisao.metaV, undefined],
+                          ["Pitta", ultimaRevisao.metaP, undefined],
+                          ["Kapha", ultimaRevisao.metaK, undefined],
+                        ] as ["Vata" | "Pitta" | "Kapha", number | undefined, string | undefined][],
+                      },
+                    ] as const
+                  ).map((col) => (
+                    <div key={col.title} className="rounded-lg border border-border bg-muted/30 p-1.5 sm:p-2 space-y-1.5">
+                      <p className="text-[10px] uppercase tracking-wide text-muted-foreground text-center font-semibold">
+                        {col.title}
+                      </p>
+                      {col.scores.map(([name, score, evol]) => {
+                        const s = score ?? 0;
+                        const st = faixa(s, name);
+                        const ev = typeof evol === "string" ? evol.trim().toLowerCase() : "";
+                        return (
+                          <div
+                            key={name}
+                            className={cn(
+                              "rounded-md border px-1 py-1.5 text-center",
+                              DOSHA_BADGE[name]
+                            )}
+                          >
+                            <p className="text-[13px] font-bold uppercase tracking-wide leading-none">{name}</p>
+                            <p className="text-xl font-bold leading-none mt-1">{s}</p>
+                            <p className="text-[13px] opacity-80 leading-none mt-1">{st}</p>
+                            {ev && (
+                              <p className={cn("text-[13px] font-semibold leading-none mt-1 bg-white/70 rounded px-1 py-0.5", EVOL_COR[ev] ?? "text-gray-500")}>
+                                {ev}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+                {/* Agni + Peso */}
+                {(ultimaRevisao.agniNovo || ultimaRevisao.pesoStr) && (
+                  <div className="flex flex-wrap gap-3 mb-3 text-xs text-muted-foreground">
+                    {ultimaRevisao.agniNovo && (
+                      <span>
+                        Agni: <span className="text-foreground font-medium">{ultimaRevisao.agniNovo}</span>
+                      </span>
+                    )}
+                    {ultimaRevisao.pesoStr && (
+                      <span>
+                        Peso: <span className="text-foreground font-medium">{ultimaRevisao.pesoStr}</span>
+                      </span>
+                    )}
+                  </div>
+                )}
+                <div className="rounded-lg bg-muted/40 p-3 text-sm whitespace-pre-wrap leading-relaxed">
+                  {ultimaRevisao.sintese}
+                </div>
+                {ultimaRevisao.data_revisao && (
+                  <p className="text-xs text-muted-foreground mt-2">{formatData(ultimaRevisao.data_revisao)}</p>
+                )}
+                {proximaStr && (
+                  <p className="text-xs text-muted-foreground mt-2 pt-2 border-t border-border">
+                    Próxima revisão disponível a partir de: <span className="font-medium text-foreground">{proximaStr}</span>
+                  </p>
+                )}
+                {podeNovaRevisao && flow === "idle" && (
+                  <div className="mt-3">
+                    <Button
+                      onClick={handleFazerRevisao}
+                    >
+                      Fazer nova revisão
+                    </Button>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* Card inicial — apenas quando não há revisão concluída e o fluxo ainda não começou */}
+          {!ultimaRevisao?.sintese && flow === "idle" && (
+            <div className="rounded-xl border border-border bg-card p-4 space-y-4">
+              <div className="flex flex-col items-start gap-2">
+                <p className="text-sm text-muted-foreground">
+                  Pronto para revisar como você está se sentindo nos últimos 30 dias?
+                </p>
+                {(() => {
+                  const testeDate = teste?.created_at ? new Date(teste.created_at) : null;
+                  const dias = testeDate
+                    ? Math.floor((Date.now() - testeDate.getTime()) / (1000 * 60 * 60 * 24))
+                    : null;
+                  const bloqueado = dias !== null && dias < 30;
+                  const dataLiberacao = testeDate
+                    ? new Date(testeDate.getTime() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("pt-BR")
+                    : "";
+                  return (
+                    <>
+                      <Button onClick={handleFazerRevisao} disabled={bloqueado}>
+                        Fazer revisão
+                      </Button>
+                      {bloqueado && (
+                        <p className="text-xs text-muted-foreground">
+                          Sua revisão libera dia {dataLiberacao}
+                        </p>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
+          )}
+
         </div>
       </PageContainer>
     </>
