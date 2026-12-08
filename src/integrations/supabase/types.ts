@@ -353,6 +353,31 @@ export type Database = {
         }
         Relationships: []
       }
+      _bkp_hotmart_descricoes_20261208: {
+        Row: {
+          nova_descricao: string | null
+          origem: string | null
+          ref: string | null
+          texto: string | null
+          texto_para_embedding: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          nova_descricao?: string | null
+          origem?: string | null
+          ref?: string | null
+          texto?: string | null
+          texto_para_embedding?: string | null
+        }
+        Update: {
+          nova_descricao?: string | null
+          origem?: string | null
+          ref?: string | null
+          texto?: string | null
+          texto_para_embedding?: string | null
+        }
+        Relationships: []
+      }
       _bkp_kits_fotos_20261123: {
         Row: {
           id: number | null
