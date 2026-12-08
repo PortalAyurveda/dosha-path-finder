@@ -632,6 +632,51 @@ const orgSchema = {
   ],
 };
 
+type CursoParaMim = { id: string; slug: string; titulo: string; capa: string | null; link: string; tem: boolean };
+
+const SeusCursos = () => {
+  const { data: cursos = [] } = useQuery({
+    queryKey: ["cursos-para-mim"],
+    staleTime: 5 * 60 * 1000,
+    queryFn: async () => {
+      const { data, error } = await (supabase.rpc as any)("cursos_para_mim");
+      if (error) return [];
+      return ((data ?? []) as CursoParaMim[]).filter((c) => c.tem === true);
+    },
+  });
+  if (!cursos.length) return null;
+  return (
+    <section className="w-full max-w-6xl mx-auto px-4 py-6">
+      <div className="mb-3 flex items-baseline justify-center">
+        <h2 className="font-serif font-bold text-[19px] md:text-[22px] text-center" style={{ color: "#352F54" }}>
+          Seus cursos
+        </h2>
+      </div>
+      <div className="flex sm:grid sm:grid-cols-3 gap-3 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2 sm:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0 items-stretch">
+        {cursos.map((c) => {
+          const conteudo = (
+            <>
+              <div className="h-16 w-[104px] shrink-0 overflow-hidden rounded-xl bg-muted">
+                {c.capa && <img src={c.capa} alt="" width={104} height={64} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
+              </div>
+              <div className="min-w-0">
+                <p className="font-serif font-semibold text-sm leading-snug line-clamp-2" style={{ color: "#352F54" }}>{c.titulo}</p>
+                <p className="mt-1 text-xs font-bold" style={{ color: "#352F54" }}>Continuar →</p>
+              </div>
+            </>
+          );
+          const cls = "snap-start flex-none w-[82%] sm:w-auto flex items-center gap-3 rounded-2xl border border-border bg-white p-3";
+          return c.link?.startsWith("/") ? (
+            <Link key={c.id} to={c.link} className={cls}>{conteudo}</Link>
+          ) : (
+            <a key={c.id} href={c.link} className={cls}>{conteudo}</a>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
+
 const Index = () => {
   const { doshaResult, user, isAnonymous, loading, doshaLoading, refreshProfile } = useUser();
   // Conta logada: espera a busca do dosha terminar (máx. 3 s) antes de escolher hero/redirecionamento.
@@ -699,6 +744,7 @@ const Index = () => {
         ) : (
           <Hero />
         )}
+        {!shouldWait && isLoggedWithDosha && <SeusCursos />}
         <HojeNoPortal />
         <Suspense fallback={<div className="min-h-[260px]" aria-hidden />}>
           <PortasDosha />
