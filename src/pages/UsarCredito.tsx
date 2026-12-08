@@ -120,13 +120,18 @@ const UsarCredito = () => {
     });
   }, [logado, user?.id]);
 
-  // ?curso=slug1,slug2 já chega escolhido
+  // ?curso=slug1,slug2 já chega escolhido, quando o crédito cobre o preço do curso
+  const cursoMarcado = useRef("");
   useEffect(() => {
-    if (!cursos) return;
-    const slugs = (params.get("curso") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-    const casa = (slug: string, ap: string) => slug === ap || slug.startsWith(`${ap}-`);
-    if (slugs.length) setEscolhidos(cursos.filter((c) => slugs.some((ap) => casa(c.slug, ap))).map((c) => c.id));
-  }, [cursos]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!cursos || !saldo) return;
+    const ap = (params.get("curso") ?? "").trim();
+    if (!ap || cursoMarcado.current === ap) return;
+    cursoMarcado.current = ap;
+    const slugs = ap.split(",").map((s) => s.trim()).filter(Boolean);
+    const tem = Number(saldo?.total) || 0;
+    const casa = (slug: string, a: string) => slug === a || slug.startsWith(`${a}-`);
+    setEscolhidos(cursos.filter((c) => slugs.some((a) => casa(c.slug, a)) && Number(c.preco || 0) <= tem).map((c) => c.id));
+  }, [cursos, saldo]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const total = Number(saldo?.total) || 0;
 
@@ -457,8 +462,18 @@ const UsarCredito = () => {
   };
   const podeUsar = algoEscolhido && falta.length === 0;
   const temQuePagar = !!frete && itensEscolhidos.length > 0 && totalAPagar > 0;
-  const rotuloBotao = temQuePagar ? `Continuar e pagar ${brl(totalAPagar)}` : "Usar meu crédito";
-  const tocarBotao = () => (temQuePagar ? setPerguntaPix(true) : usar());
+  // Só um curso escolhido, sem plano e sem produto, e o crédito não cobre: o botão passa a pagar o resto
+  const cursoParcial = !plano && itensEscolhidos.length === 0 && escolhidosCursos.length === 1 && Number(escolhidosCursos[0].preco || 0) > total
+    ? escolhidosCursos[0]
+    : null;
+  const linhaParcial = cursoParcial ? (
+    <p className="text-sm" style={{ color: t.textoSec }}>Seu crédito paga {brl(Math.min(total, Number(cursoParcial.preco || 0) - 1))} e o resto vai no cartão ou Pix.</p>
+  ) : null;
+  const rotuloBotao = cursoParcial
+    ? (pagandoCurso === cursoParcial.id ? "Abrindo o pagamento..." : "Usar crédito e pagar o resto")
+    : temQuePagar ? `Continuar e pagar ${brl(totalAPagar)}` : "Usar meu crédito";
+  const tocarBotao = () => (cursoParcial ? pagarRestoCurso(cursoParcial) : temQuePagar ? setPerguntaPix(true) : usar());
+  const botaoLigado = podeUsar && !enviando && pagandoCurso === null;
   const voltarProdutos = () => {
     setPerguntaPix(false);
     window.setTimeout(() => document.getElementById("abas-credito")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
@@ -687,8 +702,9 @@ const UsarCredito = () => {
           )}
 
           {AvisoFalta}
+          {linhaParcial}
           {erro && <p className="text-sm text-destructive" role="alert">{erro}</p>}
-          <button type="button" disabled={!podeUsar || enviando} onClick={tocarBotao}
+          <button type="button" disabled={!botaoLigado} onClick={tocarBotao}
             className="min-h-12 w-full rounded-full font-semibold disabled:opacity-50" style={{ background: t.ouro, color: "#fff" }}>
             {rotuloBotao}
           </button>
@@ -701,7 +717,7 @@ const UsarCredito = () => {
           <span className="text-sm font-semibold">Você leva: <span className="whitespace-nowrap">{brl(valorLeva)}</span></span>
           {faltaEntrega ? (
             <button type="button" onClick={irParaEntrega} className="min-h-12 shrink-0 whitespace-nowrap rounded-full border-2 px-4 font-semibold" style={{ borderColor: t.roxo, color: t.roxo, background: "#fff" }}>Preencher entrega</button>
-          ) : <button type="button" disabled={!podeUsar || enviando} onClick={tocarBotao} className="min-h-12 shrink-0 whitespace-nowrap rounded-full px-4 font-semibold disabled:opacity-50" style={{ background: t.ouro, color: "#fff" }}>{rotuloBotao}</button>}
+          ) : <button type="button" disabled={!botaoLigado} onClick={tocarBotao} className="min-h-12 shrink-0 whitespace-nowrap rounded-full px-4 font-semibold disabled:opacity-50" style={{ background: t.ouro, color: "#fff" }}>{rotuloBotao}</button>}
           </div>
         </div>
       )}
