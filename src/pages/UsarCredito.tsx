@@ -123,7 +123,8 @@ const UsarCredito = () => {
   useEffect(() => {
     if (!cursos) return;
     const slugs = (params.get("curso") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-    if (slugs.length) setEscolhidos(cursos.filter((c) => slugs.includes(c.slug)).map((c) => c.id));
+    const casa = (slug: string, ap: string) => slug === ap || slug.startsWith(`${ap}-`);
+    if (slugs.length) setEscolhidos(cursos.filter((c) => slugs.some((ap) => casa(c.slug, ap))).map((c) => c.id));
   }, [cursos]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const total = Number(saldo?.total) || 0;
@@ -376,6 +377,24 @@ const UsarCredito = () => {
     </div>
   );
 
+  const [pagandoCurso, setPagandoCurso] = useState<string | null>(null);
+  const pagarRestoCurso = async (c: CursoCredito) => {
+    setPagandoCurso(c.id); setErro(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-cartao-curso", { body: { curso_slug: c.slug, usar_credito: true } });
+      if (error) { setErro(msgErro(error)); return; }
+      const r = (data ?? {}) as { checkout_url?: string; credito_cobre?: boolean; ja_matriculado?: boolean; error?: string };
+      if (r.checkout_url) { window.location.href = r.checkout_url; return; }
+      if (r.credito_cobre) { setEscolhidos((e) => (e.includes(c.id) ? e : [...e, c.id])); return; }
+      if (r.ja_matriculado) { setErro("Você já tem este curso."); return; }
+      setErro(r.error ? String(r.error) : msgErro(null));
+    } catch (e) {
+      setErro(msgErro(e));
+    } finally {
+      setPagandoCurso(null);
+    }
+  };
+
   const BotaoEscolha = ({ marcado, falta, onClick }: { marcado: boolean; falta: number; onClick: () => void }) =>
     !marcado && falta > 0 ? (
       <span className="shrink-0 text-right text-xs font-semibold sm:text-sm">Faltam {brl(falta)}</span>
@@ -519,11 +538,22 @@ const UsarCredito = () => {
             {lista.map((c) => {
               const preco = Number(c.preco || 0);
               const marcado = escolhidos.includes(c.id);
+              const pagaParte = !marcado && total > 0 && preco > sobra;
               return (
-                <li key={c.id} className="rounded-2xl border bg-white p-3" style={{ borderColor: marcado ? t.roxo : t.cardBorder, opacity: !marcado && preco > sobra ? 0.5 : 1 }}>
+                <li key={c.id} className="rounded-2xl border bg-white p-3" style={{ borderColor: marcado ? t.roxo : t.cardBorder, opacity: !marcado && preco > sobra && !pagaParte ? 0.5 : 1 }}>
                   <Cartao img={c.capa_url} titulo={c.titulo} sub={prazoAcesso(c.acesso_meses, c.acesso_ate)} preco={preco} marcado={marcado}>
-                    <BotaoEscolha marcado={marcado} falta={preco - sobra} onClick={() => setEscolhidos((e) => (marcado ? e.filter((x) => x !== c.id) : [...e, c.id]))} />
+                    {!pagaParte && <BotaoEscolha marcado={marcado} falta={preco - sobra} onClick={() => setEscolhidos((e) => (marcado ? e.filter((x) => x !== c.id) : [...e, c.id]))} />}
                   </Cartao>
+                  {pagaParte && (
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <p className="text-sm">Seu crédito paga {brl(total)} e o resto vai no cartão ou Pix.</p>
+                      <button type="button" disabled={pagandoCurso !== null} onClick={() => pagarRestoCurso(c)}
+                        className="min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold disabled:opacity-60"
+                        style={{ background: t.roxo, color: "#fff", borderColor: t.roxo }}>
+                        {pagandoCurso === c.id ? "Abrindo o pagamento..." : "Usar crédito e pagar o resto"}
+                      </button>
+                    </div>
+                  )}
                 </li>
               );
             })}

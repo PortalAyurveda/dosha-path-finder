@@ -5,7 +5,7 @@ export const alimentacaoData: CourseData = {
     slug: "alimentacao",
     title: "Curso de Alimentação Ayurveda | Portal Ayurveda",
     description:
-      "Aprenda a Lógica da Alimentação Ayurveda em 60+ aulas. Sistema completo com Tutor de IA, receitas terapêuticas e certificado de 40h.",
+      "Aprenda a lógica da Alimentação Ayurveda em mais de 60 aulas. Sistema completo com Tutor de IA, receitas e certificado de 40h.",
   },
   branding: {
     logo: "https://api.portalayurveda.com/storage/v1/object/public/portal_images/logo-alimentacao-extenso.svg",
@@ -21,8 +21,8 @@ export const alimentacaoData: CourseData = {
     description:
       "Aprenda a lógica da Alimentação Ayurveda e nunca mais dependa de cardápio pronto para cuidar da sua saúde.",
     priceOld: "R$ 697",
-    priceNew: "R$ 397",
-    installments: "Em até 5x sem juros de R$ 79,40",
+    priceNew: "R$ 299",
+    installments: "em até 5x sem juros de R$ 59,80",
     accessYears: "2 anos de acesso",
     ctaText: "QUERO O CAMINHO CERTEIRO",
   },
@@ -31,7 +31,7 @@ export const alimentacaoData: CourseData = {
     intro:
       "Você leu livros. Seguiu nutricionistas. Testou dietas. Comprou suplemento. Trocou glúten por tapioca e açúcar por mel.\n\nE ainda assim…",
     bullets: [
-      "Acorda com o intestino preso — todo dia",
+      "Acorda com o intestino preso, todo dia",
       "Sente aquele cansaço que nem café resolve",
       "Fica inchada depois de comer \"certo\"",
       "Sente azia, queimação ou inflamação que não passa",
@@ -41,9 +41,9 @@ export const alimentacaoData: CourseData = {
     closing:
       "O problema é que ninguém te ensinou as regras do jogo.",
     examples: [
-      "Salada crua à noite piora sua ansiedade — e você não sabia.",
-      "Iogurte com granola te deixa constipada — e você achava que era saudável.",
-      "Aquela dieta anti-inflamatória da internet te fez inchar — porque ignorou o seu Dosha.",
+      "Salada crua à noite pode piorar sua ansiedade, e você não sabia.",
+      "Iogurte com granola pode te deixar constipada, e você achava que era saudável.",
+      "Aquela dieta anti-inflamatória da internet te fez inchar porque ignorou o seu Dosha.",
     ],
     finalNote: "Isso não é coincidência. É fisiologia. E ela tem lógica.",
   },
@@ -52,7 +52,7 @@ export const alimentacaoData: CourseData = {
       "Esse conhecimento existe há 5.000 anos.\nPouquíssimas pessoas no Brasil chegaram até aqui.",
     paragraphs: [
       "O Ayurveda é a ciência médica mais antiga do mundo. Chegou ao Brasil há pouco tempo, ainda mal traduzida, espalhada em fragmentos pela internet.",
-      "A maioria das pessoas vai demorar anos para encontrar isso organizado, em português, com método claro, suporte de IA treinada com 15 anos de conteúdo — e por menos de R$ 400.",
+      "A maioria das pessoas vai demorar anos para encontrar isso organizado, em português, com método claro, suporte de IA treinada com 15 anos de conteúdo, e por menos de R$ 300.",
     ],
     highlight: "A maioria das pessoas vai continuar errando porque nunca vai encontrar isso organizado assim. Você encontrou agora.",
     closing: "",
@@ -60,17 +60,17 @@ export const alimentacaoData: CourseData = {
   solution: {
     title: "Depois desse curso, você não chuta mais.",
     description:
-      "Você vai olhar para qualquer alimento e saber o que ele fará no seu corpo. Vai entender por que uma combinação inflama e outra cura. Vai montar o prato da sua família com precisão — não com esperança.\n\nIsso é o que chamamos de Sistema de Decisão. Não é cardápio. É autonomia real.",
+      "Você vai olhar para qualquer alimento e saber o que ele fará no seu corpo. Vai entender por que uma combinação pesa e outra ajuda. Vai montar o prato da sua família com precisão, não com esperança.\n\nIsso é o que chamamos de Sistema de Decisão. Não é cardápio. É autonomia real.",
     benefits: [
       {
         iconName: "BookOpen",
         title: "A Base (O Curso Completo)",
-        text: "Você vai entender a lógica. Por que misturar fruta com leite inflama? Por que salada à noite causa ansiedade? Você aprende a ler seu corpo como um mapa.",
+        text: "Você vai entender a lógica. Por que fruta com leite pesa tanto? Por que salada crua à noite agita? Você aprende a ler seu corpo como um mapa.",
       },
       {
         iconName: "Bot",
         title: "A Aplicação (IA 24h)",
-        text: "Tutor de IA treinado com 15 anos de conteúdo. Testado por 800 alunos. 17.000 mensagens. Zero erros. É como ter o professor no seu bolso.",
+        text: "Tutor de IA treinado com 15 anos de conteúdo. Testado por 800 alunos em 17.000 mensagens. É como ter o professor no seu bolso.",
       },
       {
         iconName: "Target",
@@ -86,13 +86,13 @@ export const alimentacaoData: CourseData = {
         number: 1,
         title: "Seu Código Único (Dosha)",
         description:
-          "Por que a dieta que funcionou para sua amiga te fez passar mal? Porque ela é ela e você é você. Você vai aprender a ler seu próprio corpo como um mapa — Vata, Pitta, Kapha, Gunas e as fases da vida que mudam tudo.",
+          "Por que a dieta que funcionou para sua amiga te fez passar mal? Porque ela é ela e você é você. Você vai aprender a ler seu próprio corpo como um mapa: Vata, Pitta, Kapha, Gunas e as fases da vida que mudam tudo.",
       },
       {
         number: 2,
         title: "A Mecânica da Digestão",
         description:
-          "Agni é seu fogo digestivo. Ama são as toxinas que se acumulam quando ele apaga. Você vai entender por que estufa, por que tem gases, por que sente peso após comer — e como resolver isso pela raiz, sem remédio.",
+          "Agni é seu fogo digestivo. Ama são as toxinas que se acumulam quando ele apaga. Você vai entender por que estufa, por que tem gases, por que sente peso após comer, e como cuidar disso pela raiz, na cozinha.",
       },
       {
         number: 3,
@@ -102,15 +102,15 @@ export const alimentacaoData: CourseData = {
       },
       {
         number: 4,
-        title: "Combinações Incompatíveis — o que ninguém te contou",
+        title: "Combinações Incompatíveis: o que ninguém te contou",
         description:
-          "Fruta com leite. Mel aquecido. Peixe com laticínio. Existem combinações que inflamam o corpo independentemente de serem \"naturais\" ou \"orgânicas\". Você vai aprender a lógica química por trás de cada uma.",
+          "Fruta com leite. Mel aquecido. Peixe com laticínio. Existem combinações que o Ayurveda considera incompatíveis, mesmo quando são \"naturais\" ou \"orgânicas\". Você vai aprender a lógica por trás de cada uma.",
       },
       {
         number: 5,
         title: "Cozinha Terapêutica (Mão na Massa)",
         description:
-          "Aulas filmadas na cozinha. Receitas Anti-Vata, Anti-Pitta, Anti-Kapha e Anti-Ama. Ghee, Kitchari, Masalas, Lassi, Chapati. Você vai à cozinha com lógica — e o resultado é diferente.",
+          "Aulas filmadas na cozinha. Receitas Anti-Vata, Anti-Pitta, Anti-Kapha e Anti-Ama. Ghee, Kitchari, Masalas, Lassi, Chapati. Você vai à cozinha com lógica, e o resultado é diferente.",
       },
       {
         number: 6,
@@ -124,11 +124,11 @@ export const alimentacaoData: CourseData = {
     title: "Tudo que está incluído",
     included: [
       "Curso Completo de Alimentação com 2 anos de acesso",
-      "Tutor de IA Pessoal — constrói seu tratamento e tira dúvidas 24h",
+      "Tutor de IA pessoal: ajuda a montar o seu prato e tira dúvidas 24h",
       "Certificado de Curso Livre com 40 horas de aula",
       "Material com receitas pronto para impressão",
-      "Aulas completas para iniciantes — nunca ouviu falar de Ayurveda? Perfeito.",
-      "Aulas profundas para especialistas — nutricionistas e médicos usam como especialização",
+      "Aulas completas para iniciantes: nunca ouviu falar de Ayurveda? Perfeito.",
+      "Aulas profundas para especialistas: nutricionistas e médicos usam como especialização",
       "+ de 60 aulas ao vivo gravadas no Acervo de Mentorias",
     ],
     bonuses: [
@@ -152,9 +152,9 @@ export const alimentacaoData: CourseData = {
   },
   pricing: {
     priceOld: "R$ 697",
-    priceNew: "R$ 397,00",
-    installments: "Em até 5x sem juros de R$ 79,40",
-    highlight: "R$ 16 por mês para nunca mais chutar o que comer.",
+    priceNew: "R$ 299,00",
+    installments: "em até 5x sem juros de R$ 59,80",
+    highlight: "Menos de R$ 13 por mês para parar de chutar o que comer.",
     context: "2 anos de acesso · Tutor de IA incluso · Certificado de 40h · Garantia de 7 dias",
     ctaText: "QUERO ENTRAR AGORA",
     guarantee:
@@ -210,13 +210,13 @@ export const alimentacaoData: CourseData = {
         iconName: "Puzzle",
         title: "Para quem \"já sabe um pouco\"",
         description:
-          "Conhece os doshas, já leu algo — mas o conhecimento está solto. Precisa de lógica para conectar os pontos.",
+          "Conhece os doshas, já leu algo, mas o conhecimento está solto. Precisa de lógica para conectar os pontos.",
       },
       {
         iconName: "Stethoscope",
         title: "Para nutricionistas e médicos",
         description:
-          "Especialização prática. Certificado de 40 horas. Mais de 6.000 alunos formados — muitos profissionais de saúde entre eles.",
+          "Especialização prática. Certificado de 40 horas. Mais de 6.000 alunos formados, muitos profissionais de saúde entre eles.",
       },
       {
         iconName: "Heart",
@@ -232,18 +232,18 @@ export const alimentacaoData: CourseData = {
       "https://api.portalayurveda.com/storage/v1/object/public/portal_images/b8f47f-5f003e6165b44645b7163ec3dd646d32mv2-1.jpg",
     bio: [
       "Terapeuta e professor há 15 anos. Mais de 6.000 alunos formados.",
-      "Fui diagnosticado com TDAH cedo e recusei aceitar que viveria à base de remédios. Pesava 54kg com 1,74m. Comia salada, fazia jejum espiritual, tomava chá — e achava que estava fazendo certo. Estava destruindo meu sistema nervoso.",
+      "Fui diagnosticado com TDAH cedo e recusei aceitar que viveria à base de remédios. Pesava 54kg com 1,74m. Comia salada, fazia jejum espiritual, tomava chá, e achava que estava fazendo certo. Estava destruindo meu sistema nervoso.",
       "O Ayurveda mudou minha vida em 2009 a partir de um teste de Dosha que fiz numa folha de caderno copiada da internet. Desde então, dediquei 15 anos a organizar esse conhecimento em um método que qualquer brasileiro consiga aplicar.",
-      "Eu não gosto de truques. Entrego tudo que você precisa e ilumino o caminho. A conquista é certa — basta você trilhá-lo.",
+      "Eu não gosto de truques. Entrego tudo que você precisa e ilumino o caminho. A conquista é certa, basta você trilhar.",
     ],
   },
   finalCta: {
     headline:
-      "Você pode esperar mais um mês, testar mais uma dieta... Ou pode entrar agora no único caminho que vai funcionar para o seu corpo.",
+      "Você pode esperar mais um mês, testar mais uma dieta... Ou pode entrar agora no caminho feito para o seu corpo.",
     subheadline: "",
     priceOld: "R$ 697",
-    priceNew: "R$ 397",
-    installments: "Em até 5x sem juros de R$ 79,40",
+    priceNew: "R$ 299",
+    installments: "em até 5x sem juros de R$ 59,80",
     highlight: "2 anos de acesso",
     ctaText: "QUERO TRILHAR O CAMINHO CERTEIRO",
     quote: "Ayurveda é para todo mundo.\nE todo mundo merece conhecer Ayurveda.",

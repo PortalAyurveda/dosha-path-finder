@@ -111,6 +111,26 @@ const BannerSlot = ({ slot, className, fallback, minHeight, rotacao = "diaria", 
     staleTime: 10 * 60 * 1000,
   });
 
+  // Cursos ativos da pessoa (matrícula "ativa" e sem vencimento passado)
+  const { data: cursosAtivos } = useQuery({
+    queryKey: ["banner-cursos", user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("curso_matriculas")
+        .select("status, expira_em, cursos(slug)")
+        .eq("user_id", user!.id);
+      const agora = Date.now();
+      return new Set(
+        ((data ?? []) as unknown as { status: string | null; expira_em: string | null; cursos: { slug: string } | null }[])
+          .filter((m) => m.status === "ativa" && (!m.expira_em || new Date(m.expira_em).getTime() > agora))
+          .map((m) => m.cursos?.slug)
+          .filter(Boolean) as string[],
+      );
+    },
+    enabled: !!user?.id,
+    staleTime: 5 * 60 * 1000,
+  });
+
   const { data: banners, isLoading: bannersLoading } = useQuery({
     queryKey: ["banners-slot", slot],
     queryFn: async () => {
@@ -149,8 +169,12 @@ const BannerSlot = ({ slot, className, fallback, minHeight, rotacao = "diaria", 
     // Agni
     const at = agniTag(agniPrincipal);
     if (at) set.add(at);
+    // Cursos
+    if (!user || cursosAtivos) {
+      for (const slug of CURSOS_TAG) set.add(`${cursosAtivos?.has(slug) ? "tem" : "sem"}_curso_${slug}`);
+    }
     return set;
-  }, [user, profile, doshaResult, agniPrincipal]);
+  }, [user, profile, doshaResult, agniPrincipal, cursosAtivos]);
 
   const escolhido = useMemo(() => {
     if (!banners || banners.length === 0) return null;
@@ -247,5 +271,7 @@ const BannerSlot = ({ slot, className, fallback, minHeight, rotacao = "diaria", 
   );
 };
 
+
+const CURSOS_TAG = ["alimentacao-e-nutricao", "rotinas-diarias", "diagnostico-e-autocuidado", "dravya-guna-remedios-caseiros"];
 
 export default BannerSlot;

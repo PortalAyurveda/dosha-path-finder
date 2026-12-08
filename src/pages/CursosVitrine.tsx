@@ -240,9 +240,14 @@ const CursosVitrine = () => {
       if (user) {
         const { data: mats } = await supabase
           .from("curso_matriculas")
-          .select("curso_id")
+          .select("curso_id,status,expira_em")
           .eq("user_id", user.id);
-        setMatriculadas(new Set((mats ?? []).map((m: { curso_id: string }) => m.curso_id)));
+        const agora = Date.now();
+        setMatriculadas(new Set(
+          ((mats ?? []) as { curso_id: string; status: string | null; expira_em: string | null }[])
+            .filter((m) => m.status === "ativa" && (!m.expira_em || new Date(m.expira_em).getTime() > agora))
+            .map((m) => m.curso_id),
+        ));
       }
       setLoading(false);
     })();
@@ -256,6 +261,18 @@ const CursosVitrine = () => {
   };
   const destinoLanding = (slug: string, paginaLancamentoUrl?: string | null) =>
     paginaLancamentoUrl ?? LANDING_PROPRIA[slug] ?? `/cursos/${slug}`;
+
+  const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: v % 1 ? 2 : 0 });
+  const Preco = ({ preco }: { preco: number | null }) => {
+    const v = Number(preco || 0);
+    if (v <= 0) return null;
+    return (
+      <p className="mb-3 flex flex-wrap items-baseline gap-x-2">
+        <span className="font-serif text-2xl font-bold" style={{ color: "#352F54" }}>{brl(v)}</span>
+        <span className="text-sm text-muted-foreground">ou 5x de {(v / 5).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} sem juros</span>
+      </p>
+    );
+  };
 
   return (
     <PageContainer
@@ -293,6 +310,7 @@ const CursosVitrine = () => {
                 {H.comecar.frases.map((t) => (
                   <p key={t} className="text-muted-foreground">{t}</p>
                 ))}
+                {alim && !aluno && <div className="mt-2"><Preco preco={alim.preco} /></div>}
                 <Button
                   asChild
                   className="self-start mt-2 hover:opacity-90"
@@ -317,7 +335,7 @@ const CursosVitrine = () => {
           <p className="text-center text-muted-foreground">Nenhum curso disponível no momento.</p>
         ) : (
           <div className="grid gap-6 md:gap-7 sm:grid-cols-2 lg:grid-cols-3 items-stretch">
-            {cursos.map((c) => {
+            {cursos.filter((c) => c.slug !== "alimentacao-e-nutricao").map((c) => {
               const cfg = cursoParaCardConfig(c);
               const corCta = c.card_cor_primaria || COR_CARD_PADRAO;
               const isRotinas = c.slug === "rotinas-diarias";
@@ -500,6 +518,7 @@ const CursosVitrine = () => {
                     {isRotinas && <RotinasPremiumMiniCard c={c} />}
                   </Link>
                   <div className="px-6 pb-6 pt-3 mt-auto">
+                    <Preco preco={c.preco} />
                     <Button
                       asChild
                       className="w-full text-white hover:opacity-90"
