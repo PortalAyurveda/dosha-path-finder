@@ -10,7 +10,7 @@ export default function Publico({ data, fotos }: { data: CourseAudienceData; fot
           <Cartao key={a.title}>
             {fotos[i] && <img src={fotos[i]} alt="" loading="lazy" className="w-full h-[130px] object-cover" />}
             <div className="p-4">
-              <h3 className="font-semibold mb-2" style={{ fontFamily: SERIF, color: NAVY }}>{a.title}</h3>
+              <h3 className="font-semibold mb-2" style={{ fontFamily: SERIF, color: NAVY, fontSize: 17 }}>{a.title}</h3>
               <p className="text-sm" style={{ color: TEXTO }}>{a.description}</p>
             </div>
           </Cartao>

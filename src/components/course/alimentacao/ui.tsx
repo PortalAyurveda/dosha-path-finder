@@ -13,7 +13,10 @@ export const SANS = "'DM Sans', sans-serif";
 export const Quebras = ({ texto }: { texto: string }) => (
   <>
     {texto.split("\n").map((l, i, a) => (
-      <span key={i}>
+      <span
+        key={i}
+        style={{ fontFamily: "inherit", fontSize: "inherit", fontWeight: "inherit", color: "inherit", lineHeight: "inherit" }}
+      >
         {l}
         {i < a.length - 1 && <br />}
       </span>

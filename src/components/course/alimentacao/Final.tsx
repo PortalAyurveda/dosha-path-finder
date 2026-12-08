@@ -6,7 +6,7 @@ export default function Final({ data, onCta }: { data: CourseFinalCTAData; onCta
     <Secao navy>
       <div className="max-w-3xl mx-auto text-center flex flex-col items-center">
         <h2 className="text-2xl md:text-4xl leading-tight text-white mb-8" style={{ fontFamily: SERIF }}>{data.headline}</h2>
-        <div className="mb-6 flex justify-center"><LinhaPreco antigo={data.priceOld} novo={data.priceNew} parcelas={data.installments} claro /></div>
+        <div className="mb-6 flex justify-center"><LinhaPreco antigo={data.priceOld} novo={data.priceNew} parcelas={[data.installments, data.highlight].filter(Boolean).join(" · ")} claro /></div>
         <BotaoCompra texto={data.ctaText} onClick={onCta} />
         {data.quote && (
           <blockquote className="mt-10 italic text-white/85 text-lg" style={{ fontFamily: SERIF }}>

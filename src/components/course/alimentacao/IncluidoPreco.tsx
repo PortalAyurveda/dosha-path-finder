@@ -19,7 +19,7 @@ export default function IncluidoPreco({ bonus, pricing, onCta }: { bonus: Course
           <div className="space-y-3">
             {bonus.bonuses.map((b) => (
               <Cartao key={b.title} className="p-5">
-                <h3 className="font-semibold mb-1" style={{ fontFamily: SERIF, color: NAVY }}>{b.title}</h3>
+                <h3 className="font-semibold mb-1" style={{ fontFamily: SERIF, color: NAVY, fontSize: 17 }}>{b.title}</h3>
                 {b.description && <p className="text-sm" style={{ color: TEXTO }}>{b.description}</p>}
               </Cartao>
             ))}
