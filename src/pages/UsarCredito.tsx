@@ -46,6 +46,7 @@ const UsarCredito = () => {
   const entradaCarrinho = params.toString();
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [pagandoCurso, setPagandoCurso] = useState<string | null>(null);
   const [liberados, setLiberados] = useState<{ itens: ItemLiberado[]; sobra: number } | null>(null);
   const [cepErro, setCepErro] = useState<string | null>(null);
   const cepMudou = useRef(false);
@@ -377,7 +378,6 @@ const UsarCredito = () => {
     </div>
   );
 
-  const [pagandoCurso, setPagandoCurso] = useState<string | null>(null);
   const pagarRestoCurso = async (c: CursoCredito) => {
     setPagandoCurso(c.id); setErro(null);
     try {
@@ -538,7 +538,7 @@ const UsarCredito = () => {
             {lista.map((c) => {
               const preco = Number(c.preco || 0);
               const marcado = escolhidos.includes(c.id);
-              const pagaParte = !marcado && total > 0 && preco > sobra;
+              const pagaParte = !marcado && escolhidos.length === 0 && total > 0 && preco > total;
               return (
                 <li key={c.id} className="rounded-2xl border bg-white p-3" style={{ borderColor: marcado ? t.roxo : t.cardBorder, opacity: !marcado && preco > sobra && !pagaParte ? 0.5 : 1 }}>
                   <Cartao img={c.capa_url} titulo={c.titulo} sub={prazoAcesso(c.acesso_meses, c.acesso_ate)} preco={preco} marcado={marcado}>
@@ -546,7 +546,7 @@ const UsarCredito = () => {
                   </Cartao>
                   {pagaParte && (
                     <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-sm">Seu crédito paga {brl(total)} e o resto vai no cartão ou Pix.</p>
+                      <p className="text-sm">Seu crédito paga {brl(Math.min(total, preco - 1))} e o resto vai no cartão ou Pix.</p>
                       <button type="button" disabled={pagandoCurso !== null} onClick={() => pagarRestoCurso(c)}
                         className="min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold disabled:opacity-60"
                         style={{ background: t.roxo, color: "#fff", borderColor: t.roxo }}>
