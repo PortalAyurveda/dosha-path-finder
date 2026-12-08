@@ -1,4 +1,3 @@
-import { NOME_CURSO } from "@/data/courses/nomes";
 import { useCallback } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
@@ -6,26 +5,22 @@ import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/contexts/UserContext";
 import { toast } from "@/hooks/use-toast";
 import { alimentacaoData } from "@/data/courses/alimentacao";
-import CourseHero from "@/components/course/CourseHero";
-import BannerSlot from "@/components/banners/BannerSlot";
-import ProblemSection from "@/components/course/ProblemSection";
-import OpportunitySection from "@/components/course/OpportunitySection";
-import SolutionSection from "@/components/course/SolutionSection";
-import ModulesSection from "@/components/course/ModulesSection";
-
-import CashBlackCurso, { useCursoCashBlack, type MetodoCurso } from "@/components/cashblack/CashBlackCurso";
-import PricingSection from "@/components/course/PricingSection";
-import TestimonialsSection from "@/components/course/TestimonialsSection";
-import AudienceSection from "@/components/course/AudienceSection";
-import ProfessorSection from "@/components/course/ProfessorSection";
-import FinalCTASection from "@/components/course/FinalCTASection";
-
+import type { MetodoCurso } from "@/components/cashblack/CashBlackCurso";
+import Hero from "@/components/course/alimentacao/Hero";
+import Problema from "@/components/course/alimentacao/Problema";
+import Oportunidade from "@/components/course/alimentacao/Oportunidade";
+import Solucao from "@/components/course/alimentacao/Solucao";
+import Modulos from "@/components/course/alimentacao/Modulos";
+import IncluidoPreco from "@/components/course/alimentacao/IncluidoPreco";
+import Depoimentos from "@/components/course/alimentacao/Depoimentos";
+import Publico from "@/components/course/alimentacao/Publico";
+import Professor from "@/components/course/alimentacao/Professor";
+import Final from "@/components/course/alimentacao/Final";
 
 const Alimentacao = () => {
   const data = alimentacaoData;
 
   const navigate = useNavigate();
-  const cb = useCursoCashBlack(data.meta.slug);
   const { user, isAnonymous } = useUser();
   const handleCtaClick = useCallback(
     (origin: string, metodo?: MetodoCurso) => async () => {
@@ -73,37 +68,16 @@ const Alimentacao = () => {
       </Helmet>
 
       <main>
-        <CourseHero
-          titulo={NOME_CURSO.alimentacao}
-          data={data.hero}
-          branding={data.branding}
-          onCtaClick={handleCtaClick("hero")}
-          heroImage="https://api.portalayurveda.com/storage/v1/object/public/portal_images/timothy-newman-pbwmdofmxtu-unsplash.jpg"
-        />
-        <BannerSlot slot="curso_topo" className="max-w-3xl mx-auto px-4 my-8 [&:empty]:hidden" />
-        <ProblemSection data={data.problem} />
-        {data.opportunity && <OpportunitySection data={data.opportunity} branding={data.branding} />}
-        <SolutionSection data={data.solution} branding={data.branding} />
-        <ModulesSection data={data.modules} branding={data.branding} />
-        <div id="pricing">
-          <PricingSection
-            slug={data.meta.slug}
-            data={data.pricing}
-            branding={data.branding}
-            bonus={data.bonus}
-            onCtaClick={handleCtaClick("pricing")}
-            cashBlack={cb ? <CashBlackCurso preco={cb.preco} pix={cb.pix} onEscolher={(m) => handleCtaClick("cash-black", m)()} /> : undefined}
-          />
-        </div>
-        <TestimonialsSection testimonials={data.testimonials} branding={data.branding} />
-        <AudienceSection data={data.audience} branding={data.branding} />
-        <ProfessorSection data={data.professor} branding={data.branding} />
-        <FinalCTASection
-          data={data.finalCta}
-          branding={data.branding}
-          onCtaClick={handleCtaClick("final")}
-        />
-        
+        <Hero data={data.hero} logo={data.branding.logo} fotos={data.fotos.hero} onCta={handleCtaClick("hero")} />
+        <Problema data={data.problem} />
+        {data.opportunity && <Oportunidade data={data.opportunity} />}
+        <Solucao data={data.solution} fotos={data.fotos.solucao} />
+        <Modulos data={data.modules} receitas={data.fotos.receitas} />
+        <IncluidoPreco bonus={data.bonus} pricing={data.pricing} onCta={handleCtaClick("pricing")} />
+        <Depoimentos itens={data.testimonials} />
+        <Publico data={data.audience} fotos={data.fotos.publico} />
+        <Professor data={data.professor} />
+        <Final data={data.finalCta} onCta={handleCtaClick("final")} />
       </main>
     </div>
   );

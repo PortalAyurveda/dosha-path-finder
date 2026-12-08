@@ -1,6 +1,15 @@
 import type { CourseData } from "./courseTypes";
 
-export const alimentacaoData: CourseData = {
+const FOTOS_BASE = "https://api.portalayurveda.com/storage/v1/object/public/portal_images/";
+
+export interface AlimentacaoFotos {
+  hero: string[];
+  solucao: string[];
+  receitas: { src: string; nome: string }[];
+  publico: string[];
+}
+
+export const alimentacaoData: CourseData & { fotos: AlimentacaoFotos } = {
   meta: {
     slug: "alimentacao",
     title: "Curso de Alimentação Ayurveda | Portal Ayurveda",
@@ -254,6 +263,32 @@ export const alimentacaoData: CourseData = {
     phone: "(11) 99807-6111",
     email: "contato@portalayurveda.com",
     instagram: "@edson_ayurveda",
+  },
+  fotos: {
+    hero: [
+      FOTOS_BASE + "receita-kitchari-ayurvedico.webp",
+      FOTOS_BASE + "receita-chai-leite-especiado.webp",
+      FOTOS_BASE + "receita-sopa-de-abobora-com-coentro-e-erva-doce.webp",
+    ],
+    solucao: [
+      FOTOS_BASE + "receita-arroz-basmati-refogado-com-curcuma-e-ghee.webp",
+      FOTOS_BASE + "receita-dal-antivata-de-lentilha-com-abobrinha-e-cenoura.webp",
+      FOTOS_BASE + "receita-legumes-salteados-com-quinoa-e-especiarias-quentes.webp",
+    ],
+    receitas: [
+      { src: FOTOS_BASE + "receita-kitchari-anti-pitta-com-abobora-e-coentro.webp", nome: "Kitchari Anti-Pitta com Abóbora e Coentro" },
+      { src: FOTOS_BASE + "receita-ghee-perfeito.webp", nome: "Ghee Perfeito" },
+      { src: FOTOS_BASE + "receita-chutney-de-manga-com-gengibre.webp", nome: "Chutney de Manga com Gengibre" },
+      { src: FOTOS_BASE + "receita-inhame-cozido-com-ghee-e-cebolinha.webp", nome: "Inhame Cozido com Ghee e Cebolinha" },
+      { src: FOTOS_BASE + "receita-lassi-digestivo.webp", nome: "Lassi Digestivo" },
+      { src: FOTOS_BASE + "receita-compota-de-pera-e-maca-com-erva-doce.webp", nome: "Compota de Pera e Maçã com Erva-Doce" },
+    ],
+    publico: [
+      FOTOS_BASE + "receita-leite-de-camomila.webp",
+      FOTOS_BASE + "receita-couscous-marroquino-com-frutas-ghee-e-massala-doce.webp",
+      FOTOS_BASE + "receita-grao-de-bico-cozido-com-leite-de-coco.webp",
+      FOTOS_BASE + "receita-arroz-doce-morno-com-ghee-e-canela.webp",
+    ],
   },
   checkoutUrl: "",
 };
