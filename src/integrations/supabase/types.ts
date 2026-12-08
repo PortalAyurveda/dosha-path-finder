@@ -7410,6 +7410,57 @@ export type Database = {
         }
         Relationships: []
       }
+      curso_credito_reserva: {
+        Row: {
+          criado_em: string
+          curso_id: string
+          email: string
+          id: string
+          preco_total: number
+          preference_id: string | null
+          resolvido_em: string | null
+          status: string
+          user_id: string
+          valor_credito: number
+          valor_dinheiro: number
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          curso_id: string
+          email: string
+          id?: string
+          preco_total: number
+          preference_id?: string | null
+          resolvido_em?: string | null
+          status?: string
+          user_id: string
+          valor_credito: number
+          valor_dinheiro: number
+        }
+        Update: {
+          criado_em?: string
+          curso_id?: string
+          email?: string
+          id?: string
+          preco_total?: number
+          preference_id?: string | null
+          resolvido_em?: string | null
+          status?: string
+          user_id?: string
+          valor_credito?: number
+          valor_dinheiro?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "curso_credito_reserva_curso_id_fkey"
+            columns: ["curso_id"]
+            isOneToOne: false
+            referencedRelation: "cursos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       curso_diplomas: {
         Row: {
           carga_horaria: string
@@ -18613,6 +18664,10 @@ export type Database = {
           }
       _pedidos_expirar: { Args: Record<PropertyKey, never>; Returns: undefined }
       _rag2_recanon_lote: { Args: { p_n?: number }; Returns: number }
+      _reserva_devolver: {
+        Args: { p_id: string; p_motivo: string; p_status?: string }
+        Returns: number
+      }
       _respostas_expandir: { Args: { p: Json }; Returns: Json }
       _resumo_areas: { Args: { p_registro: string }; Returns: Json }
       _slots_fixos: {
@@ -19447,7 +19502,16 @@ export type Database = {
         Returns: boolean
       }
       cash_black_virada: { Args: { p_ligar: boolean }; Returns: Json }
+      cashback_cancelar_reserva: { Args: { p_id: string }; Returns: number }
       cashback_desfazer_pedido: { Args: { p_pedido_id: string }; Returns: Json }
+      cashback_devolver_reservas_vencidas: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cashback_reservar_curso: {
+        Args: { p_curso_id: string; p_preco: number; p_uid: string }
+        Returns: Json
+      }
       cashback_resgatar_samkhya: {
         Args: {
           p_comprador: Json
