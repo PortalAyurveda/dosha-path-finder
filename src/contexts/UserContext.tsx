@@ -27,6 +27,7 @@ export interface DoshaResult {
   vatascore: number | null;
   pittascore: number | null;
   kaphascore: number | null;
+  agniPrincipal?: string | null;
 }
 
 interface UserContextType {
@@ -113,7 +114,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
   };
 
   const fetchDoshaByEmail = async (email: string | null, userId?: string) => {
-    const SELECT = "idPublico, nome, doshaprincipal, vatascore, pittascore, kaphascore";
+    const SELECT = "idPublico, nome, doshaprincipal, vatascore, pittascore, kaphascore, agniPrincipal";
 
     const applyResult = (data: any) => {
       setDoshaResult({
@@ -123,6 +124,7 @@ export function UserProvider({ children }: { children: ReactNode }) {
         vatascore: data.vatascore,
         pittascore: data.pittascore,
         kaphascore: data.kaphascore,
+        agniPrincipal: data.agniPrincipal ?? null,
       });
       localStorage.setItem("activeDoshaId", data.idPublico);
     };

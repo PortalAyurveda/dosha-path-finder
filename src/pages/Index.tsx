@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, Suspense, lazy } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -665,10 +665,6 @@ const Index = () => {
       Object.keys(localStorage).some((k) => k.startsWith("sb-")));
   const shouldWait = (loading && hasStoredSession && !isLoggedWithDosha) || (esperandoDosha && !doshaEsgotou);
 
-  if (!loading && user && !isAnonymous && doshaResult?.idPublico) {
-    return <Navigate to={`/meu-dosha?id=${doshaResult.idPublico}`} replace />;
-  }
-
   return (
     <>
       <Helmet>
@@ -689,9 +685,15 @@ const Index = () => {
 
       <main>
         {shouldWait ? (
-          <div className="min-h-[420px] flex items-center justify-center">
-            <div className="h-8 w-8 rounded-full border-2 border-primary/20 border-t-primary animate-spin" />
-          </div>
+          <section
+            aria-hidden
+            style={{ background: "linear-gradient(100deg, hsl(228 70% 96%) 0%, hsl(0 70% 97%) 50%, hsl(48 80% 95%) 100%)" }}
+          >
+            <div className="w-full max-w-6xl mx-auto px-4 py-8 md:py-10 grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
+              <div className="lg:col-span-7 h-[460px] bg-white rounded-3xl border border-border shadow-lg animate-pulse" />
+              <div className="lg:col-span-5 h-[460px] bg-white rounded-3xl border border-border shadow-lg animate-pulse" />
+            </div>
+          </section>
         ) : isLoggedWithDosha ? (
           <LoggedHero />
         ) : (

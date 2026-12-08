@@ -125,7 +125,7 @@ const LoginForm = ({ embedded = false, emailOnly = false, redirectPath }: LoginF
     }
     const fallbackId = searchParams.get("claim") || doshaResult?.idPublico || localStorage.getItem("activeDoshaId");
     if (fallbackId) {
-      navigate(`/meu-dosha?id=${fallbackId}`, { replace: true });
+      navigate("/", { replace: true });
       return;
     }
     const timer = setTimeout(() => {
@@ -175,9 +175,7 @@ const LoginForm = ({ embedded = false, emailOnly = false, redirectPath }: LoginF
     const claimId = searchParams.get("claim") || storedDoshaId;
     const redirectUrl = redirectParam
       ? `${window.location.origin}/entrar?${claimId ? `claim=${claimId}&` : ""}redirect=${encodeURIComponent(redirectParam)}`
-      : storedDoshaId
-        ? `${window.location.origin}/meu-dosha?id=${storedDoshaId}`
-        : window.location.origin;
+      : window.location.origin;
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",

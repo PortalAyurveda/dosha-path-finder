@@ -10,7 +10,7 @@ vi.mock("@/contexts/UserContext", () => ({ useUser: () => account }));
 vi.mock("react-helmet-async", () => ({ Helmet: () => null }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
 vi.mock("@/components/home/Hero", () => ({ default: () => null }));
-vi.mock("@/components/home/LoggedHero", () => ({ default: () => null }));
+vi.mock("@/components/home/LoggedHero", () => ({ default: () => <div data-testid="logged-hero" /> }));
 vi.mock("@/components/home/HojeNoPortal", () => ({ default: () => null }));
 vi.mock("@/components/banners/BannerSlot", () => ({ default: () => null }));
 vi.mock("@/components/index/SommelierIndex", () => ({ default: () => null }));
@@ -36,11 +36,12 @@ afterEach(() => {
   Object.assign(account, { user: null, isAnonymous: false, loading: false, doshaResult: null });
   localStorage.clear();
 });
-describe("Meu Dosha as the signed-in home", () => {
-  it("opens the personal result when a non-anonymous account has a test", async () => {
+describe("Signed-in home", () => {
+  it("keeps a non-anonymous account with a test on the home and shows the LoggedHero", async () => {
     Object.assign(account, { user: { id: "person" }, doshaResult: { idPublico: "teste-123" } });
     const view = openHome();
-    await waitFor(() => expect(view.getByTestId("address").textContent).toBe("/meu-dosha?id=teste-123"));
+    await waitFor(() => expect(view.getByTestId("logged-hero")).toBeTruthy());
+    expect(view.getByTestId("address").textContent).toBe("/");
   });
   it("keeps anonymous accounts on the home even with a test", () => {
     Object.assign(account, { user: { id: "visitor" }, isAnonymous: true, doshaResult: { idPublico: "teste-123" } });
