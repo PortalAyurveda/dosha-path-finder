@@ -376,7 +376,7 @@ const Diagnostico = ({
   return (
     <section className="space-y-4">
       <h2
-        className="font-serif font-bold text-2xl md:text-3xl text-left"
+        className="font-serif font-bold text-xl md:text-2xl text-left"
         style={{ color: COLOR.primary, fontFamily: "'Roboto Serif', serif" }}
       >
         Seu plano clínico: <span style={{ color: cor }}>{doshaPrincipalCompleto}</span>

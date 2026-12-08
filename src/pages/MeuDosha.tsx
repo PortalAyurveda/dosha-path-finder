@@ -8,10 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Loader2, ChevronDown, ChevronUp, Calendar, CalendarDays, Play, Video as VideoIcon, BookOpen, Brain, LineChart, Lock, RefreshCw, ChevronRight } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import GraficoMeses from "@/components/meudosha/v2/GraficoMeses";
-import { SeuDia, MeusCursos, AkashaPerguntas, ArtigosComecar, TerapeutasPerto } from "@/components/meudosha/v2/SecoesMeuDosha";
-import HojeNoPortal from "@/components/home/HojeNoPortal";
+import { AkashaPerguntas, ArtigosComecar, TerapeutasPerto } from "@/components/meudosha/v2/SecoesMeuDosha";
 const LinhaAcompanhamento = lazy(() => import("@/components/terapia/meu/LinhaAcompanhamento"));
-const VersoERegistros = lazy(() => import("@/components/index/VersoERegistros"));
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -26,7 +24,6 @@ import VideosTab from "@/components/meudosha/VideosTab";
 
 import RetesteCard from "@/components/meudosha/RetesteCard";
 import ConvitePesquisa from "@/components/meudosha/ConvitePesquisa";
-import PraVoceRail from "@/components/meudosha/PraVoceRail";
 import BannerSlot from "@/components/banners/BannerSlot";
 import ClaimLock from "@/components/meudosha/ClaimLock";
 const DoshaPieChart = lazy(() => import("@/components/charts/DoshaPieChart"));
@@ -983,11 +980,6 @@ const MeuDosha = () => {
 
   const isVisitor = !user || isAnonymous;
 
-  const temAcessoRotina =
-    profile?.is_premium === true ||
-    (profile?.subscription_status === "active" &&
-      ["rotina", "mensal", "anual"].includes(profile?.plano ?? "") &&
-      (!profile?.premium_until || new Date(profile.premium_until) > new Date()));
 
   const cartaoHoje = (
             <div className="bg-card rounded-xl border border-border p-4 space-y-4">
@@ -1217,34 +1209,9 @@ const MeuDosha = () => {
           </TabsContent>
 
         </Tabs> : (
-          <div className="space-y-10">
+          <div className="space-y-10 [&_h2]:!text-left">
             <Suspense fallback={null}><LinhaAcompanhamento /></Suspense>
             {cartaoHoje}
-            <DiagnosticoCompleto
-              email={result.email}
-              doshaPrincipal={primaryDosha}
-              doshaPrincipalCompleto={result.doshaprincipal || primaryDosha}
-              refazerTeste={handleRefazerTeste}
-              isPremium={isPremium}
-              partes={["diagnostico"]}
-            />
-            <DiagnosticoCompleto
-              email={result.email}
-              doshaPrincipal={primaryDosha}
-              doshaPrincipalCompleto={result.doshaprincipal || primaryDosha}
-              refazerTeste={handleRefazerTeste}
-              isPremium={isPremium}
-              partes={["entenda"]}
-            />
-            <div>
-              <p className="mb-3 font-serif text-lg text-foreground">Agora, escolha um cuidado possível para o seu dia.</p>
-              <SeuDia idPublico={id} temAcesso={temAcessoRotina} />
-            </div>
-            <MeusCursos />
-            <HojeNoPortal />
-            <Suspense fallback={null}>
-              <VersoERegistros />
-            </Suspense>
             <div>
               <GraficoMeses idPublico={id} />
               <Sheet>
@@ -1262,13 +1229,25 @@ const MeuDosha = () => {
               </Sheet>
             </div>
             <ConvitePesquisa />
+            <DiagnosticoCompleto
+              email={result.email}
+              doshaPrincipal={primaryDosha}
+              doshaPrincipalCompleto={result.doshaprincipal || primaryDosha}
+              refazerTeste={handleRefazerTeste}
+              isPremium={isPremium}
+              partes={["diagnostico"]}
+            />
+            <DiagnosticoCompleto
+              email={result.email}
+              doshaPrincipal={primaryDosha}
+              doshaPrincipalCompleto={result.doshaprincipal || primaryDosha}
+              refazerTeste={handleRefazerTeste}
+              isPremium={isPremium}
+              partes={["entenda"]}
+            />
             <BannerSlot slot="meu_dosha_meio" className="[&:empty]:hidden" />
             <AkashaPerguntas dosha={result.doshaprincipal || primaryDosha} />
             <ArtigosComecar dosha={result.doshaprincipal || primaryDosha} />
-            <div className="-mx-4 sm:-mx-6">
-              <PrateleiraSamkhya doshaPrincipal={result.doshaprincipal || primaryDosha} />
-            </div>
-            <PraVoceRail doshaPrincipal={result?.doshaprincipal} />
             <TerapeutasPerto idPublico={id} />
           </div>
         )}
