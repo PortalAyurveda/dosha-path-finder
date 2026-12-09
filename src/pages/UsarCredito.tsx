@@ -14,6 +14,7 @@ import { samkhyaTokens as t } from "@/components/samkhya/tokens";
 import { cartoesAssinatura, dataBR, linhaAssinatura, NOME_PLANO, somarMeses, totalPlano, type PlanoCredito, type StatusAssinatura } from "@/lib/creditoAssinatura";
 import { cancelarReserva, buscarReservas, RESERVAS_KEY, useMinhasReservas, venceEm } from "@/lib/reservasCurso";
 import ComoFuncionaCredito from "@/components/cashblack/ComoFuncionaCredito";
+import { textoCreditoCurso, useCursoRetorno } from "@/lib/creditoCursoAvisos";
 import { useCart } from "@/contexts/CartContext";
 import { CARRINHO_CREDITO_KEY, cabemPrimeiro, cpfValido, faltaEntregaCredito, faltaParaContinuar, marcarDoCarrinho, type ItemCarrinhoCredito } from "@/lib/creditoAjuda";
 import KitEscolhas, { escolhasPadrao, rotuloEscolhas, type EscolhaGrupo } from "@/components/samkhya/KitEscolhas";
@@ -33,7 +34,16 @@ const msgErro = (e: unknown) => (e && typeof e === "object" && "message" in e ? 
 const UsarCredito = () => {
   const { user, isAnonymous, loading, profile, refreshProfile } = useUser();
   const logado = !!user && !isAnonymous;
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
+  const [retornoCompra] = useState(() => ({ compra: params.get("compra") ?? "", slug: params.get("curso") ?? "" }));
+  const cursoRetorno = useCursoRetorno(retornoCompra.compra, retornoCompra.slug, logado ? user?.id : undefined);
+  const { data: reservas } = useMinhasReservas(logado);
+  useEffect(() => {
+    if (!params.has("compra")) return;
+    const novos = new URLSearchParams(params);
+    novos.delete("compra");
+    setParams(novos, { replace: true });
+  }, [params, setParams]);
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { data: saldo } = useMeuCashback(logado);
@@ -383,6 +393,7 @@ const UsarCredito = () => {
   const QuadroSaldoTopo = (
     <div className="mt-4 rounded-2xl p-5" style={{ background: t.roxoDark, color: t.footerTexto }}>
       <div className="font-serif text-xl font-bold md:text-2xl">Você tem {brl(total)} de crédito</div>
+      {(reservas ?? []).map((r) => <p key={r.id} className="mt-2 text-sm" style={{ color: t.footerTexto }}>{brl(Number(r.valor_credito))} estão reservados para o curso {r.curso_titulo}. Veja o aviso acima.</p>)}
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div className="rounded-xl px-3 py-2" style={{ background: "rgba(255,255,255,0.1)" }}><div className="text-xs">Só no Portal</div><div className="text-lg font-bold">{brl(Number(saldo?.so_portal) || 0)}</div></div>
         <div className="rounded-xl px-3 py-2" style={{ background: "rgba(255,255,255,0.1)" }}><div className="text-xs">Portal ou Samkhya</div><div className="text-lg font-bold">{brl(ambos)}</div></div>
@@ -396,7 +407,6 @@ const UsarCredito = () => {
   const [desistindo, setDesistindo] = useState<string | null>(null);
   const [perguntaDesistir, setPerguntaDesistir] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
-  const { data: reservas } = useMinhasReservas(logado);
   const desistir = async (id: string | null, slug?: string) => {
     setDesistindo(id ?? slug ?? "x"); setErro(null); setAviso(null);
     try {
@@ -406,7 +416,10 @@ const UsarCredito = () => {
       setConfirmar(null); setPerguntaDesistir(null);
       await qc.invalidateQueries({ queryKey: ["meu_cashback"] });
       qc.invalidateQueries({ queryKey: RESERVAS_KEY });
-      setAviso("Pronto. Seu crédito voltou inteiro.");
+      const { data: saldoAtual, error: erroSaldo } = await supabase.rpc("meu_cashback");
+      if (erroSaldo) throw erroSaldo;
+      const atualizado = saldoAtual as unknown as { total?: number } | null;
+      setAviso(`Pronto. Seu crédito está de volta: ${brl(Number(atualizado?.total) || 0)} disponíveis.`);
     } catch (e) {
       setErro(msgErro(e));
     } finally {
@@ -503,8 +516,8 @@ const UsarCredito = () => {
   const cursoParcial = !plano && itensEscolhidos.length === 0 && escolhidosCursos.length === 1 && Number(escolhidosCursos[0].preco || 0) > total
     ? escolhidosCursos[0]
     : null;
-  const linhaParcial = cursoParcial ? (
-    <p className="text-sm" style={{ color: t.textoSec }}>Seu crédito paga a maior parte. O resto você paga no Mercado Pago, por Pix ou cartão. Antes de pagar, você confere os valores.</p>
+  const linhaParcial = escolhidosCursos.length === 1 && !plano && itensEscolhidos.length === 0 ? (
+    <p className="text-sm" style={{ color: t.textoSec }}>{textoCreditoCurso(total, Number(escolhidosCursos[0].preco || 0))}</p>
   ) : null;
   const rotuloBotao = cursoParcial
     ? (pagandoCurso === cursoParcial.id ? "Abrindo o pagamento..." : "Usar crédito e pagar o resto")
@@ -517,6 +530,16 @@ const UsarCredito = () => {
   };
   const AvisoFalta = falta.length > 0 ? <p className="text-sm font-semibold" style={{ color: t.roxoDark }}>Para continuar, falta: {falta.join(", ")}</p> : null;
   const temCredito = total > 0;
+  const reservaRetorno = (reservas ?? []).find((r) => r.curso_slug === retornoCompra.slug);
+  const avisoRetorno = retornoCompra.compra === "ok"
+    ? cursoRetorno?.liberado
+      ? `Pagamento confirmado. Seu curso ${cursoRetorno.titulo} está liberado.`
+      : "Recebemos o seu pagamento. O curso abre em instantes, é só aguardar um minuto aqui nesta tela."
+    : reservaRetorno && retornoCompra.compra === "pendente"
+      ? `Estamos esperando a confirmação do pagamento. Seu crédito de ${brl(Number(reservaRetorno.valor_credito))} continua reservado até ${venceEm(reservaRetorno.vence_em)}. Assim que o pagamento for confirmado, o curso abre.`
+      : reservaRetorno && retornoCompra.compra === "cancelada"
+        ? `O pagamento não foi concluído. Seu crédito de ${brl(Number(reservaRetorno.valor_credito))} continua reservado até ${venceEm(reservaRetorno.vence_em)}. Você pode pagar ${brl(Number(reservaRetorno.valor_dinheiro))} agora ou manter seu crédito.`
+        : null;
   const listaLoja = cabemPrimeiro(itensLoja ?? [], Math.min(ambos, total));
   const campoR = (k: keyof typeof receb, rotulo: string, extra: { inputMode?: "numeric" | "tel"; erro?: string } = {}) => (
     <label className="block text-xs">{rotulo}
@@ -535,22 +558,26 @@ const UsarCredito = () => {
 
   return (
     <main className={`mx-auto max-w-6xl px-4 py-8 md:py-10 ${valorLeva > 0 ? "pb-28 lg:pb-10" : ""}`} style={{ color: t.texto }}>
+      {avisoRetorno && <div role="status" className="mb-6 space-y-4 rounded-2xl border-2 border-primary bg-card p-5 text-lg font-semibold leading-relaxed text-primary">
+        <p>{avisoRetorno}</p>
+        {cursoRetorno?.liberado && <Link to={`/cursos/${cursoRetorno.slug}/estudar`} className="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-5 text-base text-primary-foreground">Abrir meu curso</Link>}
+      </div>}
       <h1 className="font-serif text-2xl font-bold md:text-3xl" style={{ color: t.roxo }}>Escolha o que levar</h1>
       {aviso && <p className="mt-3 rounded-xl p-3 text-sm font-semibold" role="status" style={{ background: t.roxoLight, color: t.roxoDark }}>{aviso}</p>}
-      {(reservas ?? []).map((r) => (
+      {(reservas ?? []).filter((r) => !(cursoRetorno?.liberado && r.curso_slug === cursoRetorno.slug)).map((r) => (
         <div key={r.id} className="mt-4 rounded-2xl border-2 p-4" style={{ borderColor: t.ouro, background: "#fffaf0" }}>
           <p className="font-serif text-lg font-bold" style={{ color: t.roxoDark }}>Falta pagar {brl(Number(r.valor_dinheiro))} para liberar o seu curso</p>
           <p className="mt-2 text-sm">Você reservou {brl(Number(r.valor_credito))} do seu crédito para o curso {r.curso_titulo}. O curso abre quando o pagamento de {brl(Number(r.valor_dinheiro))} for confirmado. Se não pagar até {venceEm(r.vence_em)}, o crédito volta para você.</p>
           {perguntaDesistir === r.id ? (
             <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-              <p className="text-sm font-semibold">Seu crédito volta inteiro. Confirmar?</p>
-              <button type="button" disabled={desistindo !== null} onClick={() => desistir(r.id)} className="min-h-11 rounded-full px-4 text-sm font-semibold disabled:opacity-60" style={{ background: t.roxo, color: "#fff" }}>{desistindo === r.id ? "Devolvendo..." : "Sim, confirmar"}</button>
+              <p className="text-sm font-semibold">Seu crédito volta inteiro para você. Confirmar?</p>
+              <button type="button" disabled={desistindo !== null} onClick={() => desistir(r.id)} className="min-h-11 rounded-full px-4 text-sm font-semibold disabled:opacity-60" style={{ background: t.roxo, color: "#fff" }}>Sim</button>
               <button type="button" onClick={() => setPerguntaDesistir(null)} className="min-h-11 rounded-full border px-4 text-sm font-semibold" style={{ borderColor: t.roxo, color: t.roxo, background: "#fff" }}>Não</button>
             </div>
           ) : (
             <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               {r.link_pagamento && <a href={r.link_pagamento} className="inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-semibold" style={{ background: t.ouro, color: "#fff" }}>Pagar {brl(Number(r.valor_dinheiro))} agora</a>}
-              <button type="button" onClick={() => setPerguntaDesistir(r.id)} className="min-h-11 rounded-full border px-5 text-sm font-semibold" style={{ borderColor: t.roxo, color: t.roxo, background: "#fff" }}>Desistir e recuperar meu crédito</button>
+              <button type="button" onClick={() => setPerguntaDesistir(r.id)} className="min-h-11 rounded-full border px-5 text-sm font-semibold" style={{ borderColor: t.roxo, color: t.roxo, background: "#fff" }}>Manter meu crédito</button>
             </div>
           )}
         </div>
@@ -617,7 +644,7 @@ const UsarCredito = () => {
                   </Cartao>
                   {pagaParte && (
                     <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-sm">Seu crédito paga a maior parte. O resto você paga no Mercado Pago, por Pix ou cartão. Antes de pagar, você confere os valores.</p>
+                      <p className="text-sm">{textoCreditoCurso(total, preco)}</p>
                       <button type="button" disabled={pagandoCurso !== null} onClick={() => pagarRestoCurso(c)}
                         className="min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold disabled:opacity-60"
                         style={{ background: t.roxo, color: "#fff", borderColor: t.roxo }}>
@@ -625,6 +652,7 @@ const UsarCredito = () => {
                       </button>
                     </div>
                   )}
+                  {!pagaParte && total >= preco && <p className="mt-3 text-sm">{textoCreditoCurso(total, preco)}</p>}
                 </li>
               );
             })}
@@ -784,7 +812,13 @@ const UsarCredito = () => {
             <p className="text-base">Seu crédito paga {brl(confirmar.credito)} do curso {confirmar.titulo}. O resto, {brl(confirmar.preco)}, você paga no Mercado Pago, por Pix ou cartão.</p>
             <p className="text-base">O curso abre assim que esse pagamento for confirmado. Seu crédito fica reservado por 48 horas. Se você não pagar, ele volta para você.</p>
             <a href={confirmar.url} className="inline-flex min-h-12 w-full items-center justify-center rounded-full font-semibold" style={{ background: t.ouro, color: "#fff" }}>Pagar {brl(confirmar.preco)} agora</a>
-            <button type="button" disabled={desistindo !== null} onClick={() => desistir(null, confirmar.slug)} className="min-h-12 w-full rounded-full border font-semibold disabled:opacity-60" style={{ borderColor: t.roxo, color: t.roxo, background: "#fff" }}>{desistindo ? "Devolvendo seu crédito..." : "Desistir e ficar com meu crédito"}</button>
+            {perguntaDesistir === "confirmar" ? <div className="space-y-3">
+              <p>Seu crédito volta inteiro para você. Confirmar?</p>
+              <div className="flex gap-3">
+                <button type="button" disabled={desistindo !== null} onClick={() => desistir(null, confirmar.slug)} className="min-h-12 flex-1 rounded-full bg-primary font-semibold text-primary-foreground">Sim</button>
+                <button type="button" onClick={() => setPerguntaDesistir(null)} className="min-h-12 flex-1 rounded-full border border-primary font-semibold text-primary">Não</button>
+              </div>
+            </div> : <button type="button" onClick={() => setPerguntaDesistir("confirmar")} className="min-h-12 w-full rounded-full border font-semibold" style={{ borderColor: t.roxo, color: t.roxo, background: "#fff" }}>Manter meu crédito</button>}
           </>)}
         </DialogContent>
       </Dialog>

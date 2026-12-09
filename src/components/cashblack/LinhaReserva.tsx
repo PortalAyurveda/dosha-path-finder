@@ -1,14 +1,13 @@
 import { Link } from "react-router-dom";
 import { brl } from "@/lib/cashBlack";
-import { somaReservas, type ReservaCurso } from "@/lib/reservasCurso";
+import { type ReservaCurso } from "@/lib/reservasCurso";
 
 /** Linha pequena: crédito reservado para curso e quanto falta pagar. */
 const LinhaReserva = ({ reservas, className, style }: { reservas: ReservaCurso[] | undefined | null; className?: string; style?: React.CSSProperties }) => {
-  const s = somaReservas(reservas);
-  if (!s.tem) return null;
+  if (!reservas?.length) return null;
   return (
     <Link to="/usar-credito" className={className} style={style}>
-      {brl(s.credito)} reservados para o curso, falta pagar {brl(s.dinheiro)} ›
+      {reservas.map((r) => <span key={r.id} className="block" style={style}>{brl(Number(r.valor_credito))} reservados para o curso {r.curso_titulo}. Falta pagar {brl(Number(r.valor_dinheiro))} ›</span>)}
     </Link>
   );
 };

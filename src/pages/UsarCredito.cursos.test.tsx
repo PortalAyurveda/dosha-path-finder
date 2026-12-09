@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   saldo: { total: 200, so_portal: 200, samkhya_e_portal: 0 } as Record<string, number>,
   cursos: [] as unknown[],
   cursosTabela: [] as unknown[],
+  reservas: [] as unknown[],
   buscarCursos: undefined as undefined | (() => Promise<unknown[]>),
   rpc: vi.fn(), invoke: vi.fn(), invalidate: vi.fn(),
 }));
@@ -19,6 +20,7 @@ vi.mock("@tanstack/react-query", () => ({
     return ({
     data: queryKey[0] === "usar_credito_cursos" ? mocks.cursos
       : queryKey[0] === "usar_credito_loja" ? []
+      : queryKey[0] === "minhas_reservas_curso" ? mocks.reservas
       : queryKey[0] === "meu_status_assinatura" ? null : [],
   }); },
   useQueryClient: () => ({ invalidateQueries: mocks.invalidate }),
@@ -50,6 +52,7 @@ beforeEach(() => {
   mocks.cursos = [CURSO];
   mocks.cursosTabela = [CURSO];
   mocks.buscarCursos = undefined;
+  mocks.reservas = [];
   mocks.saldo = { total: 200, so_portal: 200, samkhya_e_portal: 0 };
   Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, writable: true, value: vi.fn() });
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
@@ -58,6 +61,18 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals(); sessionStorage.clear(); });
 
 describe("?curso= na tela Usar meu crédito", () => {
+  it("só cancela a reserva após Sim e relê o saldo disponível", async () => {
+    mocks.reservas = [{ id: "r1", curso_slug: "dravya", curso_titulo: "Dravya", valor_credito: 200, valor_dinheiro: 99, vence_em: "2026-12-11T18:30:00Z", link_pagamento: null }];
+    mocks.rpc.mockImplementation(async (nome: string) => ({ data: nome === "meu_cashback" ? { total: 200 } : {}, error: null }));
+    const view = abrir("/usar-credito?compra=cancelada&curso=dravya");
+    fireEvent.click(view.getByRole("button", { name: "Manter meu crédito" }));
+    fireEvent.click(view.getByRole("button", { name: "Não" }));
+    expect(mocks.rpc).not.toHaveBeenCalledWith("cancelar_minha_reserva_curso", expect.anything());
+    fireEvent.click(view.getByRole("button", { name: "Manter meu crédito" }));
+    fireEvent.click(view.getByRole("button", { name: "Sim" }));
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledWith("meu_cashback"));
+    expect(mocks.rpc.mock.calls.filter(([nome]) => nome === "cancelar_minha_reserva_curso")).toEqual([["cancelar_minha_reserva_curso", { p_id: "r1" }]]);
+  });
   const carregarPrecos = async () => {
     abrir("/usar-credito");
     if (!mocks.buscarCursos) throw new Error("Consulta de cursos não encontrada");
@@ -98,8 +113,7 @@ describe("?curso= na tela Usar meu crédito", () => {
   it("não escolhe o curso quando o crédito não cobre e mostra a saída de pagar o resto", async () => {
     mocks.invoke.mockResolvedValue({ data: {}, error: null });
     const view = abrir("/usar-credito?curso=alimentacao");
-    await waitFor(() => expect(view.getByText(/Seu crédito paga a maior parte/)).toBeInTheDocument());
-    expect(view.getByText(/Seu crédito paga a maior parte/)).toBeInTheDocument();
+    await waitFor(() => expect(view.getByText(/Seu crédito paga R\$\s*200,00 deste curso. Faltam R\$\s*99,00/)).toBeInTheDocument());
     expect(view.queryByRole("button", { name: "Tirar" })).not.toBeInTheDocument();
     expect(view.getByRole("button", { name: "Usar crédito e pagar o resto" })).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Usar meu crédito" })).toBeDisabled();
@@ -111,7 +125,7 @@ describe("?curso= na tela Usar meu crédito", () => {
     mocks.invoke.mockResolvedValue({ data: {}, error: null });
     const view = abrir("/usar-credito?curso=alimentacao");
     await waitFor(() => expect(view.getByRole("button", { name: "Tirar" })).toBeInTheDocument());
-    expect(view.queryByText(/Seu crédito paga a maior parte/)).not.toBeInTheDocument();
+    expect(view.queryByRole("button", { name: "Usar crédito e pagar o resto" })).not.toBeInTheDocument();
   });
 
   it("com o curso escolhido e o crédito sem cobrir, o botão da tela paga o resto", async () => {
@@ -125,7 +139,7 @@ describe("?curso= na tela Usar meu crédito", () => {
     await waitFor(() => expect(view.getByRole("button", { name: "Abrindo o pagamento..." })).toBeInTheDocument());
     soltar();
     await waitFor(() => expect(view.getByRole("button", { name: "Tirar" })).toBeInTheDocument());
-    await waitFor(() => expect(view.getByText(/Seu crédito paga a maior parte/)).toBeInTheDocument());
+    await waitFor(() => expect(view.getByText(/Seu crédito paga R\$\s*200,00 deste curso. Faltam R\$\s*99,00/)).toBeInTheDocument());
     const botoes = view.getAllByRole("button", { name: "Usar crédito e pagar o resto" });
     expect(botoes.length).toBeGreaterThan(0);
     mocks.invoke.mockClear();
