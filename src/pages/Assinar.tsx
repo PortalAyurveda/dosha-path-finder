@@ -17,7 +17,8 @@ import DemoAoVivo from "@/components/assinar/v2/DemoAoVivo";
 import {
   Botao, BarraFixa, Jornada, Professor, Receitas, Recebe, Relatos, RodapeFinal, Rotulo, SeloOk, SemanaPorDentro, Sub, Titulo, Videos,
 } from "@/components/assinar/v2/Blocos";
-import { PERFIL_GERAL, useAssinarPerfil, revisaoDaPagina, type Pontos } from "@/lib/assinarPerfil";
+import { PERFIL_GERAL, useAssinarPerfil, revisaoDaPagina, fraseDoQuadro, type Pontos } from "@/lib/assinarPerfil";
+import GraficoMeses from "@/components/meudosha/v2/GraficoMeses";
 import { linhasDoPlano, type PlanoCard } from "@/components/assinar/v2/planos";
 
 import {
@@ -117,9 +118,10 @@ const Assinar = () => {
   const temTeste = !!testeReal;
   const { data: perfilDados } = useAssinarPerfil(logadoCredito ? user?.id ?? null : null);
   const perfil = perfilDados ?? PERFIL_GERAL;
-  // "Exemplo" some só quando a pessoa está logada, fez o teste e a função devolveu o conteúdo dela.
-  const exemplo = !(temTeste && perfil.personalizado);
-  const revisao = revisaoDaPagina(perfil, testeReal);
+  // "Exemplo" some só no modo personalizado da função assinar_perfil_do_usuario.
+  const exemplo = !perfil.personalizado;
+  const fraseQuadro = fraseDoQuadro(perfil);
+  const revisao = revisaoDaPagina(perfil);
   const serieRevisao = revisao.serie;
   const revisaoReal = revisao.real;
   const { data: cardReceita } = useQuery({
@@ -581,6 +583,9 @@ const Assinar = () => {
           <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-8 px-5 pb-10 pt-9 md:px-6 lg:grid-cols-[1fr_1.02fr] lg:gap-[52px] lg:pt-11">
             <div>
               <Rotulo>Portal Ayurveda Premium</Rotulo>
+              {fraseQuadro && (
+                <p className="mb-3 w-fit rounded-full border bg-white px-3.5 py-1.5 text-[14px] font-bold" style={{ borderColor: "#E8DFD0", color: PRIMARY }}>{fraseQuadro}</p>
+              )}
               <h1 className="text-[34px] font-semibold leading-[1.12] tracking-[-.01em] md:text-[44px]" style={{ fontFamily: "'Roboto Serif', Georgia, serif", color: PRIMARY }}>
                 Sua rotina de Ayurveda, <span style={{ color: SALMAO_HOVER, fontFamily: "inherit" }}>feita para o seu dosha.</span>
               </h1>
@@ -612,10 +617,15 @@ const Assinar = () => {
                 ))}
               </div>
             </div>
-            <DemoAoVivo perfil={perfil} exemplo={exemplo} revisao={serieRevisao} revisaoReal={revisaoReal} agravadoRevisao={revisao.agravado} />
+            <DemoAoVivo perfil={perfil} exemplo={exemplo} revisao={serieRevisao} rotulosRevisao={revisao.rotulos} revisaoReal={revisaoReal} agravadoRevisao={revisao.agravado} />
           </div>
         </section>
 
+        {perfil.teste && (
+          <section className="px-5 py-8 md:px-6" style={{ background: "#fff" }}>
+            <div className="mx-auto max-w-[760px]"><GraficoMeses idPublico={perfil.teste.id_publico} /></div>
+          </section>
+        )}
         <Jornada />
         <Recebe onPlanos={irParaPlanos} />
         <SemanaPorDentro perfil={perfil} />

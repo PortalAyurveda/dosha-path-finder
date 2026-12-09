@@ -19,7 +19,7 @@ export const SERIF = "'Roboto Serif', Georgia, serif";
 export const SANS = "'DM Sans', system-ui, sans-serif";
 export const AKASHA_LOGO = "https://api.portalayurveda.com/storage/v1/object/public/portal_images/logo-akasha.svg";
 export const LOGO_BRANCO = "https://api.portalayurveda.com/storage/v1/object/public/portal_images/b8f47f-6144676c30ec476dbc1f8c5c8812eb1dmv2-1.png";
-const IL = "https://api.portalayurveda.com/storage/v1/object/public/portal_images/landing-alimentacao/ilustracoes/";
+const IL = "https://api.portalayurveda.com/storage/v1/object/public/portal_images/assinar-icones/";
 export const ilustra = (nome: string) => `${IL}${nome}.png`;
 
 /** Cores dos doshas: as mesmas do Quadro Clínico do Portal. */
@@ -35,3 +35,9 @@ export function negrito(t: string) {
     p.startsWith("**") && p.endsWith("**") ? { b: true, t: p.slice(2, -2), k: i } : { b: false, t: p, k: i },
   );
 }
+
+/** onError de uma capa: troca para a capa reserva uma vez. */
+export const usarReserva = (reserva?: string | null) => (e: { currentTarget: HTMLImageElement }) => {
+  const el = e.currentTarget;
+  if (reserva && el.src !== reserva) el.src = reserva;
+};

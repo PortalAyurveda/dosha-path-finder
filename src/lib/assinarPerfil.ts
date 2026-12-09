@@ -3,8 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 /**
  * Dados da página /assinar. Tudo vem da função assinar_perfil_do_usuario.
- * Enquanto ela não responde (ou não existe), a página usa o modelo geral abaixo,
- * igual ao mockup, e marca as abas como "Exemplo".
+ * Enquanto ela não responde, a página usa o modelo geral abaixo e marca as abas como "Exemplo".
  */
 
 const IMG = "https://api.portalayurveda.com/storage/v1/object/public/portal_images/";
@@ -14,41 +13,43 @@ export type DoshaNome = "Vata" | "Pitta" | "Kapha";
 export type Pontos = { vata: number; pitta: number; kapha: number };
 export type ReceitaMini = { titulo: string; resumo?: string; imagem: string; slug?: string | null };
 export type Mensagem = { de: "u" | "t"; texto: string; receita?: ReceitaMini | null };
-export type Achado = { tipo: string; titulo: string; detalhe: string; capa: string };
-export type Refeicao = { momento: string; titulo: string; resumo: string; imagem: string };
-export type ReceitaAberta = {
-  momento: string; dia: string; titulo: string; imagem: string; efeito: string;
-  ingredientes: string; preparo: string; sentir: string;
+export type Achado = { tipo: string; titulo: string; detalhe: string; capa: string; reserva?: string | null; url?: string | null };
+/** Um dos 8 momentos do dia: receita aberta ou aula (ritual das 6h e hora de dormir). */
+export type Momento = {
+  momento: string; tipo: "receita" | "aula"; titulo: string; resumo: string; imagem: string; reserva?: string | null;
+  efeito?: string; ingredientes?: string; preparo?: string; sentir?: string;
+  aula?: string; minuto?: string; url?: string | null; slug?: string | null;
 };
 export type ReceitaGrade = {
   titulo: string; resumo: string; imagem: string; categoria: string;
   refeicao: "cafe" | "almoco" | "jantar" | "bebida" | "lanche";
   reduz: Array<"vata" | "pitta" | "kapha">; sem_leite: boolean; slug?: string | null;
 };
-export type Video = { titulo: string; aula: string; minuto: string; capa: string; dosha: string; youtube_id?: string | null };
-export type Relato = { texto: string; credencial: string };
+export type Video = { titulo: string; aula: string; minuto: string; capa: string; reserva?: string | null; dosha: string; url?: string | null };
+export type Relato = { texto: string; credencial: string; parecido?: boolean };
+export type TesteAssinar = { id_publico: string; vata: number; pitta: number; kapha: number };
 
 export type PerfilAssinar = {
-  /** true quando o conteúdo das abas foi escolhido para esta pessoa */
+  /** modo "personalizado" da função: pessoa logada com teste e algum dosha acima do normal */
   personalizado: boolean;
   rotulo_dosha: string;
   dosha_agravado: DoshaNome;
+  faixa: string | null;
+  pontos_exibidos: number | null;
+  teste: TesteAssinar | null;
   conversa: Mensagem[];
   consulta: string;
   achados: Achado[];
   dia_semana: number;
-  semana: Refeicao[];
-  momentos: string[];
-  receita_aberta: ReceitaAberta;
+  semana: Momento[];
   receitas: ReceitaGrade[];
   total_receitas: number;
   total_sem_leite: number;
   videos: Video[];
   relatos: Relato[];
-  /** pontos reais do teste, quando a pessoa está logada e fez o teste */
-  pontos: Pontos | null;
-  /** histórico das revisões (o último é o mais recente) */
   revisoes: Pontos[];
+  rotulos_revisao: string[];
+  revisao_exemplo: boolean;
 };
 
 const SOPA: ReceitaMini = {
@@ -61,6 +62,9 @@ export const PERFIL_GERAL: PerfilAssinar = {
   personalizado: false,
   rotulo_dosha: "Vata-Pitta",
   dosha_agravado: "Vata",
+  faixa: null,
+  pontos_exibidos: null,
+  teste: null,
   conversa: [
     { de: "u", texto: "Acordo todo dia às 3h da manhã e não volto a dormir. O que eu faço?" },
     { de: "t", texto: "Das 2h às 6h é a hora do **Vata**, e o seu Vata está em **48 pontos, faixa Adoecido**. É comum o sono quebrar justo aí. Me conta: a que horas você janta e o que come?" },
@@ -77,20 +81,18 @@ export const PERFIL_GERAL: PerfilAssinar = {
   ],
   dia_semana: 2,
   semana: [
-    { momento: "Café", titulo: "Suco Matinal Ayurveda", resumo: "Desperta o agni pela manhã sem pesar.", imagem: IMG + "receita-suco-matinal-ayurveda.webp" },
-    { momento: "Almoço", titulo: "Kitchari Antivata com Abobrinha e Cenoura", resumo: "Menos gases e menos peso depois de comer.", imagem: IMG + "receita-kitchari-antivata-com-abobrinha-e-cenoura.webp" },
-    { momento: "Lanche", titulo: "Compota de Pera e Maçã com Erva-Doce", resumo: "Doçura calmante, sem acidez.", imagem: IMG + "receita-compota-de-pera-e-maca-com-erva-doce.webp" },
-    { momento: "Jantar", titulo: SOPA.titulo, resumo: "Calor interno para a noite.", imagem: SOPA.imagem },
-    { momento: "Tônico", titulo: "Antídoto de coco com tâmara e cardamomo", resumo: "Nutre e acalma sem aquecer.", imagem: IMG + "receita-antidoto-de-coco-fresco-com-tamara-e-cardamomo.webp" },
+    { momento: "Café", tipo: "receita", titulo: "Suco Matinal Ayurveda", resumo: "Desperta o agni pela manhã sem pesar.", imagem: IMG + "receita-suco-matinal-ayurveda.webp" },
+    { momento: "Almoço", tipo: "receita", titulo: "Kitchari Antivata com Abobrinha e Cenoura", resumo: "Menos gases e menos peso depois de comer.", imagem: IMG + "receita-kitchari-antivata-com-abobrinha-e-cenoura.webp" },
+    { momento: "Lanche", tipo: "receita", titulo: "Compota de Pera e Maçã com Erva-Doce", resumo: "Doçura calmante, sem acidez.", imagem: IMG + "receita-compota-de-pera-e-maca-com-erva-doce.webp" },
+    {
+      momento: "Jantar", tipo: "receita", titulo: SOPA.titulo, resumo: "Calor interno para a noite.", imagem: SOPA.imagem,
+      efeito: "Vata ▼ reduz · Kapha ▲ agrava um pouco",
+      ingredientes: "400 g de abóbora, gengibre fresco, 1 colher de ghee, cúrcuma, sal do Himalaia, 400 ml de água.",
+      preparo: "cozinhe a abóbora, junte o gengibre e a cúrcuma, finalize com ghee e sirva quente.",
+      sentir: "aconchego, calor interno e a sensação de estar bem nutrida.",
+    },
+    { momento: "Tônico", tipo: "receita", titulo: "Antídoto de coco com tâmara e cardamomo", resumo: "Nutre e acalma sem aquecer.", imagem: IMG + "receita-antidoto-de-coco-fresco-com-tamara-e-cardamomo.webp" },
   ],
-  momentos: ["6h Ritual", "Café", "Lanche", "Almoço", "Lanche da tarde", "Jantar", "21h Tônico", "Dormir"],
-  receita_aberta: {
-    momento: "Jantar", dia: "Quarta", titulo: SOPA.titulo, imagem: SOPA.imagem,
-    efeito: "Vata ▼ reduz · Pitta neutro · Kapha ▲ agrava um pouco",
-    ingredientes: "400 g de abóbora, gengibre fresco, 1 colher de ghee, cúrcuma, sal do Himalaia, 400 ml de água.",
-    preparo: "cozinhe a abóbora, junte o gengibre e a cúrcuma, finalize com ghee e sirva quente.",
-    sentir: "aconchego, calor interno e a sensação de estar bem nutrida.",
-  },
   receitas: [
     { titulo: "Suco Matinal Ayurveda", resumo: "Agni mais ativo desde cedo.", categoria: "Desjejum", refeicao: "cafe", reduz: ["vata", "kapha"], sem_leite: true, imagem: IMG + "receita-suco-matinal-ayurveda.webp" },
     { titulo: "Kitchari Antivata com Abobrinha e Cenoura", resumo: "Menos gases, menos peso.", categoria: "Prato completo", refeicao: "almoco", reduz: ["vata"], sem_leite: false, imagem: IMG + "receita-kitchari-antivata-com-abobrinha-e-cenoura.webp" },
@@ -104,9 +106,9 @@ export const PERFIL_GERAL: PerfilAssinar = {
   total_receitas: 127,
   total_sem_leite: 102,
   videos: [
-    { titulo: "Ritual de sono com aquecimento do rosto e mãos no coração", aula: "Estudo do Agni: os 4 tipos de Agni", minuto: "27:42", capa: yt("lAhYuAfyZCQ"), dosha: "Vata", youtube_id: "lAhYuAfyZCQ" },
-    { titulo: "Sono regenerador entre 22h30 e 6h", aula: "Rotina Diária Ayurveda: guia completo", minuto: "18:01", capa: yt("ZP1kLeqUQpc"), dosha: "Vata", youtube_id: "ZP1kLeqUQpc" },
-    { titulo: "Massagem com óleo de gergelim para ressecamento", aula: "Fórmulas Ayurvédicas Práticas para Longevidade", minuto: "35:36", capa: yt("REWwnY8aysk"), dosha: "Vata", youtube_id: "REWwnY8aysk" },
+    { titulo: "Ritual de sono com aquecimento do rosto e mãos no coração", aula: "Estudo do Agni: os 4 tipos de Agni", minuto: "27:42", capa: yt("lAhYuAfyZCQ"), dosha: "Vata", url: "https://www.youtube.com/watch?v=lAhYuAfyZCQ&t=1662s" },
+    { titulo: "Sono regenerador entre 22h30 e 6h", aula: "Rotina Diária Ayurveda: guia completo", minuto: "18:01", capa: yt("ZP1kLeqUQpc"), dosha: "Vata", url: "https://www.youtube.com/watch?v=ZP1kLeqUQpc&t=1081s" },
+    { titulo: "Massagem com óleo de gergelim para ressecamento", aula: "Fórmulas Ayurvédicas Práticas para Longevidade", minuto: "35:36", capa: yt("REWwnY8aysk"), dosha: "Vata", url: "https://www.youtube.com/watch?v=REWwnY8aysk&t=2136s" },
   ],
   relatos: [
     { texto: "Dormi melhor. E peguei meus exames laboratoriais estão ótimos. Gratidão. Vou continuar a dieta e o Madhu anti vata. Acho que ele que baixou meu colesterol e me fez ir ao banheiro todo dia.", credencial: "Premium · 3 meses no Portal · 72 conversas com a Akasha" },
@@ -116,7 +118,8 @@ export const PERFIL_GERAL: PerfilAssinar = {
     { texto: "Aquela fome do diabetes eu não sinto mais. Fome zerada, comendo nos horários normais. Que bom que conheci Tâmaras e Ayurveda.", credencial: "Premium · 801 conversas com a Akasha" },
     { texto: "Fiz consultas com o Edson, era Vata e Pitta agravadíssimo, com alergias de 8 anos. Em 6 meses de tratamento disciplinado saí do quadro alérgico e emagreci uns 10 kg. Agora estou seguindo com a Akasha.", credencial: "Premium e paciente da clínica · 33 conversas com a Akasha" },
   ],
-  pontos: null,
+  revisao_exemplo: true,
+  rotulos_revisao: ["Mês 1", "Mês 2", "Mês 3", "Mês 4", "Mês 5"],
   revisoes: [
     { vata: 48, pitta: 22, kapha: 15 },
     { vata: 42, pitta: 22, kapha: 14 },
@@ -136,33 +139,96 @@ const pontos = (v: any): Pontos | null => {
   return vata === null || pitta === null || kapha === null ? null : { vata, pitta, kapha };
 };
 
-/** Junta o que a função devolveu com o modelo geral: campo ausente ou inválido usa o modelo geral. */
+const doshaNome = (v: unknown): DoshaNome | null => {
+  const t = texto(v);
+  const n = t ? t[0].toUpperCase() + t.slice(1).toLowerCase() : "";
+  return n === "Vata" || n === "Pitta" || n === "Kapha" ? n : null;
+};
+/** Primeira frase de um texto longo, para os resumos curtos. */
+const curto = (v: unknown) => {
+  const t = texto(v) ?? "";
+  const i = t.search(/[.!?](\s|$)/);
+  return i > 0 ? t.slice(0, i + 1) : t;
+};
+const juntarIngredientes = (v: unknown) =>
+  Array.isArray(v) ? v.map((x: any) => (typeof x === "string" ? x : [x?.qtd, x?.item].filter(Boolean).join(" de "))).filter(Boolean).join("; ") + "." : texto(v) ?? undefined;
+const juntarPreparo = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === "string").join(" ") : texto(v) ?? undefined);
+const linhaEfeito = (reduz: unknown, agrava: unknown) => {
+  const r = Array.isArray(reduz) ? reduz.map(doshaNome).filter(Boolean) : [];
+  const a = Array.isArray(agrava) ? agrava.map(doshaNome).filter(Boolean) : [];
+  return [...r.map((d) => `${d} ▼ reduz`), ...a.map((d) => `${d} ▲ agrava`)].join(" · ") || undefined;
+};
+
+function momentoDe(x: any): Momento | null {
+  if (!texto(x?.titulo) || !texto(x?.momento)) return null;
+  if (x.tipo === "aula") {
+    if (!texto(x.capa)) return null;
+    return { momento: x.momento, tipo: "aula", titulo: x.titulo, resumo: `Aula · minuto ${x.minuto ?? ""}`.trim(), imagem: x.capa, reserva: texto(x.capa_reserva), aula: texto(x.aula) ?? undefined, minuto: texto(x.minuto) ?? undefined, url: texto(x.url) };
+  }
+  if (!texto(x.imagem)) return null;
+  return {
+    momento: x.momento, tipo: "receita", titulo: x.titulo, resumo: curto(x.efeito), imagem: x.imagem, slug: texto(x.slug),
+    efeito: linhaEfeito(x.reduz, x.agrava), ingredientes: juntarIngredientes(x.ingredientes), preparo: juntarPreparo(x.preparo), sentir: texto(x.efeito) ?? undefined,
+  };
+}
+function achadoDe(x: any): Achado | null {
+  if (!texto(x?.titulo)) return null;
+  if (x.tipo === "receita") return texto(x.imagem) ? { tipo: "Receita", titulo: x.titulo, detalhe: curto(x.efeito) || "Receita do Portal", capa: x.imagem } : null;
+  return texto(x.capa) ? { tipo: "Aula", titulo: x.titulo, detalhe: `Aula · minuto ${x.minuto ?? ""}`.trim(), capa: x.capa, reserva: texto(x.capa_reserva), url: texto(x.url) } : null;
+}
+const semNulos = <T,>(v: unknown, f: (x: any) => T | null): T[] | null => {
+  if (!Array.isArray(v)) return null;
+  const l = v.map(f).filter((x): x is T => x !== null);
+  return l.length ? l : null;
+};
+
+/** Converte a resposta de assinar_perfil_do_usuario; campo ausente ou inválido usa o modelo geral. */
 export function normalizarPerfil(raw: unknown): PerfilAssinar {
   const g = PERFIL_GERAL;
   if (!raw || typeof raw !== "object") return g;
   const r = raw as Record<string, any>;
-  const m = (r.modelo && typeof r.modelo === "object" ? r.modelo : r) as Record<string, any>;
-  const ag = texto(m.dosha_agravado ?? r.dosha_agravado);
-  const revisoes = Array.isArray(r.revisoes) ? r.revisoes.map(pontos).filter(Boolean) as Pontos[] : [];
+  const dosha = doshaNome(r.dosha) ?? g.dosha_agravado;
+  const t = r.teste && typeof r.teste === "object" ? r.teste : null;
+  const teste: TesteAssinar | null = t && texto(t.id_publico) && num(t.vata) !== null && num(t.pitta) !== null && num(t.kapha) !== null
+    ? { id_publico: t.id_publico, vata: num(t.vata)!, pitta: num(t.pitta)!, kapha: num(t.kapha)! } : null;
+  const conversa = semNulos<Mensagem>(r.conversa, (x) => {
+    const de = x?.papel ?? x?.de;
+    if ((de !== "u" && de !== "t") || !texto(x?.texto)) return null;
+    const rc = x.receita && texto(x.receita.titulo) && texto(x.receita.imagem)
+      ? { titulo: x.receita.titulo, resumo: curto(x.receita.efeito) || undefined, imagem: x.receita.imagem, slug: texto(x.receita.slug) } : null;
+    return { de, texto: x.texto, receita: rc };
+  });
+  const rev = r.revisao && typeof r.revisao === "object" ? r.revisao : null;
+  const meses = rev && Array.isArray(rev.meses) ? rev.meses.filter((m: any) => pontos(m)) : [];
+  const hoje = new Date().getDay();
   return {
-    personalizado: r.personalizado === true,
-    rotulo_dosha: texto(m.rotulo_dosha) ?? g.rotulo_dosha,
-    dosha_agravado: ag === "Vata" || ag === "Pitta" || ag === "Kapha" ? ag : g.dosha_agravado,
-    conversa: lista<Mensagem>(m.conversa, (x) => (x?.de === "u" || x?.de === "t") && texto(x?.texto)) ?? g.conversa,
-    consulta: texto(m.consulta) ?? g.consulta,
-    achados: lista<Achado>(m.achados, (x) => texto(x?.titulo) && texto(x?.capa)) ?? g.achados,
-    dia_semana: num(m.dia_semana) ?? g.dia_semana,
-    semana: lista<Refeicao>(m.semana, (x) => texto(x?.titulo) && texto(x?.imagem)) ?? g.semana,
-    momentos: lista<string>(m.momentos, (x) => !!texto(x)) ?? g.momentos,
-    receita_aberta: m.receita_aberta && texto(m.receita_aberta.titulo) ? { ...g.receita_aberta, ...m.receita_aberta } : g.receita_aberta,
-    receitas: lista<ReceitaGrade>(m.receitas, (x) => texto(x?.titulo) && texto(x?.imagem)) ?? g.receitas,
-    total_receitas: num(r.total_receitas ?? m.total_receitas) ?? g.total_receitas,
-    total_sem_leite: num(r.total_sem_leite ?? m.total_sem_leite) ?? g.total_sem_leite,
-    videos: lista<Video>(m.videos, (x) => texto(x?.titulo) && texto(x?.capa)) ?? g.videos,
-    relatos: lista<Relato>(m.relatos, (x) => !!texto(x?.texto)) ?? g.relatos,
-    pontos: pontos(r.pontos),
-    revisoes: revisoes.length ? revisoes : g.revisoes,
+    personalizado: r.modo === "personalizado",
+    rotulo_dosha: dosha,
+    dosha_agravado: dosha,
+    faixa: texto(r.faixa),
+    pontos_exibidos: num(r.pontos_exibidos),
+    teste,
+    conversa: conversa ?? g.conversa,
+    consulta: texto(r.pesquisa?.consulta) ?? g.consulta,
+    achados: semNulos(r.pesquisa?.resultados, achadoDe) ?? g.achados,
+    dia_semana: hoje === 0 ? 6 : hoje - 1,
+    semana: semNulos(r.semana, momentoDe) ?? g.semana,
+    receitas: g.receitas,
+    total_receitas: num(r.receitas?.total) ?? g.total_receitas,
+    total_sem_leite: num(r.receitas?.sem_leite) ?? g.total_sem_leite,
+    videos: semNulos<Video>(r.videos, (x) => (texto(x?.titulo) && texto(x?.capa)
+      ? { titulo: x.titulo, aula: texto(x.aula) ?? "", minuto: texto(x.minuto) ?? "", capa: x.capa, reserva: texto(x.capa_reserva), dosha, url: texto(x.url) } : null)) ?? g.videos,
+    relatos: semNulos<Relato>(r.relatos, (x) => (texto(x?.texto) ? { texto: x.texto, credencial: texto(x.assinatura) ?? texto(x.credencial) ?? "", parecido: x.parecido === true } : null)) ?? g.relatos,
+    revisoes: meses.length ? meses.map((m: any) => pontos(m)!) : g.revisoes,
+    rotulos_revisao: meses.length ? meses.map((m: any, i: number) => texto(m.rotulo) ?? `Mês ${i + 1}`) : g.rotulos_revisao,
+    revisao_exemplo: meses.length ? rev.exemplo !== false : true,
   };
+}
+
+/** Frase do topo: "O seu Kapha está em 40 pontos, faixa Acúmulo." (só com teste). */
+export function fraseDoQuadro(p: PerfilAssinar) {
+  if (!p.teste || p.pontos_exibidos === null || !p.faixa) return null;
+  return `O seu ${p.dosha_agravado} está em ${p.pontos_exibidos} pontos, faixa ${p.faixa}.`;
 }
 
 export function useAssinarPerfil(userId: string | null) {
@@ -179,17 +245,7 @@ export function useAssinarPerfil(userId: string | null) {
   });
 }
 
-/**
- * Série do gráfico da aba Revisão: o histórico que a função devolveu; senão os pontos reais
- * do teste (um ponto só); senão o exemplo geral.
- */
-export function revisaoDaPagina(perfil: PerfilAssinar, testeReal: Pontos | null) {
-  const historicoReal = perfil.revisoes !== PERFIL_GERAL.revisoes;
-  const atual = perfil.pontos ?? testeReal;
-  const serie = historicoReal ? perfil.revisoes : atual ? [atual] : PERFIL_GERAL.revisoes;
-  const real = historicoReal || !!atual;
-  const ultimo = serie[serie.length - 1];
-  const agravado: DoshaNome = !real ? perfil.dosha_agravado
-    : ultimo.vata >= ultimo.pitta && ultimo.vata >= ultimo.kapha ? "Vata" : ultimo.pitta >= ultimo.kapha ? "Pitta" : "Kapha";
-  return { serie, real, agravado };
+/** Série do gráfico da aba Revisão, como a função devolveu. */
+export function revisaoDaPagina(perfil: PerfilAssinar) {
+  return { serie: perfil.revisoes, rotulos: perfil.rotulos_revisao, real: !perfil.revisao_exemplo, agravado: perfil.dosha_agravado };
 }

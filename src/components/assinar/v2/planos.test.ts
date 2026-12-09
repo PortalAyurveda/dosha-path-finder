@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { linhasDoPlano } from "./planos";
-import { normalizarPerfil, PERFIL_GERAL, revisaoDaPagina } from "@/lib/assinarPerfil";
+import { fraseDoQuadro, normalizarPerfil, PERFIL_GERAL, revisaoDaPagina } from "@/lib/assinarPerfil";
 
 describe("planos da página Assinar", () => {
   it("todos os planos têm a mesma lista, incluídos primeiro", () => {
@@ -22,13 +22,27 @@ describe("dados da função assinar_perfil_do_usuario", () => {
   it("sem resposta usa o modelo geral", () => {
     expect(normalizarPerfil(null)).toBe(PERFIL_GERAL);
   });
-  it("pontos reais do teste entram no gráfico quando não há histórico", () => {
-    const r = revisaoDaPagina(PERFIL_GERAL, { vata: 12, pitta: 33, kapha: 9 });
-    expect(r.real).toBe(true);
-    expect(r.serie).toEqual([{ vata: 12, pitta: 33, kapha: 9 }]);
-    expect(r.agravado).toBe("Pitta");
+  it("lê o formato da função: papel, momentos, relatos parecidos e revisão", () => {
+    const p = normalizarPerfil({
+      modo: "personalizado", dosha: "Kapha", faixa: "Acúmulo", pontos_exibidos: 40,
+      teste: { id_publico: "abc", vata: 10, pitta: 12, kapha: 40 },
+      conversa: [{ papel: "u", texto: "oi" }, { papel: "t", texto: "olá", receita: { titulo: "Sopa", imagem: "x.webp", efeito: "Aquece. Nutre." } }],
+      semana: [{ momento: "Ritual das 6h", tipo: "aula", titulo: "Rotina", capa: "c.jpg", capa_reserva: "r.jpg", minuto: "04:03" },
+        { momento: "Jantar", tipo: "receita", titulo: "Sopa", imagem: "s.webp", ingredientes: [{ qtd: "400 g", item: "abóbora" }], preparo: ["Cozinhe."], reduz: ["Kapha"], efeito: "Leveza." }],
+      relatos: [{ texto: "a", assinatura: "Premium", parecido: true }],
+      revisao: { exemplo: false, meses: [{ vata: 1, pitta: 2, kapha: 3, rotulo: "Jan" }] },
+      receitas: { total: 127, sem_leite: 101 },
+    });
+    expect(p.personalizado).toBe(true);
+    expect(p.conversa[1]).toMatchObject({ de: "t", receita: { titulo: "Sopa", resumo: "Aquece." } });
+    expect(p.semana.map((m) => m.tipo)).toEqual(["aula", "receita"]);
+    expect(p.semana[1].ingredientes).toBe("400 g de abóbora.");
+    expect(p.relatos[0]).toMatchObject({ credencial: "Premium", parecido: true });
+    expect(revisaoDaPagina(p)).toMatchObject({ real: true, rotulos: ["Jan"], agravado: "Kapha" });
+    expect(fraseDoQuadro(p)).toBe("O seu Kapha está em 40 pontos, faixa Acúmulo.");
+    expect(p.total_sem_leite).toBe(101);
   });
   it("sem teste o gráfico é o exemplo", () => {
-    expect(revisaoDaPagina(PERFIL_GERAL, null).real).toBe(false);
+    expect(revisaoDaPagina(PERFIL_GERAL).real).toBe(false);
   });
 });

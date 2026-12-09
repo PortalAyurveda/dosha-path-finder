@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { LineChart, Line, XAxis, YAxis, ReferenceArea, ResponsiveContainer } from "recharts";
 import { DOSHA_LEVELS, getLevel } from "@/components/charts/ClinicalThermometer";
 import type { PerfilAssinar, Pontos } from "@/lib/assinarPerfil";
-import { AKASHA_LOGO, APOIO, COR_DOSHA, CREME, LINHA, NAVY, NAVY2, SALMAO, SALMAO_D, SANS, SERIF, VERDE, VERDE_BG, OURO, negrito } from "./estilo";
+import { AKASHA_LOGO, APOIO, COR_DOSHA, CREME, LINHA, NAVY, NAVY2, SALMAO, SALMAO_D, SANS, SERIF, VERDE, VERDE_BG, OURO, negrito, usarReserva } from "./estilo";
+import { SeloModo } from "./Blocos";
 
 const ABAS = [
   { nome: "Converse", seg: 34 },
@@ -11,14 +12,11 @@ const ABAS = [
   { nome: "Revisão", seg: 14 },
 ];
 const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
-const COR_MOMENTO: Record<string, string> = { "Café": "#E8A23A", "Almoço": VERDE, "Lanche": OURO, "Jantar": NAVY2, "Tônico": SALMAO_D };
+const COR_MOMENTO: Record<string, string> = { "Ritual": VERDE, "Café": "#E8A23A", "Almoço": VERDE, "Lanche": OURO, "Jantar": NAVY2, "Tônico": SALMAO_D, "dormir": NAVY };
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const semMovimento = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
-function Exemplo({ mostrar }: { mostrar: boolean }) {
-  if (!mostrar) return null;
-  return <span className="rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.1em]" style={{ color: APOIO, borderColor: LINHA }}>Exemplo</span>;
-}
+const corMomento = (m: string) => Object.entries(COR_MOMENTO).find(([k]) => m.toLowerCase().includes(k.toLowerCase()))?.[1] ?? NAVY2;
 
 function Negrito({ t }: { t: string }) {
   return <>{negrito(t).map((p) => (p.b ? <b key={p.k}>{p.t}</b> : <span key={p.k}>{p.t}</span>))}</>;
@@ -53,7 +51,7 @@ function Converse({ perfil, ativo, exemplo }: { perfil: PerfilAssinar; ativo: bo
   }, [vistas, digitando]);
   return (
     <>
-      <Cabeca titulo="A Akasha conhece o seu dosha" exemplo={exemplo} />
+      <Cabeca titulo={perfil.teste ? `A Akasha conhece o seu ${perfil.dosha_agravado}` : "A Akasha conhece o seu dosha"} exemplo={exemplo} />
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[14px] border" style={{ borderColor: "hsl(220 20% 88%)", background: "hsl(210 20% 98%)" }}>
         <div className="flex items-center gap-2 border-b px-3.5 py-2.5" style={{ borderColor: "hsl(220 20% 88%)", background: "hsl(280 30% 56% / .05)" }}>
           <img src={AKASHA_LOGO} alt="" className="h-7 w-7 object-contain" />
@@ -126,7 +124,7 @@ function Pesquise({ perfil, ativo, exemplo }: { perfil: PerfilAssinar; ativo: bo
       <div className="mt-3.5 grid gap-2.5">
         {perfil.achados.map((a, i) => (
           <div key={i} className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-all duration-400 ${achados > i ? "opacity-100" : "translate-y-2 opacity-0"}`} style={{ borderColor: LINHA, background: CREME }}>
-            <img src={a.capa} alt="" className="h-[50px] w-[76px] shrink-0 rounded-lg object-cover" loading="lazy" />
+            <img src={a.capa} onError={usarReserva(a.reserva)} alt="" className="h-[50px] w-[76px] shrink-0 rounded-lg object-cover" loading="lazy" />
             <p className="text-[14px] font-medium leading-[1.35]" style={{ color: NAVY }}>
               {a.titulo}
               <small className="block text-[12px] font-normal" style={{ color: APOIO }}>{a.detalhe}</small>
@@ -160,14 +158,14 @@ function Semana({ perfil, ativo, exemplo }: { perfil: PerfilAssinar; ativo: bool
           <span key={d} className="flex-1 rounded-[10px] py-2 text-center text-[12px] font-bold" style={i === perfil.dia_semana ? { background: NAVY, color: "#fff" } : { background: CREME, color: APOIO }}>{d}</span>
         ))}
       </div>
-      <div className="grid gap-[9px] overflow-hidden">
+      <div className="grid min-h-0 flex-1 content-start gap-[7px] overflow-y-auto">
         {perfil.semana.map((r, i) => (
-          <div key={i} className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 transition-all duration-400 ${vistas > i ? "opacity-100" : "translate-y-2 opacity-0"}`} style={{ borderColor: LINHA }}>
-            <img src={r.imagem} alt="" className="h-11 w-11 shrink-0 rounded-[9px] object-cover" loading="lazy" />
-            <span className="w-[62px] shrink-0 self-center rounded-full py-1 text-center text-[10px] font-bold uppercase tracking-[.1em] text-white" style={{ background: COR_MOMENTO[r.momento] ?? NAVY2 }}>{r.momento}</span>
+          <div key={i} className={`flex items-start gap-3 rounded-xl border px-3 py-2 transition-all duration-400 ${vistas > i ? "opacity-100" : "translate-y-2 opacity-0"}`} style={{ borderColor: LINHA }}>
+            <img src={r.imagem} onError={usarReserva(r.reserva)} alt="" className="h-10 w-10 shrink-0 rounded-[9px] object-cover" loading="lazy" />
+            <span className="w-[74px] shrink-0 self-center rounded-full px-1 py-1 text-center text-[9.5px] font-bold uppercase leading-tight tracking-[.06em] text-white" style={{ background: corMomento(r.momento) }}>{r.momento}</span>
             <div>
               <p className="text-[14px] font-bold leading-tight" style={{ color: NAVY }}>{r.titulo}</p>
-              <small className="mt-0.5 block text-[12.5px] leading-snug" style={{ color: APOIO }}>{r.resumo}</small>
+              <small className="mt-0.5 line-clamp-1 block text-[12.5px] leading-snug" style={{ color: APOIO }}>{r.resumo}</small>
             </div>
           </div>
         ))}
@@ -177,10 +175,10 @@ function Semana({ perfil, ativo, exemplo }: { perfil: PerfilAssinar; ativo: bool
 }
 
 /* ---------- 4. Revisão ---------- */
-function Revisao({ serie, real, ativo, exemplo, agravado }: { serie: Pontos[]; real: boolean; ativo: boolean; exemplo: boolean; agravado: "Vata" | "Pitta" | "Kapha" }) {
+function Revisao({ serie, rotulos, real, ativo, exemplo, agravado }: { serie: Pontos[]; rotulos: string[]; real: boolean; ativo: boolean; exemplo: boolean; agravado: "Vata" | "Pitta" | "Kapha" }) {
   const chave = agravado.toLowerCase() as keyof Pontos;
   const faixa = DOSHA_LEVELS[agravado].find((l) => l.label === "Normal");
-  const dados = serie.map((p, i) => ({ mes: serie.length === 1 ? "Hoje" : `Mês ${i + 1}`, ...p }));
+  const dados = serie.map((p, i) => ({ mes: rotulos[i] ?? `Mês ${i + 1}`, ...p }));
   const primeiro = serie[0][chave], ultimo = serie[serie.length - 1][chave];
   const max = Math.max(50, ...serie.flatMap((p) => [p.vata, p.pitta, p.kapha]));
   return (
@@ -225,16 +223,17 @@ function Cabeca({ titulo, exemplo }: { titulo: string; exemplo: boolean }) {
   return (
     <div className="mb-3 flex items-center justify-between gap-2.5">
       <b className="text-[14px]" style={{ color: NAVY }}>{titulo}</b>
-      <Exemplo mostrar={exemplo} />
+      <SeloModo personalizado={!exemplo} />
     </div>
   );
 }
 
-export default function DemoAoVivo({ perfil, exemplo, revisao, revisaoReal, agravadoRevisao }: {
+export default function DemoAoVivo({ perfil, exemplo, revisao, rotulosRevisao, revisaoReal, agravadoRevisao }: {
   perfil: PerfilAssinar;
   /** marca as abas de conteúdo como "Exemplo" */
   exemplo: boolean;
   revisao: Pontos[];
+  rotulosRevisao: string[];
   revisaoReal: boolean;
   agravadoRevisao: "Vata" | "Pitta" | "Kapha";
 }) {
@@ -277,7 +276,7 @@ export default function DemoAoVivo({ perfil, exemplo, revisao, revisaoReal, agra
             {i === 0 && <Converse perfil={perfil} ativo={aba === 0} exemplo={exemplo} />}
             {i === 1 && <Pesquise perfil={perfil} ativo={aba === 1} exemplo={exemplo} />}
             {i === 2 && <Semana perfil={perfil} ativo={aba === 2} exemplo={exemplo} />}
-            {i === 3 && <Revisao serie={revisao} real={revisaoReal} ativo={aba === 3} exemplo={!revisaoReal} agravado={agravadoRevisao} />}
+            {i === 3 && <Revisao serie={revisao} rotulos={rotulosRevisao} real={revisaoReal} ativo={aba === 3} exemplo={!revisaoReal} agravado={agravadoRevisao} />}
           </div>
         ))}
       </div>

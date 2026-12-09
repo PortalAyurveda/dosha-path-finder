@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import type { PerfilAssinar, ReceitaGrade } from "@/lib/assinarPerfil";
-import { APOIO, COR_DOSHA, CREME, LILAS, LINHA, LOGO_BRANCO, NAVY, NAVY2, OURO_BG, OURO_D, SALMAO, SALMAO_D, SANS, SERIF, TEXTO, VERDE, VERDE_BG, ilustra } from "./estilo";
+import { APOIO, COR_DOSHA, CREME, LILAS, LINHA, LOGO_BRANCO, NAVY, NAVY2, OURO_BG, OURO_D, SALMAO, SALMAO_D, SANS, SERIF, TEXTO, VERDE, VERDE_BG, ilustra, usarReserva } from "./estilo";
+
+/** Selo do canto: "Exemplo" no modo geral, "Montado para o seu teste" no personalizado. */
+export function SeloModo({ personalizado, className = "" }: { personalizado: boolean; className?: string }) {
+  return personalizado
+    ? <span className={`inline-block rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.1em] ${className}`} style={{ color: VERDE, background: VERDE_BG, borderColor: "#CFE3D3" }}>Montado para o seu teste</span>
+    : <span className={`inline-block rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.1em] ${className}`} style={{ color: APOIO, borderColor: LINHA }}>Exemplo</span>;
+}
 
 /* ---------- peças ---------- */
 export function Secao({ fundo = "creme", id, children, className = "" }: { fundo?: "creme" | "branco" | "navy"; id?: string; children: ReactNode; className?: string }) {
@@ -65,11 +72,11 @@ export function Revela({ children, className = "" }: { children: ReactNode; clas
 
 /* ---------- Jornada ---------- */
 const PASSOS = [
-  { il: "pub-iniciante", t: "Antes: sem Ayurveda", p: "Você não sabia nem o seu biotipo.", fase: "antes" },
-  { il: "mod-dosha", t: "Você se conhece", p: "O teste revela seu dosha e seu quadro atual.", fase: "agora" },
-  { il: "pillar-base", t: "Você se cuida certo", p: "Rotina, comida e hábitos específicos para você." },
-  { il: "mod-digestao", t: "Você restaura sua vitalidade", p: "Digestão, sono e energia voltam ao eixo, com os doshas em equilíbrio." },
-  { il: "pub-saude", t: "Você aproveita a vida", p: "Leveza e clareza, vitalidade e longevidade." },
+  { il: "asn-semente", t: "Antes: sem Ayurveda", p: "Você não sabia nem o seu biotipo.", fase: "antes" },
+  { il: "asn-teste", t: "Você se conhece", p: "O teste revela seu dosha e seu quadro atual.", fase: "agora" },
+  { il: "asn-broto", t: "Você se cuida certo", p: "Rotina, comida e hábitos específicos para você." },
+  { il: "asn-planta", t: "Você restaura sua vitalidade", p: "Digestão, sono e energia voltam ao eixo, com os doshas em equilíbrio." },
+  { il: "asn-lotus", t: "Você aproveita a vida", p: "Leveza e clareza, vitalidade e longevidade." },
 ];
 export function Jornada() {
   return (
@@ -107,11 +114,11 @@ export function Jornada() {
 
 /* ---------- O que o Premium faz ---------- */
 const RECURSOS = [
-  { il: "mod-cozinha", t: "Sua semana pronta", p: "Café, almoço, jantar, lanches e tônicos montados para o seu dosha, com o preparo e o porquê de cada item." },
+  { il: "asn-semana", t: "Sua semana pronta", p: "Café, almoço, jantar, lanches e tônicos montados para o seu dosha, com o preparo e o porquê de cada item." },
   { il: "pillar-tutor", t: "Akasha, a qualquer hora", p: "Ela conhece seu dosha e seu quadro, lembra das suas conversas e responde de dia ou de madrugada." },
-  { il: "pillar-autonomia", t: "Modo Pesquisa", p: "A Akasha mergulha nas aulas do professor e traz a resposta para a sua dúvida." },
-  { il: "mod-sabores", t: "Revisão mensal", p: "Todo mês seu quadro é refeito e a rotina se ajusta ao momento do seu corpo. Você vê a evolução no gráfico." },
-  { il: "mod-combinacoes", t: "Relógio dos Doshas", p: "Os horários do seu corpo: quando comer, mover e descansar. Mais artigos e vídeos escolhidos pro seu quadro." },
+  { il: "asn-pesquisa", t: "Modo Pesquisa", p: "A Akasha mergulha nas aulas do professor e traz a resposta para a sua dúvida." },
+  { il: "asn-revisao", t: "Revisão mensal", p: "Todo mês seu quadro é refeito e a rotina se ajusta ao momento do seu corpo. Você vê a evolução no gráfico." },
+  { il: "asn-relogio", t: "Relógio dos Doshas", p: "Os horários do seu corpo: quando comer, mover e descansar. Mais artigos e vídeos escolhidos pro seu quadro." },
   { il: "mod-mentorias", t: "Curso Rotinas Diárias", p: "As videoaulas do professor sobre os hábitos que sustentam sua saúde, 11 aulas.", plus: true },
 ];
 export function Recebe({ onPlanos }: { onPlanos: () => void }) {
@@ -138,30 +145,47 @@ export function Recebe({ onPlanos }: { onPlanos: () => void }) {
 
 /* ---------- Sua semana por dentro ---------- */
 export function SemanaPorDentro({ perfil }: { perfil: PerfilAssinar }) {
-  const r = perfil.receita_aberta;
-  const [momento, setMomento] = useState(perfil.momentos.indexOf(r.momento) >= 0 ? perfil.momentos.indexOf(r.momento) : 0);
+  const inicial = Math.max(0, perfil.semana.findIndex((m) => m.tipo === "receita" && /jantar/i.test(m.momento)));
+  const [momento, setMomento] = useState(inicial);
+  const r = perfil.semana[Math.min(momento, perfil.semana.length - 1)];
+  const dia = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"][perfil.dia_semana] ?? "";
   return (
     <Secao>
       <Rotulo centro>Sua semana por dentro</Rotulo>
       <Titulo>8 momentos por dia, 7 dias, todos com o porquê.</Titulo>
       <Sub>Do ritual das 6h ao tônico da noite. Toque em um momento para ver a receita aberta, com ingredientes, preparo e o que a pessoa deve sentir.</Sub>
       <div className="mb-[22px] flex flex-wrap justify-center gap-2">
-        {perfil.momentos.map((m, i) => (
-          <button key={m} type="button" onClick={() => setMomento(i)} aria-pressed={momento === i}
+        {perfil.semana.map((m, i) => (
+          <button key={m.momento + i} type="button" onClick={() => setMomento(i)} aria-pressed={momento === i}
             className="rounded-full border px-4 py-[9px] text-[13px] font-bold"
-            style={momento === i ? { background: NAVY, color: "#fff", borderColor: NAVY } : { background: "#fff", color: APOIO, borderColor: LINHA }}>{m}</button>
+            style={momento === i ? { background: NAVY, color: "#fff", borderColor: NAVY } : { background: "#fff", color: APOIO, borderColor: LINHA }}>{m.momento}</button>
         ))}
       </div>
       <Revela>
-        <Cartao className="mx-auto grid max-w-[900px] grid-cols-1 items-center gap-7 md:grid-cols-[.8fr_1.2fr]">
-          <img src={r.imagem} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
+        <Cartao className="relative mx-auto grid max-w-[900px] grid-cols-1 items-center gap-7 md:grid-cols-[.8fr_1.2fr]">
+          <SeloModo personalizado={perfil.personalizado} className="absolute right-4 top-4 z-[1]" />
+          {r.tipo === "aula" && r.url ? (
+            <a href={r.url} target="_blank" rel="noopener noreferrer" aria-label={`Assistir: ${r.titulo}, minuto ${r.minuto ?? ""}`} className="relative block">
+              <img key={r.imagem} src={r.imagem} onError={usarReserva(r.reserva)} alt="" loading="lazy" className="aspect-video w-full rounded-xl object-cover" />
+              <b className="absolute left-1/2 top-1/2 flex h-[52px] w-[52px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[18px]" style={{ color: NAVY }}>▶</b>
+            </a>
+          ) : (
+            <img key={r.imagem} src={r.imagem} onError={usarReserva(r.reserva)} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-xl object-cover" />
+          )}
           <div className="text-[15.5px]">
-            <span className="mb-1.5 inline-block text-[11px] font-bold uppercase tracking-[.1em]" style={{ color: SALMAO_D }}>{r.momento} · {r.dia}</span>
+            <span className="mb-1.5 inline-block text-[11px] font-bold uppercase tracking-[.1em]" style={{ color: SALMAO_D }}>{r.momento} · {dia}</span>
             <H3>{r.titulo}</H3>
-            <p className="mb-2.5 mt-1.5 text-[14px]" style={{ color: APOIO }}>{r.efeito}</p>
-            <p><b>Ingredientes:</b> {r.ingredientes}</p>
-            <p className="mt-2"><b>Preparo:</b> {r.preparo}</p>
-            <p className="mt-2"><b>O que a pessoa deve sentir:</b> {r.sentir}</p>
+            {r.tipo === "aula" ? (
+              <p className="mt-2" style={{ color: APOIO }}>Da aula "{r.aula}"{r.minuto ? ` · minuto ${r.minuto}` : ""}. Toque na capa e a aula abre no trecho certo.</p>
+            ) : (
+              <>
+                {r.efeito && <p className="mb-2.5 mt-1.5 text-[14px]" style={{ color: APOIO }}>{r.efeito}</p>}
+                {r.ingredientes && <p><b>Ingredientes:</b> {r.ingredientes}</p>}
+                {r.preparo && <p className="mt-2"><b>Preparo:</b> {r.preparo}</p>}
+                {r.sentir && <p className="mt-2"><b>O que a pessoa deve sentir:</b> {r.sentir}</p>}
+                {!r.ingredientes && !r.preparo && <p className="mt-2" style={{ color: APOIO }}>{r.resumo}</p>}
+              </>
+            )}
           </div>
         </Cartao>
       </Revela>
@@ -190,6 +214,7 @@ export function Receitas({ perfil }: { perfil: PerfilAssinar }) {
   const chip = (on: boolean, extra?: { bg: string; bd: string }) => (on ? { background: NAVY, color: "#fff", borderColor: NAVY } : { background: extra?.bg ?? CREME, borderColor: extra?.bd ?? LINHA, color: NAVY });
   return (
     <Secao fundo="branco">
+      <div className="mb-3 text-center"><SeloModo personalizado={perfil.personalizado} /></div>
       <Titulo>{perfil.total_receitas} receitas com foto, e você filtra pelo seu dosha.</Titulo>
       <Sub>Busque por refeição ou por dosha. {perfil.total_sem_leite} delas não levam leite.</Sub>
       <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
@@ -229,25 +254,26 @@ export function Receitas({ perfil }: { perfil: PerfilAssinar }) {
 }
 
 /* ---------- Vídeos ---------- */
-const segundos = (m: string) => m.split(":").reduce((a, n) => a * 60 + (Number(n) || 0), 0);
 export function Videos({ perfil }: { perfil: PerfilAssinar }) {
   return (
     <Secao>
+      <div className="mb-3 text-center"><SeloModo personalizado={perfil.personalizado} /></div>
       <Titulo>Escolhido para o seu corpo: o minuto certo da aula.</Titulo>
       <Sub>A Akasha não manda você assistir uma aula inteira. Ela abre no trecho que responde ao seu quadro.</Sub>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {perfil.videos.map((v) => {
           const capa = (
-            <div className="relative mb-3.5 flex aspect-video items-center justify-center rounded-xl bg-cover bg-center" style={{ backgroundImage: `url(${v.capa}), linear-gradient(135deg, ${NAVY}, ${NAVY2})` }}>
-              <b className="flex h-[52px] w-[52px] items-center justify-center rounded-full bg-white text-[18px]" style={{ color: NAVY }}>▶</b>
+            <div className="relative mb-3.5 flex aspect-video items-center justify-center overflow-hidden rounded-xl" style={{ background: `linear-gradient(135deg, ${NAVY}, ${NAVY2})` }}>
+              <img src={v.capa} onError={usarReserva(v.reserva)} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+              <b className="relative flex h-[52px] w-[52px] items-center justify-center rounded-full bg-white text-[18px]" style={{ color: NAVY }}>▶</b>
               <span className="absolute bottom-2.5 right-2.5 rounded-md bg-black/60 px-2 py-0.5 text-[12px] font-bold text-white">{v.minuto}</span>
             </div>
           );
           return (
             <Revela key={v.titulo} className="h-full">
               <Cartao className="h-full">
-                {v.youtube_id
-                  ? <a href={`https://www.youtube.com/watch?v=${v.youtube_id}&t=${segundos(v.minuto)}s`} target="_blank" rel="noopener noreferrer" aria-label={`Assistir: ${v.titulo}, minuto ${v.minuto}`}>{capa}</a>
+                {v.url
+                  ? <a href={v.url} target="_blank" rel="noopener noreferrer" aria-label={`Assistir: ${v.titulo}, minuto ${v.minuto}`}>{capa}</a>
                   : capa}
                 <span className="mb-1.5 inline-block text-[11px] font-bold uppercase tracking-[.1em]" style={{ color: SALMAO_D }}>Para o seu {v.dosha}</span>
                 <h3 className="mb-1.5 text-[17px] font-semibold leading-snug" style={{ fontFamily: SERIF, color: NAVY }}>{v.titulo}</h3>
@@ -271,6 +297,7 @@ export function Relatos({ perfil }: { perfil: PerfilAssinar }) {
         {perfil.relatos.map((r) => (
           <Revela key={r.texto} className="h-full">
             <Cartao fundo={CREME} className="flex h-full flex-col gap-3">
+              {r.parecido && <span className="w-fit rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em]" style={{ color: OURO_D, background: OURO_BG }}>Perfil parecido com o seu</span>}
               <span aria-hidden className="h-5 text-[40px] font-semibold leading-[0.6]" style={{ fontFamily: SERIF, color: SALMAO }}>“</span>
               <p className="flex-1 whitespace-pre-line text-[15px]" style={{ color: TEXTO }}>{r.texto}</p>
               <small className="text-[11px] font-bold uppercase leading-[1.4] tracking-[.06em]" style={{ color: VERDE }}>{r.credencial}</small>
