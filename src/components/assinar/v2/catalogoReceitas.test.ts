@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buscarCatalogoComFotos, filtrarCatalogo, type ReceitaComFoto } from "./catalogoReceitas";
+import { buscarCatalogoComFotos, filtrarCatalogo, RECEITAS_POR_LOTE, proximoLimiteReceitas, type ReceitaComFoto } from "./catalogoReceitas";
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
 const base: ReceitaComFoto = { id: "1", titulo: "Purê", grupo: "almoco", grupo_nome: "Almoço", busca: "pure inhame coentro", vata: -1, pitta: 0, kapha: 1, imagem: "pure.webp", slug: "pure", resumo: "" };
@@ -22,4 +22,10 @@ it("usa só assinar_receitas_catalogo e preserva a imagem recebida", async () =>
   expect(await buscarCatalogoComFotos()).toEqual(lista);
   expect(rpc).toHaveBeenCalledWith("assinar_receitas_catalogo");
   expect(rpc).toHaveBeenCalledTimes(1);
+});
+
+it("começa com 12 receitas e revela mais 12 por clique", () => {
+  expect(RECEITAS_POR_LOTE).toBe(12);
+  expect(proximoLimiteReceitas(12)).toBe(24);
+  expect(proximoLimiteReceitas(24)).toBe(36);
 });

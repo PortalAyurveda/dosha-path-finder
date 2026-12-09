@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { buscarCatalogoComFotos, filtrarCatalogo, type ReceitaComFoto } from "./catalogoReceitas";
+import { buscarCatalogoComFotos, filtrarCatalogo, RECEITAS_POR_LOTE, proximoLimiteReceitas, type ReceitaComFoto } from "./catalogoReceitas";
 import { Secao, SeloModo, Sub, Titulo } from "./Blocos";
 import { APOIO, CREME, LINHA, NAVY, SERIF } from "./estilo";
 import type { PerfilAssinar } from "@/lib/assinarPerfil";
@@ -15,7 +15,7 @@ export default function ReceitasCatalogo({ perfil }: { perfil: PerfilAssinar }) 
   const [busca, setBusca] = useState("");
   const [grupo, setGrupo] = useState("tudo");
   const [dosha, setDosha] = useState("todos");
-  const [limite, setLimite] = useState(8);
+  const [limite, setLimite] = useState(RECEITAS_POR_LOTE);
   const area = useRef<HTMLDivElement>(null);
   const interagiu = useRef(false);
   const { data = [], isPending, error, refetch } = useQuery({ queryKey: ["assinar_receitas_catalogo"], queryFn: buscarCatalogoComFotos, staleTime: 30 * 60 * 1000, retry: false });
@@ -40,9 +40,9 @@ export default function ReceitasCatalogo({ perfil }: { perfil: PerfilAssinar }) 
     return () => { io.disconnect(); clearInterval(timer); };
   }, []);
   const lista = filtrarCatalogo(data, busca, grupo, dosha);
-  const mexer = () => { interagiu.current = true; setLimite(8); };
+  const mexer = () => { interagiu.current = true; setLimite(RECEITAS_POR_LOTE); };
   const chip = (on: boolean) => on ? { background: NAVY, color: "#fff", borderColor: NAVY } : { background: CREME, color: NAVY, borderColor: LINHA };
-  return <Secao fundo="branco">
+  return <Secao fundo="branco" className="!py-7 md:!py-9">
     <div ref={area} data-testid="assinar-receitas">
       <div className="mb-3 text-center"><SeloModo personalizado={perfil.personalizado} /></div>
       <Titulo>{data.length || perfil.total_receitas} receitas com foto, e você filtra pelo seu dosha.</Titulo>
@@ -53,11 +53,11 @@ export default function ReceitasCatalogo({ perfil }: { perfil: PerfilAssinar }) 
       <div className="mb-6 flex flex-wrap justify-center gap-2">{DOSHAS.map(([k, t]) => <Button key={k} variant="outline" aria-pressed={dosha === k} onClick={() => { mexer(); setDosha(k); }} className="h-auto rounded-full px-4 py-2 text-[13px]" style={chip(dosha === k)}>{t}</Button>)}</div>
       {isPending ? <div className="h-48 animate-pulse rounded-xl bg-muted" aria-label="Carregando receitas" /> : error ? <div className="text-center"><p style={{ color: APOIO }}>Não foi possível carregar as receitas.</p><Button variant="outline" onClick={() => refetch()}>Tentar novamente</Button></div> : <>
         <p className="mb-4 text-center text-[14px]" style={{ color: APOIO }}>{lista.length} receitas</p>
-        {lista.length === 0 ? <p className="text-center text-[14px]" style={{ color: APOIO }}>Nenhuma receita com esses filtros. Tente tirar um filtro ou procurar outro ingrediente.</p> : <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">{lista.slice(0, limite).map((r) => <Button key={r.id} variant="outline" onClick={() => setAberta(r)} className="flex h-auto min-w-0 flex-col items-stretch justify-start overflow-hidden whitespace-normal rounded-2xl border p-0 text-left" style={{ background: CREME, borderColor: LINHA }}>
-          <img src={r.imagem} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
-          <div className="px-3 pb-4 pt-3 md:px-4"><small className="text-[11px] uppercase" style={{ color: APOIO }}>{r.grupo_nome}</small><h3 className="mt-1 text-[15px] font-semibold leading-snug md:text-[16px]" style={{ fontFamily: SERIF, color: NAVY }}>{r.titulo}</h3><p className="mt-1 text-[13px]" style={{ color: APOIO }}>{r.resumo}</p></div>
+        {lista.length === 0 ? <p className="text-center text-[14px]" style={{ color: APOIO }}>Nenhuma receita com esses filtros. Tente tirar um filtro ou procurar outro ingrediente.</p> : <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">{lista.slice(0, limite).map((r) => <Button key={r.id} variant="outline" onClick={() => setAberta(r)} className="flex h-auto min-w-0 flex-col items-stretch justify-start overflow-hidden whitespace-normal rounded-lg border p-0 text-left" style={{ background: CREME, borderColor: LINHA }}>
+          <img src={r.imagem} alt="" loading="lazy" decoding="async" className="aspect-square w-full object-cover" />
+          <div className="px-2.5 py-2.5"><h3 className="line-clamp-2 h-[36px] text-[13px] font-semibold leading-[18px]" style={{ fontFamily: SERIF, color: NAVY }}>{r.titulo}</h3></div>
         </Button>)}</div>}
-        {lista.length > limite && <div className="mt-5 text-center"><Button variant="outline" className="rounded-full" onClick={() => setLimite((n) => n + 8)}>Ver mais receitas</Button></div>}
+        {lista.length > limite && <div className="mt-5 text-center"><Button variant="outline" className="rounded-full" onClick={() => setLimite(proximoLimiteReceitas)}>Ver mais</Button></div>}
       </>}
     </div>
     <Dialog open={!!aberta} onOpenChange={(open) => { if (!open) setAberta(null); }}>

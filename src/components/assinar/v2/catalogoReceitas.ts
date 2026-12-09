@@ -18,3 +18,6 @@ export async function buscarCatalogoComFotos(): Promise<ReceitaComFoto[]> {
   if (error) throw error;
   return (data ?? []) as unknown as ReceitaComFoto[];
 }
+
+export const RECEITAS_POR_LOTE = 12;
+export const proximoLimiteReceitas = (atual: number) => atual + RECEITAS_POR_LOTE;

@@ -15,10 +15,9 @@ import PixAssinaturaDialog from "@/components/assinar/PixAssinaturaDialog";
 import FaixaAviso from "@/components/FaixaAviso";
 import DemoAoVivo from "@/components/assinar/v2/DemoAoVivo";
 import {
-  Botao, BarraFixa, Jornada, Professor, Recebe, Relatos, RodapeFinal, Rotulo, Secao, SeloOk, SemanaPorDentro, Sub, Titulo, Videos,
+  Botao, BarraFixa, Jornada, Professor, Recebe, Relatos, RodapeFinal, Rotulo, SeloOk, SemanaPorDentro, Sub, Titulo, Videos,
 } from "@/components/assinar/v2/Blocos";
 import { PERFIL_GERAL, useAssinarPerfil, revisaoDaPagina, fraseDoQuadro, type Pontos } from "@/lib/assinarPerfil";
-import { Html } from "@/components/atividades/base";
 import ReceitasCatalogo from "@/components/assinar/v2/ReceitasCatalogo";
 import { linhasDoPlano, type PlanoCard } from "@/components/assinar/v2/planos";
 
@@ -622,15 +621,6 @@ const Assinar = () => {
           </div>
         </section>
 
-        {perfil.revisao_grafico_html && (
-          <Secao fundo="branco">
-            <Titulo>Todo mês o seu corpo é medido de novo</Titulo>
-            <Sub>Você vê onde começou, o que mudou e para onde a rotina leva o seu quadro.</Sub>
-            <div data-testid="assinar-acompanhamento" className="mx-auto max-w-[900px] rounded-2xl border border-border bg-card p-4 md:p-6">
-              <Html html={perfil.revisao_grafico_html} />
-            </div>
-          </Secao>
-        )}
         <Jornada />
         <Recebe onPlanos={irParaPlanos} />
         <SemanaPorDentro perfil={perfil} />
