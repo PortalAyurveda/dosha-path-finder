@@ -6,6 +6,8 @@ import Relogio from "./Relogio";
 import SaldoFaixa from "./SaldoFaixa";
 import { useUser } from "@/contexts/UserContext";
 import { useMeuCashback } from "@/lib/cashBlack";
+import { somaReservas, useMinhasReservas } from "@/lib/reservasCurso";
+import LinhaReserva from "./LinhaReserva";
 
 /** R$ com centavos só quando o valor tem centavos. */
 const reais = (n: number) => {
@@ -23,7 +25,9 @@ const FaixaCashBlack = () => {
   const logado = !!user && !isAnonymous;
   const { data } = useMeuCashback(!ativa && logado);
   const saldo = Number(data?.total) || 0;
-  const posCampanha = !ativa && logado && !!data && saldo > 0;
+  const { data: reservas } = useMinhasReservas(!ativa && logado);
+  const temReserva = somaReservas(reservas).tem;
+  const posCampanha = !ativa && logado && ((!!data && saldo > 0) || temReserva);
   const mostra = ativa || posCampanha;
   // Informa a altura da faixa para o espaço do menu fixo e as barras que grudam abaixo dele.
   useEffect(() => {
@@ -44,6 +48,7 @@ const FaixaCashBlack = () => {
           <span className="md:hidden" style={cor}>Crédito disponível: {reais(saldo)} · Usar ›</span>
           <span className="hidden md:inline" style={cor}>Você tem {reais(saldo)} de crédito até 31/05/2027 · Usar crédito ›</span>
         </Link>
+        <LinhaReserva reservas={reservas} className="block whitespace-nowrap px-3 pb-1.5 text-center text-[10px] leading-tight underline underline-offset-2 sm:text-[11px] md:text-xs" style={cor} />
       </div>
     );
   }

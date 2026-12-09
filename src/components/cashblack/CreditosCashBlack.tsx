@@ -2,6 +2,8 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { brl, type MeuCashback } from "@/lib/cashBlack";
+import { useMinhasReservas, somaReservas } from "@/lib/reservasCurso";
+import LinhaReserva from "./LinhaReserva";
 import { samkhyaTokens } from "@/components/samkhya/tokens";
 
 /** Bloco "Seus créditos Cash Black" no Meu Perfil; aparece só com total > 0. */
@@ -15,7 +17,8 @@ const CreditosCashBlack = () => {
       return data as unknown as MeuCashback;
     },
   });
-  if (!data || !(Number(data.total) > 0)) return null;
+  const { data: reservas } = useMinhasReservas(true);
+  if (!data || !(Number(data.total) > 0 || somaReservas(reservas).tem)) return null;
   const numeros: [string, number][] = [
     ["Seu crédito total", data.total],
     ["Para usar na Samkhya ou no Portal", data.samkhya_e_portal],
@@ -24,6 +27,7 @@ const CreditosCashBlack = () => {
   return (
     <section className="bg-white border border-border/60 shadow-sm p-6 md:p-8" style={{ borderRadius: "28px 28px 22px 22px" }}>
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2"><h2 className="font-serif font-bold text-xl" style={{ color: samkhyaTokens.roxo }}>Seu crédito</h2><Link to="/usar-credito" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4" style={{ color: samkhyaTokens.roxo }}>Como funciona</Link></div>
+      <LinhaReserva reservas={reservas} className="mb-3 block text-sm font-semibold underline underline-offset-4" style={{ color: samkhyaTokens.ouroText }} />
       <div className="grid gap-3 sm:grid-cols-3">
         {numeros.map(([r, v]) => (
           <div key={r} className="rounded-xl p-4" style={{ background: samkhyaTokens.roxoLight }}>

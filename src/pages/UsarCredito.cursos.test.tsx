@@ -47,8 +47,8 @@ describe("?curso= na tela Usar meu crédito", () => {
   it("não escolhe o curso quando o crédito não cobre e mostra a saída de pagar o resto", async () => {
     mocks.invoke.mockResolvedValue({ data: {}, error: null });
     const view = abrir("/usar-credito?curso=alimentacao");
-    await waitFor(() => expect(view.getByText(/e o resto vai no cartão ou Pix\./)).toBeInTheDocument());
-    expect(view.getByText(/Seu crédito paga R\$\s*200,00/)).toBeInTheDocument();
+    await waitFor(() => expect(view.getByText(/Seu crédito paga a maior parte/)).toBeInTheDocument());
+    expect(view.getByText(/Seu crédito paga a maior parte/)).toBeInTheDocument();
     expect(view.queryByRole("button", { name: "Tirar" })).not.toBeInTheDocument();
     expect(view.getByRole("button", { name: "Usar crédito e pagar o resto" })).toBeInTheDocument();
     expect(view.getByRole("button", { name: "Usar meu crédito" })).toBeDisabled();
@@ -60,7 +60,7 @@ describe("?curso= na tela Usar meu crédito", () => {
     mocks.invoke.mockResolvedValue({ data: {}, error: null });
     const view = abrir("/usar-credito?curso=alimentacao");
     await waitFor(() => expect(view.getByRole("button", { name: "Tirar" })).toBeInTheDocument());
-    expect(view.queryByText(/e o resto vai no cartão ou Pix\./)).not.toBeInTheDocument();
+    expect(view.queryByText(/Seu crédito paga a maior parte/)).not.toBeInTheDocument();
   });
 
   it("com o curso escolhido e o crédito sem cobrir, o botão da tela paga o resto", async () => {
@@ -74,7 +74,7 @@ describe("?curso= na tela Usar meu crédito", () => {
     await waitFor(() => expect(view.getByRole("button", { name: "Abrindo o pagamento..." })).toBeInTheDocument());
     soltar();
     await waitFor(() => expect(view.getByRole("button", { name: "Tirar" })).toBeInTheDocument());
-    await waitFor(() => expect(view.getByText(/e o resto vai no cartão ou Pix\./)).toBeInTheDocument());
+    await waitFor(() => expect(view.getByText(/Seu crédito paga a maior parte/)).toBeInTheDocument());
     const botoes = view.getAllByRole("button", { name: "Usar crédito e pagar o resto" });
     expect(botoes.length).toBeGreaterThan(0);
     mocks.invoke.mockClear();
