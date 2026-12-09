@@ -1,6 +1,9 @@
 import { createRoot, hydrateRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import { capturarAtribuicao } from "./lib/atribuicao";
+
+try { capturarAtribuicao(); } catch { /* ignore */ }
 
 window.addEventListener("vite:preloadError", (event) => {
   event.preventDefault();

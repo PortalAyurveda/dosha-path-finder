@@ -1,3 +1,4 @@
+import { trackPixel } from "@/lib/metaPixel";
 import BannerSlot from "@/components/banners/BannerSlot";
 import { useState, useEffect, useRef } from "react";
 import { Helmet } from "react-helmet-async";
@@ -472,6 +473,7 @@ const [step, setStep] = useState(0);
         body: JSON.stringify(webhookPayload),
       }).catch(() => {});
 
+      try { localStorage.setItem('teste_recem_feito', String(idPublico)); } catch { /* ignore */ }
       setInterstitialTarget(redirectDepois ?? `/meu-dosha?id=${idPublico}`);
     } catch (err: any) {
       console.error(err);
@@ -728,6 +730,7 @@ const [step, setStep] = useState(0);
     const canStart = !!(info.nome.trim() && info.idade.trim() && info.nivel);
     const handleStart = () => {
       if (!canStart) return;
+      trackPixel("Lead", { content_name: "Teste de Dosha" });
       try {
         const existing = JSON.parse(localStorage.getItem('dosha_test_info') || '{}');
         localStorage.setItem(

@@ -1,3 +1,4 @@
+import { trackPixel } from "@/lib/metaPixel";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, Lock } from "lucide-react";
@@ -130,6 +131,7 @@ const Hero = () => {
 
   const handleStart = () => {
     if (!canStart) return;
+    trackPixel("Lead", { content_name: "Teste de Dosha" });
     localStorage.setItem("dosha_test_info", JSON.stringify({ nome: nome.trim(), idade, nivel }));
     // Sessão anônima silenciosa: nunca bloqueia o início do teste.
     void ensureAnonSession().then(() => setSessionNome(nome));

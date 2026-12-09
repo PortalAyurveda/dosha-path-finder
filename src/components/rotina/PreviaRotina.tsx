@@ -1,3 +1,4 @@
+import { getAtribuicao } from "@/lib/atribuicao";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -97,7 +98,7 @@ const PreviaRotina = ({ linhas, temTeste, nuggetAlvo, abrirItem, dataLabel, dosh
     setCarregando(true);
     try {
       const { data, error } = await supabase.functions.invoke("create-subscription-checkout", {
-        body: { plano: "rotina", user_id: user.id, email: (profile as any)?.email ?? user.email },
+        body: { plano: "rotina", user_id: user.id, email: (profile as any)?.email ?? user.email, atribuicao: getAtribuicao() },
       });
       if (error) throw error;
       if (data?.url) {

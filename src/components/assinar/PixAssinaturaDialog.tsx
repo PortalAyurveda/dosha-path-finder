@@ -1,3 +1,4 @@
+import { getAtribuicao } from "@/lib/atribuicao";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -71,7 +72,7 @@ const PixAssinaturaDialog = ({
     setCodigo(null);
     try {
       const { data, error } = await supabase.functions.invoke("criar-assinatura-pix", {
-        body: { plano, email },
+        body: { plano, email, atribuicao: getAtribuicao() },
       });
 
       // Erros HTTP (409 inclusive) chegam com corpo em error.context

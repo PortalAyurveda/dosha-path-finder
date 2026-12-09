@@ -1,3 +1,4 @@
+import { getAtribuicao } from "@/lib/atribuicao";
 import { useEffect, useRef, useState } from "react";
 import { useCashBlack } from "@/lib/cashBlack";
 import { samkhyaTokens } from "@/components/samkhya/tokens";
@@ -396,6 +397,7 @@ const Assinar = () => {
         user_id: user?.id,
         email: profile?.email ?? user?.email,
         ...(confirmar_upgrade ? { confirmar_upgrade: true } : {}),
+        atribuicao: getAtribuicao(),
       },
     });
   };

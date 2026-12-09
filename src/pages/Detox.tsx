@@ -1,3 +1,4 @@
+import { trackPixel } from "@/lib/metaPixel";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
@@ -107,6 +108,7 @@ const JourneyButton = ({ to, children, purple = false }: { to: string; children:
 );
 
 const Detox = () => {
+  useEffect(() => { trackPixel("ViewContent", { content_name: "Detox da Primavera", content_type: "curso" }); }, []);
   const { user, isAnonymous, doshaResult } = useUser();
   const [aulas, setAulas] = useState<(DetoxAula & { slug: string })[]>([]);
   const [escolhida, setEscolhida] = useState<string | null>(null);

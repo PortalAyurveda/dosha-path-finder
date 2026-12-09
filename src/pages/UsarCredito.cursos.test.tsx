@@ -144,6 +144,6 @@ describe("?curso= na tela Usar meu crédito", () => {
     expect(botoes.length).toBeGreaterThan(0);
     mocks.invoke.mockClear();
     fireEvent.click(botoes[0]);
-    await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("create-cartao-curso", { body: { curso_slug: "alimentacao-e-nutricao", usar_credito: true } }));
+    await waitFor(() => expect(mocks.invoke).toHaveBeenCalledWith("create-cartao-curso", { body: expect.objectContaining({ curso_slug: "alimentacao-e-nutricao", usar_credito: true, atribuicao: expect.any(Object) }) }));
   });
 });

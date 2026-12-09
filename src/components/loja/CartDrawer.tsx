@@ -1,3 +1,4 @@
+import { getAtribuicao } from "@/lib/atribuicao";
 import "@/components/samkhya/samkhya-fonts.css";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -509,6 +510,7 @@ const CartDrawer = () => {
 
       const origin = window.location.origin;
       const bodyBase = {
+        atribuicao: getAtribuicao(),
         success_url: `${origin}/samkhya/obrigado?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${origin}/samkhya?checkout=cancelado`,
         user_id: isAnonymous ? null : (user?.id ?? null),

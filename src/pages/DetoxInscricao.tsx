@@ -1,3 +1,4 @@
+import { getAtribuicao } from "@/lib/atribuicao";
 // Página de inscrição do Detox da Primavera 2026. Escrita com createElement (sem JSX).
 import { createElement as h, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
@@ -50,7 +51,7 @@ const DetoxInscricao = () => {
     setCarregando(metodo);
     const corpo: Record<string, string> = { curso_slug: "detox-da-primavera", metodo };
     if (email) corpo.email = email;
-    const { data, error } = await supabase.functions.invoke("create-cartao-curso", { body: corpo });
+    const { data, error } = await supabase.functions.invoke("create-cartao-curso", { body: { ...corpo, atribuicao: getAtribuicao() } });
     if (error || !data) { setCarregando(null); toast({ title: "Não foi possível abrir o pagamento", description: "Tente de novo em instantes.", variant: "destructive" }); return; }
     if (data.ja_matriculado) { toast({ title: "Você já está inscrito no Detox. Abrindo a sua área do curso." }); window.setTimeout(() => { window.location.href = "/cursos/detox-da-primavera/estudar"; }, 700); return; }
     if (data.checkout_url) { window.location.href = data.checkout_url; return; }

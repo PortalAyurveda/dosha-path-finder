@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { getAtribuicao } from "@/lib/atribuicao";
+import { trackPixel } from "@/lib/metaPixel";
 import { NOME_CURSO } from "@/data/courses/nomes";
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -20,6 +23,7 @@ import ProfessorSection from "@/components/course/ProfessorSection";
 import FinalCTASection from "@/components/course/FinalCTASection";
 
 const DravyaGuna = () => {
+  useEffect(() => { trackPixel("ViewContent", { content_name: "Dravya Guna", content_type: "curso" }); }, []);
   const data = dravyaGunaData;
   const navigate = useNavigate();
   const cb = useCursoCashBlack(data.meta.slug);
@@ -35,7 +39,7 @@ const DravyaGuna = () => {
       }
       try {
         const { data: resp, error } = await supabase.functions.invoke("create-cartao-curso", {
-          body: metodo ? { curso_slug: data.meta.slug, metodo } : { curso_slug: data.meta.slug },
+          body: { curso_slug: data.meta.slug, ...(metodo ? { metodo } : {}), atribuicao: getAtribuicao() },
         });
         if (error) throw error;
         if (resp?.ja_matriculado) {

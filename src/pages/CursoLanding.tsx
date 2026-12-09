@@ -1,3 +1,5 @@
+import { trackPixel } from "@/lib/metaPixel";
+import { getAtribuicao } from "@/lib/atribuicao";
 import { useEffect, useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 
@@ -69,6 +71,7 @@ const CursoLanding = () => {
         return;
       }
       setCurso(c as Curso);
+      trackPixel("ViewContent", { content_name: (c as Curso).titulo, content_type: "curso" });
 
       const [{ data: mods }, { data: idx }, matRes] = await Promise.all([
         supabase
@@ -118,7 +121,7 @@ const CursoLanding = () => {
     setComprando(true);
     try {
       const { data, error } = await supabase.functions.invoke("comprar-curso", {
-        body: { curso_slug: curso.slug },
+        body: { curso_slug: curso.slug, atribuicao: getAtribuicao() },
       });
       if (error) throw error;
       if ((data as any)?.ja_matriculado) {

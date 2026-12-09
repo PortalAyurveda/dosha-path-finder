@@ -1,3 +1,5 @@
+import { trackPixel } from "@/lib/metaPixel";
+import { useEffect } from "react";
 import { useCallback } from "react";
 import { Helmet } from "react-helmet-async";
 import { formacaoData } from "@/data/courses/formacao";
@@ -13,6 +15,7 @@ import FaqSection from "@/components/formacao/FaqSection";
 import FinalCtaSection from "@/components/formacao/FinalCtaSection";
 
 const Formacao = () => {
+  useEffect(() => { trackPixel("ViewContent", { content_name: "Formação", content_type: "curso" }); }, []);
   const data = formacaoData;
 
   const handleEmBreve = useCallback(

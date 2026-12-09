@@ -5,7 +5,8 @@ import { CheckCircle2 } from "lucide-react";
 import SamkhyaLayout from "@/components/samkhya/SamkhyaLayout";
 import { samkhyaTokens } from "@/components/samkhya/tokens";
 import { useCart } from "@/contexts/CartContext";
-import { trackPixel } from "@/lib/metaPixel";
+import { trackPixelUmaVez } from "@/lib/metaPixel";
+import { supabase } from "@/integrations/supabase/client";
 
 const SamkhyaObrigado = () => {
   const { limparCarrinho } = useCart();
@@ -16,8 +17,29 @@ const SamkhyaObrigado = () => {
 
   useEffect(() => {
     limparCarrinho();
-    trackPixel("Purchase", { currency: "BRL", content_type: "product" });
   }, [limparCarrinho]);
+
+  // Purchase com o valor real do pedido, uma única vez por pedido.
+  useEffect(() => {
+    if (!trackingId) return;
+    let ativo = true;
+    supabase.functions
+      .invoke("buscar-pedido", { body: { session_id: trackingId } })
+      .then(({ data, error }) => {
+        const d = data as { id?: string; numero_pedido?: string; total?: number | string } | null;
+        const valor = Number(d?.total);
+        if (!ativo || error || !d || !Number.isFinite(valor)) return;
+        const pedido = String(d.id ?? trackingId);
+        trackPixelUmaVez(`px_purchase_${pedido}`, "Purchase", {
+          value: valor,
+          currency: "BRL",
+          content_type: "product",
+          transaction_id: d.numero_pedido ?? pedido,
+        });
+      })
+      .catch(() => {});
+    return () => { ativo = false; };
+  }, [trackingId]);
 
   return (
     <>

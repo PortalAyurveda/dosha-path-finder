@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useCallback, lazy, Suspense } from "react"
 import { useSearchParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { trackPixel } from "@/lib/metaPixel";
+import { trackPixelUmaVez } from "@/lib/metaPixel";
 import PageContainer from "@/components/PageContainer";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, ChevronDown, ChevronUp, Calendar, CalendarDays, Play, Video as VideoIcon, BookOpen, Brain, LineChart, Lock, RefreshCw, ChevronRight } from "lucide-react";
@@ -622,13 +622,14 @@ const MeuDosha = () => {
   const registroUuid = registroRaw?.id || null;
 
   // Meta Pixel: dispara CompleteRegistration uma única vez quando os resultados carregam
-  const pixelTestePixelFiredRef = useRef(false);
+  // Só para o próprio teste da pessoa (o ativo da conta ou o recém-feito neste aparelho), uma vez por teste.
   useEffect(() => {
-    if (result && !pixelTestePixelFiredRef.current) {
-      pixelTestePixelFiredRef.current = true;
-      trackPixel("CompleteRegistration", { content_name: "Teste de Dosha" });
-    }
-  }, [result]);
+    if (!result || !id) return;
+    let recemFeito: string | null = null;
+    try { recemFeito = localStorage.getItem("teste_recem_feito"); } catch { /* ignore */ }
+    if (id !== doshaResult?.idPublico && id !== recemFeito) return;
+    trackPixelUmaVez(`px_cr_${id}`, "CompleteRegistration", { content_name: "Teste de Dosha" });
+  }, [result, id, doshaResult?.idPublico]);
 
   // (Glossário antigo removido — substituído por DiagnosticoCompleto)
 

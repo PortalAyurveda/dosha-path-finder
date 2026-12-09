@@ -1,3 +1,4 @@
+import { getAtribuicao } from "@/lib/atribuicao";
 import "@/components/samkhya/samkhya-fonts.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -430,7 +431,7 @@ const UsarCredito = () => {
   const pagarRestoCurso = async (c: CursoCredito) => {
     setPagandoCurso(c.id); setErro(null);
     try {
-      const { data, error } = await supabase.functions.invoke("create-cartao-curso", { body: { curso_slug: c.slug, usar_credito: true } });
+      const { data, error } = await supabase.functions.invoke("create-cartao-curso", { body: { curso_slug: c.slug, usar_credito: true, atribuicao: getAtribuicao() } });
       if (error) { setErro(msgErro(error)); return; }
       const r = (data ?? {}) as { checkout_url?: string; credito_cobre?: boolean; ja_matriculado?: boolean; error?: string };
       if (r.checkout_url) {

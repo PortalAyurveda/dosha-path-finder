@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { getAtribuicao } from "@/lib/atribuicao";
+import { trackPixel } from "@/lib/metaPixel";
 import { NOME_CURSO } from "@/data/courses/nomes";
 import { useCallback } from "react";
 import { Helmet } from "react-helmet-async";
@@ -22,6 +25,7 @@ import FinalCTASection from "@/components/course/FinalCTASection";
 
 
 const Diagnostico = () => {
+  useEffect(() => { trackPixel("ViewContent", { content_name: "Diagnóstico", content_type: "curso" }); }, []);
   const data = diagnosticoAutocuidadoData;
 
   const navigate = useNavigate();
@@ -37,7 +41,7 @@ const Diagnostico = () => {
       }
       try {
         const { data: resp, error } = await supabase.functions.invoke("create-cartao-curso", {
-          body: metodo ? { curso_slug: data.meta.slug, metodo } : { curso_slug: data.meta.slug },
+          body: { curso_slug: data.meta.slug, ...(metodo ? { metodo } : {}), atribuicao: getAtribuicao() },
         });
         if (error) throw error;
         if (resp?.ja_matriculado) {

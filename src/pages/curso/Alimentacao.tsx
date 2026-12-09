@@ -1,3 +1,5 @@
+import { getAtribuicao } from "@/lib/atribuicao";
+import { trackPixel } from "@/lib/metaPixel";
 import { useCallback, useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useNavigate } from "react-router-dom";
@@ -20,6 +22,7 @@ import Professor from "@/components/course/alimentacao/Professor";
 import Final from "@/components/course/alimentacao/Final";
 
 const Alimentacao = () => {
+  useEffect(() => { trackPixel("ViewContent", { content_name: "Alimentação", content_type: "curso" }); }, []);
   const data = alimentacaoData;
 
   const navigate = useNavigate();
@@ -35,7 +38,7 @@ const Alimentacao = () => {
       }
       try {
         const { data: resp, error } = await supabase.functions.invoke("create-cartao-curso", {
-          body: metodo ? { curso_slug: data.meta.slug, metodo } : { curso_slug: data.meta.slug },
+          body: { curso_slug: data.meta.slug, ...(metodo ? { metodo } : {}), atribuicao: getAtribuicao() },
         });
         if (error) throw error;
         if (resp?.ja_matriculado) {
