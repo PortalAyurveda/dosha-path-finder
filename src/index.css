@@ -31,6 +31,7 @@ body {
 
     --card: 0 0% 100%;
     --card-foreground: 252 29% 26%;
+    --logged-hero-background: linear-gradient(100deg, hsl(228 70% 96%) 0%, hsl(0 70% 97%) 50%, hsl(48 80% 95%) 100%);
 
     --popover: 0 0% 100%;
     --popover-foreground: 252 29% 26%;

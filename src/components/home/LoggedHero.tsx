@@ -8,8 +8,8 @@ import DOMPurify from "dompurify";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/contexts/UserContext";
 import BannerSlot from "@/components/banners/BannerSlot";
+import { Button } from "@/components/ui/button";
 
-const C = { primary: "#352F54" };
 
 const DOSHA_HSL: Record<string, string> = {
   Vata: "var(--vata)",
@@ -25,7 +25,7 @@ const LEAF_RADIUS_SM = {
 } as const;
 
 // Mesmo visual dos cartões do Hero público
-export const CARTAO_HERO = "bg-white rounded-3xl border border-border shadow-lg";
+export const CARTAO_HERO = "bg-card rounded-2xl border border-border shadow-md";
 
 const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -85,11 +85,11 @@ const ScoreMiniChip = ({ dosha, score }: { dosha: "Vata" | "Pitta" | "Kapha"; sc
 };
 
 const ObjetivosRow = ({ objetivos }: { objetivos: Objetivo[] }) => (
-  <div>
-    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground shrink-0">
       Seu objetivo
     </p>
-    <div className="flex flex-wrap gap-1.5 mt-1.5">
+    <div className="flex flex-wrap gap-1.5">
       {objetivos.map((o, i) => (
         <ObjetivoChip key={`${o.verbo}-${o.dosha}-${i}`} {...o} />
       ))}
@@ -181,68 +181,58 @@ const LoggedHero = () => {
   ];
 
   return (
-    <section
-      className="relative overflow-hidden"
-      style={{
-        background: "linear-gradient(100deg, hsl(228 70% 96%) 0%, hsl(0 70% 97%) 50%, hsl(48 80% 95%) 100%)",
-      }}
-    >
-      <div className="w-full max-w-6xl mx-auto px-4 py-8 md:py-10">
+    <section className="relative overflow-hidden bg-[image:var(--logged-hero-background)]">
+      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 py-8 md:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-stretch">
           {/* Cartão do dosha */}
           <div className="lg:col-span-3 min-w-0 flex flex-col gap-4">
-            <div className={`${CARTAO_HERO} p-6 md:p-8`}>
-              <h1 className="font-serif font-bold text-2xl md:text-3xl leading-tight" style={{ color: C.primary }}>
+            <div className={`${CARTAO_HERO} p-5 md:p-6 lg:min-h-[420px]`}>
+              <h1 className="font-serif font-bold text-xl md:text-2xl lg:text-[26px] leading-tight text-primary">
                 Olá{firstName ? `, ${firstName}` : ""}.
               </h1>
-              <p className="mt-2 text-sm md:text-base text-foreground/80">
+              <p className="mt-1 text-xs md:text-sm text-foreground/80">
                 Seu dosha agravado é{" "}
                 <strong style={{ color: `hsl(${DOSHA_HSL[primaryDosha] ?? DOSHA_HSL.Vata})` }}>{primaryDosha}</strong>.
               </p>
 
-              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+              <div className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
                 <div className="min-w-0 flex flex-col">
-                  <h2 className="font-serif font-bold text-foreground text-base mb-3 text-center">Pontuação</h2>
+                  <h2 className="font-serif font-bold text-foreground text-sm text-center">Pontuação</h2>
                   <div className="flex-1 flex items-center justify-center">
-                    <div className="h-[240px] lg:h-[280px] w-full">
+                    <div className="h-[190px] w-full">
                       <Suspense fallback={<div className="h-full w-full rounded-lg bg-muted/20 animate-pulse" />}>
                         <DoshaPieChart vata={vata} pitta={pitta} kapha={kapha} variant="full" />
                       </Suspense>
                     </div>
                   </div>
                 </div>
-                <div className="min-w-0">
-                  <ClinicalThermometer doshaScores={pontos} />
+                <div className="min-w-0 flex flex-col">
+                  <h2 className="font-serif font-bold text-foreground text-sm text-center">Quadro Clínico</h2>
+                  <div className="h-[190px] flex items-center">
+                    <div className="w-full"><ClinicalThermometer doshaScores={pontos} variant="compact" /></div>
+                  </div>
                 </div>
               </div>
 
               {objetivos.length > 0 && (
-                <div className="mt-5">
+                <div>
                   <ObjetivosRow objetivos={objetivos} />
                 </div>
               )}
 
               {doshaResult?.agniPrincipal && (
-                <p className="mt-4 text-sm text-muted-foreground">Fogo digestivo (Agni): {doshaResult.agniPrincipal}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Fogo digestivo (Agni): {doshaResult.agniPrincipal}</p>
               )}
 
-              {frase && <p className="mt-3 text-sm text-foreground/80 leading-relaxed">{frase}</p>}
+              {frase && <p className="mt-1 text-xs text-foreground/80 leading-snug">{frase}</p>}
 
-              <div className="mt-6 flex flex-col sm:flex-row gap-3">
-                <Link
-                  to={`/meu-dosha?id=${id}`}
-                  className="w-full sm:w-auto text-center rounded-full px-5 py-3 text-sm font-semibold text-white"
-                  style={{ background: C.primary }}
-                >
-                  Ver meu dosha completo →
-                </Link>
-                <Link
-                  to="/revisao"
-                  className="w-full sm:w-auto text-center rounded-full border-2 bg-white px-5 py-[10px] text-sm font-semibold"
-                  style={{ borderColor: C.primary, color: C.primary }}
-                >
-                  Fazer a revisão do mês
-                </Link>
+              <div className="mt-1 flex flex-col sm:flex-row gap-2">
+                <Button asChild size="sm" className="w-full sm:w-auto rounded-full px-4 text-xs font-semibold">
+                  <Link to={`/meu-dosha?id=${id}`}>Ver meu dosha completo →</Link>
+                </Button>
+                <Button asChild size="sm" variant="outline" className="w-full sm:w-auto rounded-full border-primary text-primary px-4 text-xs font-semibold">
+                  <Link to="/revisao">Fazer a revisão do mês</Link>
+                </Button>
               </div>
             </div>
 
@@ -250,15 +240,15 @@ const LoggedHero = () => {
           </div>
 
           {/* Seu dia */}
-          <div className={`lg:col-span-2 min-w-0 flex flex-col ${CARTAO_HERO} p-6 md:p-7`}>
+          <div className="lg:col-span-2 min-w-0 flex flex-col h-full bg-card border border-border shadow-md p-4 md:p-5 rounded-tl-3xl rounded-br-3xl rounded-tr-sm rounded-bl-sm">
             <div className="flex items-baseline justify-between gap-2">
-              <h2 className="font-serif font-bold text-xl md:text-2xl" style={{ color: C.primary }}>Seu dia</h2>
-              <span className="text-xs md:text-sm text-muted-foreground">{dataHoje}</span>
+              <h2 className="font-serif font-bold text-xl md:text-2xl text-primary shrink-0">Seu dia</h2>
+              <span className="text-xs text-muted-foreground text-right">{dataHoje}</span>
             </div>
 
             {!temAcessoRotina ? (
               <div className="mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-dashed border-border bg-muted/30 p-4">
-                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[#5B5675]">
+                <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-card text-muted-foreground">
                   <Lock className="h-3.5 w-3.5" />
                 </span>
                 <p className="flex-1 min-w-[180px] text-sm">
@@ -267,22 +257,22 @@ const LoggedHero = () => {
                     A Rotina monta café da manhã, almoço, lanche, jantar e tônico da noite pelo seu dosha, todo dia.
                   </span>
                 </p>
-                <Link to="/assinar" className="rounded-full border border-[#D9CCF2] bg-[#EFE9FA] px-4 py-2 text-sm font-semibold text-[#5B3E91]">
+                <Link to="/assinar" className="rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-sm font-semibold text-primary">
                   Conhecer a Rotina
                 </Link>
               </div>
             ) : (
               <>
                 {itens.length > 0 && (
-                  <ul className="mt-3 divide-y divide-border">
+                  <ul className="mt-2 divide-y divide-border">
                     {itens.map((it) => (
                       <li key={it.slot}>
                         <Link
                           to={`/minha-rotina?item=${encodeURIComponent(it.slug || it.nugget_id)}`}
-                          className="flex items-center gap-3 py-3"
+                          className="flex items-center gap-3 py-2"
                         >
-                          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-muted">
-                            {it.imagem && <img src={it.imagem} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
+                          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-muted">
+                            {it.imagem && <img src={it.imagem} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-full w-full object-cover" />}
                           </div>
                           <div className="min-w-0">
                             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{it.rotulo}</p>
@@ -293,14 +283,14 @@ const LoggedHero = () => {
                     ))}
                   </ul>
                 )}
-                <Link to="/minha-rotina" className="mt-3 inline-block text-sm font-semibold" style={{ color: C.primary }}>
+                <Link to="/minha-rotina" className="mt-1 inline-block text-xs font-semibold text-primary">
                   Ver minha rotina de hoje →
                 </Link>
               </>
             )}
 
             {modulosDoDia.length > 0 && (
-              <div className="mt-4 pt-4 border-t border-border flex flex-1 flex-col justify-between gap-2.5">
+              <div className="mt-3 pt-3 border-t border-border flex flex-1 flex-col justify-evenly gap-2.5 lg:[zoom:0.85]">
                 {modulosDoDia.map((mod) => (
                   <div key={mod.chave} dangerouslySetInnerHTML={{ __html: mod.cleanHtml }} />
                 ))}

@@ -117,3 +117,4 @@
 - [x] Crédito: corrigir rolagem no retorno interno após carregar/marcar produtos e fonte da janela, sem alterar textos.
 - [x] Crédito: esclarecer reserva, valores e retorno do pagamento; testes e telas 390/computador com respostas simuladas.
 - [x] WhatsApp nas compras e carrinho, preservando Akasha/tutor; 47 testes e telas públicas/carrinho em 390 e 1366 px, sem cobrir botões.
+- [x] Restaurar o visual compacto da home logada com gráficos, folha e banner atualidades; 20 testes e telas 1214/390 com conta simulada e CMS público (cartão 436,5 px; conjunto 578,5 px).
