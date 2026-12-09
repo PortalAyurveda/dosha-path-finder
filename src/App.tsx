@@ -11,6 +11,7 @@ import AnalyticsLoader from "@/components/AnalyticsLoader";
 import AdminRoute from "./components/admin/AdminRoute";
 import { CartProvider } from "./contexts/CartContext";
 import CartDrawerSobDemanda from "./components/loja/CartDrawerSobDemanda";
+const FloatingWhatsAppCompra = lazy(() => import("./components/compra/FloatingWhatsApp"));
 
 
 // Legado Wix: /posts/:slug → /blog/:slug
@@ -182,6 +183,9 @@ if (typeof window !== "undefined") {
 
 const LayoutOrBare = ({ children }: { children: React.ReactNode }) => {
   const { pathname } = useLocation();
+  if (["/detox/inscricao", "/detox/kit"].includes(pathname.replace(/\/$/, ""))) {
+    return <>{children}<Suspense fallback={null}><FloatingWhatsAppCompra /></Suspense></>;
+  }
   const SEM_MOLDURA = ["/aovivo", "/imprimir", "/detox/inscricao", "/detox/kit"];
   if (pathname.startsWith('/meu-acompanhamento/formulario/')) return <>{children}</>;
   if (pathname.startsWith("/consulta/") || SEM_MOLDURA.includes(pathname) || /^\/painel-terapeuta\/paciente\/[^/]+\/(?:avaliacao|indicacoes)\/[^/]+\/folha\/?$/.test(pathname) || /^\/painel-terapeuta\/paciente\/[^/]+\/(?:avaliacao|indicacoes)\/[^/]+\/?$/.test(pathname) || /^\/cursos\/[^/]+\/imprimir\/[^/]+\/?$/.test(pathname) || /^\/atividade\/[^/]+\/imprimir\/?$/.test(pathname) || /^\/cursos\/[^/]+\/certificado\/?$/.test(pathname)) return <>{children}</>;

@@ -66,6 +66,8 @@ body {
     --pitta-ink: 0 55% 42%;
     --kapha-ink: 105 40% 30%;
     --akasha: 280 30% 56%;
+    --whatsapp: 142 70% 36%;
+    --whatsapp-foreground: 0 0% 100%;
 
     /* Textos Clássicos */
     --classics: 32 85% 42%;
@@ -401,6 +403,11 @@ body {
 }
 
 /* Akasha: sobe quando existe uma barra fixa na base da tela (ex.: "Usar meu crédito") */
+.whatsapp-compra {
+  background: hsl(var(--whatsapp));
+  color: hsl(var(--whatsapp-foreground));
+}
+.whatsapp-compra:hover { background: hsl(var(--whatsapp) / 0.9); }
 .akasha-flutuante { --akasha-base: 1rem; }
 .akasha-painel { --akasha-base: 70px; }
 @media (min-width: 640px) {

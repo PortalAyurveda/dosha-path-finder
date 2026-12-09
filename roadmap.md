@@ -116,3 +116,4 @@
 - [ ] Conferir o crédito com conta real — bloqueado: sem conta com crédito para entrar
 - [x] Crédito: corrigir rolagem no retorno interno após carregar/marcar produtos e fonte da janela, sem alterar textos.
 - [x] Crédito: esclarecer reserva, valores e retorno do pagamento; testes e telas 390/computador com respostas simuladas.
+- [x] WhatsApp nas compras e carrinho, preservando Akasha/tutor; 47 testes e telas públicas/carrinho em 390 e 1366 px, sem cobrir botões.

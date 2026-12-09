@@ -6,6 +6,7 @@ import ScrollToTop from "./ScrollToTop";
 import { HeaderCtaProvider } from "@/contexts/HeaderCtaContext";
 import { ImmersiveProvider, useImmersive } from "@/contexts/ImmersiveContext";
 import { useUser } from "@/contexts/UserContext";
+import { useCart } from "@/contexts/CartContext";
 import { OnlineCtx, type EstadoOnline } from "@/components/terapia/online/contexto";
 import { useSouTerapeuta } from "@/hooks/useSouTerapeuta";
 
@@ -14,15 +15,20 @@ const ChatAvisos = lazy(() => import("@/components/terapia/chat/ChatAvisos"));
 
 const FloatingAkasha = lazy(() => import("./akasha/FloatingAkasha"));
 const FloatingTutorCurso = lazy(() => import("./tutor/FloatingTutorCurso"));
+const FloatingWhatsApp = lazy(() => import("./compra/FloatingWhatsApp"));
 
-// Rotas de conversão (funil final) onde o widget da Akasha nunca aparece
-const AKASHA_BLOCKED_PREFIXES = ["/assinar", "/teste-de-dosha", "/auth"];
+// All purchase routes from App; course learning routes are excluded below.
+const AKASHA_BLOCKED_PREFIXES = ["/samkhya", "/assinar", "/usar-credito", "/detox", "/cursos", "/curso", "/cobranca"];
 
 const LayoutInner = ({ children }: { children: ReactNode }) => {
   const { immersive } = useImmersive();
   const { user } = useUser();
   const location = useLocation();
-  const akashaBlocked = AKASHA_BLOCKED_PREFIXES.some((p) => location.pathname.startsWith(p));
+  const { isOpen: carrinhoAberto } = useCart();
+  const cursoSemCompra = /^\/cursos\/[^/]+\/(estudar|imprimir|certificado)(\/|$)/.test(location.pathname)
+    || /^\/curso\/formacao\/live\/?$/.test(location.pathname);
+  const telaCompra = carrinhoAberto || (!cursoSemCompra && AKASHA_BLOCKED_PREFIXES.some((p) => location.pathname === p || location.pathname.startsWith(`${p}/`)));
+  const akashaBlocked = ["/teste-de-dosha", "/auth"].some((p) => location.pathname.startsWith(p));
   const isSalaCurso = /^\/cursos\/[^/]+\/estudar(\/[^/]+)?\/?$/.test(location.pathname);
   return (
     <div className="flex min-h-screen flex-col">
@@ -30,7 +36,11 @@ const LayoutInner = ({ children }: { children: ReactNode }) => {
       <Header />
       <div className="flex-1 min-h-screen">{children}</div>
       {!immersive && <Footer />}
-      {isSalaCurso ? (
+      {telaCompra ? (
+        <Suspense fallback={null}>
+          <FloatingWhatsApp carrinhoAberto={carrinhoAberto} />
+        </Suspense>
+      ) : isSalaCurso ? (
         user && (
           <Suspense fallback={null}>
             <FloatingTutorCurso />
