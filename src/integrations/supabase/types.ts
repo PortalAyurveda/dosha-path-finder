@@ -19509,6 +19509,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      cancelar_minha_reserva_curso: { Args: { p_id: string }; Returns: Json }
       cards_da_resposta: {
         Args: { p_dosha?: string; p_texto: string }
         Returns: {
@@ -20783,6 +20784,7 @@ export type Database = {
       }
       minhas_indicacoes: { Args: Record<PropertyKey, never>; Returns: Json }
       minhas_pausas_credito: { Args: Record<PropertyKey, never>; Returns: Json }
+      minhas_reservas_curso: { Args: Record<PropertyKey, never>; Returns: Json }
       mockups_buscar: {
         Args: {
           p_limite?: number
