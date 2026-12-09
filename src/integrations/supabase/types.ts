@@ -19374,6 +19374,24 @@ export type Database = {
         Returns: Json
       }
       assinar_receita_json: { Args: { p_slug: string }; Returns: Json }
+      assinar_receitas_catalogo: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          busca: string
+          grupo: string
+          grupo_nome: string
+          grupo_ordem: number
+          id: string
+          imagem: string
+          ingredientes: string[]
+          kapha: number
+          pitta: number
+          resumo: string
+          slug: string
+          titulo: string
+          vata: number
+        }[]
+      }
       assinar_revisao: {
         Args: {
           p_dosha: string
