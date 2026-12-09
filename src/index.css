@@ -246,6 +246,16 @@ body {
   }
 }
 
+/* Página /assinar: os textos herdam tamanho e cor do bloco (as classes de cada elemento ainda mandam). */
+@layer components {
+  :where(.assinar-v2) p, :where(.assinar-v2) span, :where(.assinar-v2) li {
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    font-family: inherit;
+  }
+}
+
 /* ===================================================================== */
 /* Tema RPG — escopo [data-rpg-theme]. Pergaminho, vela, dourado,         */
 /* borgonha, musgo. Nao vaza pro resto do app.                            */
