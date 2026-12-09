@@ -1,3 +1,6 @@
+import { lazy, Suspense } from "react";
+import { ClinicalThermometer } from "@/components/charts/ClinicalThermometer";
+const DoshaPieChart = lazy(() => import("@/components/charts/DoshaPieChart"));
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Leaf, Lock } from "lucide-react";
@@ -94,44 +97,6 @@ const ObjetivosRow = ({ objetivos }: { objetivos: Objetivo[] }) => (
   </div>
 );
 
-const VATA_LEVELS = [
-  { label: "Fixado", min: 50, max: 999 },
-  { label: "Adoecido", min: 36, max: 49 },
-  { label: "Acúmulo", min: 25, max: 35 },
-  { label: "Normal", min: 17, max: 24 },
-  { label: "Pouco", min: 0, max: 16 },
-];
-const PITTA_LEVELS = [
-  { label: "Fixado", min: 50, max: 999 },
-  { label: "Adoecido", min: 41, max: 49 },
-  { label: "Acúmulo", min: 31, max: 40 },
-  { label: "Normal", min: 20, max: 30 },
-  { label: "Pouco", min: 0, max: 19 },
-];
-const KAPHA_LEVELS = [
-  { label: "Fixado", min: 60, max: 999 },
-  { label: "Adoecido", min: 51, max: 59 },
-  { label: "Acúmulo", min: 36, max: 50 },
-  { label: "Normal", min: 15, max: 35 },
-  { label: "Pouco", min: 0, max: 14 },
-];
-const LEVELS_BY: Record<string, typeof VATA_LEVELS> = {
-  Vata: VATA_LEVELS,
-  Pitta: PITTA_LEVELS,
-  Kapha: KAPHA_LEVELS,
-};
-
-const getLevelInfo = (dosha: string, score: number) => {
-  const levels = LEVELS_BY[dosha] || VATA_LEVELS;
-  for (let i = 0; i < levels.length; i++) {
-    if (score >= levels[i].min && score <= levels[i].max) {
-      return { label: levels[i].label, levelNum: levels.length - i };
-    }
-  }
-  return { label: "Normal", levelNum: 2 };
-};
-
-
 const LoggedHero = () => {
   const { doshaResult, profile } = useUser();
   const id = doshaResult?.idPublico ?? "";
@@ -210,9 +175,9 @@ const LoggedHero = () => {
   const dataHoje = dataTxt.charAt(0).toUpperCase() + dataTxt.slice(1);
 
   const pontos = [
-    { nome: "Vata", score: vata },
-    { nome: "Pitta", score: pitta },
-    { nome: "Kapha", score: kapha },
+    { name: "Vata", score: vata },
+    { name: "Pitta", score: pitta },
+    { name: "Kapha", score: kapha },
   ];
 
   return (
@@ -223,9 +188,9 @@ const LoggedHero = () => {
       }}
     >
       <div className="w-full max-w-6xl mx-auto px-4 py-8 md:py-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-stretch">
           {/* Cartão do dosha */}
-          <div className="lg:col-span-7 flex flex-col gap-4">
+          <div className="lg:col-span-3 min-w-0 flex flex-col gap-4">
             <div className={`${CARTAO_HERO} p-6 md:p-8`}>
               <h1 className="font-serif font-bold text-2xl md:text-3xl leading-tight" style={{ color: C.primary }}>
                 Olá{firstName ? `, ${firstName}` : ""}.
@@ -235,17 +200,18 @@ const LoggedHero = () => {
                 <strong style={{ color: `hsl(${DOSHA_HSL[primaryDosha] ?? DOSHA_HSL.Vata})` }}>{primaryDosha}</strong>.
               </p>
 
-              <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-                {pontos.map((p) => (
-                  <div key={p.nome}>
-                    <p className="font-serif font-bold text-4xl md:text-5xl leading-none" style={{ color: `hsl(${DOSHA_HSL[p.nome]})` }}>
-                      {p.score}
-                    </p>
-                    <p className="mt-1.5 text-[11px] md:text-xs text-muted-foreground">
-                      {p.nome} · {getLevelInfo(p.nome, p.score).label}
-                    </p>
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="min-w-0">
+                  <h2 className="font-serif font-bold text-foreground text-base mb-3 text-center">Pontuação</h2>
+                  <div className="h-[220px] w-full">
+                    <Suspense fallback={<div className="h-full w-full rounded-lg bg-muted/20 animate-pulse" />}>
+                      <DoshaPieChart vata={vata} pitta={pitta} kapha={kapha} variant="full" />
+                    </Suspense>
                   </div>
-                ))}
+                </div>
+                <div className="min-w-0">
+                  <ClinicalThermometer doshaScores={pontos} />
+                </div>
               </div>
 
               {objetivos.length > 0 && (
@@ -278,13 +244,11 @@ const LoggedHero = () => {
               </div>
             </div>
 
-            <div className="hidden lg:block">
-              <BannerSlot slot="hero_mockup" className="w-full" />
-            </div>
+            <BannerSlot slot="hero_atualidades" className="w-full" />
           </div>
 
           {/* Seu dia */}
-          <div className={`lg:col-span-5 ${CARTAO_HERO} p-6 md:p-7`}>
+          <div className={`lg:col-span-2 min-w-0 flex flex-col ${CARTAO_HERO} p-6 md:p-7`}>
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="font-serif font-bold text-xl md:text-2xl" style={{ color: C.primary }}>Seu dia</h2>
               <span className="text-xs md:text-sm text-muted-foreground">{dataHoje}</span>
@@ -334,7 +298,7 @@ const LoggedHero = () => {
             )}
 
             {modulosDoDia.length > 0 && (
-              <div className="mt-4 pt-4 border-t border-border flex flex-col gap-2.5">
+              <div className="mt-4 pt-4 border-t border-border flex flex-1 flex-col justify-center gap-2.5">
                 {modulosDoDia.map((mod) => (
                   <div key={mod.chave} dangerouslySetInnerHTML={{ __html: mod.cleanHtml }} />
                 ))}
