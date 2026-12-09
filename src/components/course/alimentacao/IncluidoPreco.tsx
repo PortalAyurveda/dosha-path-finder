@@ -1,39 +1,41 @@
 import type { CourseBonusData, CoursePricingData } from "@/data/courses/courseTypes";
-import { BotaoCompra, CREME, Cartao, FOLHA, LinhaPreco, NAVY, Rotulo, SERIF, Secao, TERRA, TEXTO, Titulo } from "./ui";
+import { alimentacaoVisual as V } from "@/data/courses/alimentacao";
+import { APOIO, BotaoCompra, Cartao, FOLHA_VERDE, Ilustracao, LILAS, NAVY, NAVY2, NomeItem, Preco, RAIO, RV, RV_CLS, Rotulo, Secao, Selo, Titulo } from "./ui";
 
 export default function IncluidoPreco({ bonus, pricing, onCta }: { bonus: CourseBonusData; pricing: CoursePricingData; onCta: () => void }) {
+  const [rotuloG, ...restoG] = pricing.guarantee.split(":");
   return (
-    <Secao id="pricing">
-      <div className="grid md:grid-cols-2 gap-10 items-start">
+    <Secao fundo="branco" id="pricing">
+      <div className="grid items-start gap-12 min-[900px]:grid-cols-[1.1fr_.9fr]">
         <div>
-          <Titulo className="mb-6">{bonus.title}</Titulo>
-          <ul className="space-y-3 mb-10">
-            {bonus.included.map((it) => (
-              <li key={it} className="flex gap-3 items-start" style={{ color: NAVY }}>
-                <span className="h-6 w-6 shrink-0 rounded-full flex items-center justify-center text-sm font-bold" style={{ background: "#CFEDC2", color: "#4F8A3A" }}>✓</span>
-                <span>{it}</span>
-              </li>
-            ))}
+          <Titulo esquerda className="!m-0">{bonus.title}</Titulo>
+          <ul className="m-0 mt-7 grid list-none gap-4 p-0">
+            {bonus.included.map((it) => <li key={it} className="flex gap-3.5"><Selo />{it}</li>)}
           </ul>
-          <Rotulo>Bônus exclusivos</Rotulo>
-          <div className="space-y-3">
-            {bonus.bonuses.map((b) => (
-              <Cartao key={b.title} className="p-5">
-                <h3 className="font-semibold mb-1" style={{ fontFamily: SERIF, color: NAVY, fontSize: 17 }}>{b.title}</h3>
-                {b.description && <p className="text-sm" style={{ color: TEXTO }}>{b.description}</p>}
-              </Cartao>
-            ))}
+        </div>
+        <div id="alim-cartao-preco" {...RV} className={`${RV_CLS} px-6 py-10 min-[400px]:px-8 text-center text-white min-[900px]:sticky min-[900px]:top-6`} style={{ background: NAVY, borderRadius: RAIO }}>
+          <Rotulo cor={FOLHA_VERDE}>{V.rotulos.investimento}</Rotulo>
+          <p className="font-medium" style={{ color: FOLHA_VERDE }}>{pricing.highlight}</p>
+          <div className="mb-1 mt-3.5"><Preco antigo={pricing.priceOld} novo={pricing.priceNew} claro centro /></div>
+          <p className="text-[14px]" style={{ color: LILAS }}>{pricing.installments}</p>
+          <BotaoCompra texto={pricing.ctaText} onClick={onCta} className="my-[22px] w-full min-[480px]:w-auto" />
+          {pricing.context && <p className="text-[14px]" style={{ color: LILAS }}>{pricing.context}</p>}
+          <div className="mt-5 flex items-center gap-3.5 p-4 text-left text-[14px] text-[#E4E0F0]" style={{ background: NAVY2, borderRadius: RAIO }}>
+            <img src={V.seloGarantia} alt="" loading="lazy" width={64} height={64} className="h-16 w-auto shrink-0 rounded-xl bg-[#FAF6F0] p-1.5" />
+            <div><b className="text-white">{rotuloG}:</b>{restoG.join(":")}</div>
           </div>
         </div>
-        <div className="md:sticky md:top-24">
-          <Cartao className="p-7 md:p-8" >
-            <Rotulo>Investimento</Rotulo>
-            <p className="text-lg mb-4" style={{ fontFamily: SERIF, color: TERRA }}>{pricing.highlight}</p>
-            <div className="mb-6"><LinhaPreco antigo={pricing.priceOld} novo={pricing.priceNew} parcelas={pricing.installments} /></div>
-            <BotaoCompra texto={pricing.ctaText} onClick={onCta} />
-            {pricing.context && <p className="mt-5 text-sm" style={{ color: TEXTO }}>{pricing.context}</p>}
-            <p className="mt-5 p-4 text-sm" style={{ background: CREME, borderRadius: FOLHA, color: TEXTO }}>{pricing.guarantee}</p>
-          </Cartao>
+      </div>
+      <div className="mt-10">
+        <Rotulo>{V.rotulos.bonus}</Rotulo>
+        <div className="grid gap-5 min-[900px]:grid-cols-3">
+          {bonus.bonuses.map((b, i) => (
+            <Cartao key={b.title} emBranco className="flex flex-col gap-3">
+              <Ilustracao src={V.ilustracao(V.bonus[i])} />
+              <NomeItem className="mt-3 mb-2">{b.title}</NomeItem>
+              {b.description && <p className="text-[15px]" style={{ color: APOIO }}>{b.description}</p>}
+            </Cartao>
+          ))}
         </div>
       </div>
     </Secao>

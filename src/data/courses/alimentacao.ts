@@ -186,13 +186,13 @@ export const alimentacaoData: CourseData & { fotos: AlimentacaoFotos } = {
       highlight: "As crises de enxaqueca desde que nasci — o Einstein nunca resolveu.",
       quote:
         "Filipe passou a vida internado por crises de enxaqueca. Hospitais, medicamentos, tratamentos sem resultado. Por forças do destino, conheceu a medicina ayurvédica e o método do Edson.",
-      name: "Filipe Costa",
+      name: "Filipe C.",
     },
     {
       highlight: "Eu me sentia muito irritada. Qualquer barulho me assustava. Estava patológico.",
       quote:
         "Adriana tinha horror à medicina convencional. O sistema nervoso estava no limite. Encontrou no Ayurveda o entendimento que a medicina convencional não deu: a lógica por trás do que o corpo grita.",
-      name: "Adriana Fonseca, atriz",
+      name: "Adriana F., atriz",
     },
     {
       highlight: "Dores articulares e artrite — eu mal caminhava.",
@@ -204,7 +204,7 @@ export const alimentacaoData: CourseData & { fotos: AlimentacaoFotos } = {
       highlight: "Aprendi a observar as necessidades de cada filho.",
       quote:
         "Graziela, artista plástica, fez o curso e ficou apaixonada — não só pelas receitas, mas pelo conhecimento de ler o Dosha de cada pessoa ao redor. Hoje aplica na família inteira.",
-      name: "Graziela Pinto",
+      name: "Graziela P.",
     },
   ],
   audience: {
@@ -291,4 +291,58 @@ export const alimentacaoData: CourseData & { fotos: AlimentacaoFotos } = {
     ],
   },
   checkoutUrl: "",
+};
+
+const ILUSTRACOES = FOTOS_BASE + "landing-alimentacao/ilustracoes/";
+const VIDEOS = FOTOS_BASE + "landing-alimentacao/";
+
+/** Conteúdo visual novo da página (ilustrações, aulas rápidas, doshas e chat do Tutor), exatamente como no mockup. */
+export const alimentacaoVisual = {
+  ilustracao: (nome: string) => `${ILUSTRACOES}${nome}.png`,
+  iconeTutor: ILUSTRACOES + "logo-icone-alimentacao.png",
+  pilares: ["pillar-base", "pillar-tutor", "pillar-autonomia"],
+  modulos: ["mod-dosha", "mod-digestao", "mod-sabores", "mod-combinacoes", "mod-cozinha", "mod-mentorias"],
+  bonus: ["bonus-rotinas", "bonus-mindful", "bonus-comunidade"],
+  publico: ["pub-iniciante", "pub-sabe", "pub-saude", "pub-familia"],
+  seloGarantia: ILUSTRACOES + "selo-certificado.png",
+  aulas: {
+    saudavel: { titulo: "Aula rápida: a síndrome do saudável", video: VIDEOS + "aula-rapida-1-saudavel.mp4", capa: VIDEOS + "aula-rapida-1-saudavel.webp", evento: "aula_rapida_1" },
+    cafe: { titulo: "Aula rápida: café em jejum", video: VIDEOS + "aula-rapida-2-cafe.mp4", capa: VIDEOS + "aula-rapida-2-cafe.webp", evento: "aula_rapida_2" },
+    vovo: { titulo: "Aula rápida: a receita da vovó", video: VIDEOS + "aula-rapida-3-vovo.mp4", capa: VIDEOS + "aula-rapida-3-vovo.webp", evento: "aula_rapida_3" },
+  },
+  rotulos: {
+    oportunidade: "Por que agora",
+    solucao: "Sistema de Decisão",
+    doshas: "Cada corpo é um corpo",
+    receitas: "Material com receitas pronto para impressão",
+    investimento: "Investimento",
+    bonus: "Bônus exclusivos",
+    professor: "Conheça seu professor",
+  },
+  modulosSub: "Seis módulos que formam um só método.",
+  doshas: {
+    titulo: "O que serve para um Dosha pode pesar para outro.",
+    sub: "Um retrato rápido de Vata, Pitta e Kapha. No curso você descobre o seu e aprende a ajustar o prato.",
+    itens: [
+      { nome: "Vata", elementos: "Ar e éter", img: "dosha-vata", ajuda: "Alimentos quentes, cozidos e úmidos, com ghee e especiarias suaves. Horários regulares para comer.", erra: "Salada crua, jejum, comer correndo e excesso de café." },
+      { nome: "Pitta", elementos: "Fogo e água", img: "dosha-pitta", ajuda: "Alimentos refrescantes e sabores doces, amargos e adstringentes, como abóbora, coentro e erva-doce.", erra: "Pimenta, frituras, excesso de café e pular refeições." },
+      { nome: "Kapha", elementos: "Terra e água", img: "dosha-kapha", ajuda: "Alimentos leves, quentes e picantes, com gengibre e pimenta-do-reino.", erra: "Laticínios pesados, doces em excesso e comer sem fome." },
+    ],
+  },
+  tutor: {
+    nome: "Tutor de Alimentação",
+    status: "Tira-dúvidas 24h",
+    campo: "Pergunte ao Tutor…",
+    nota: "Montada a partir de conversas reais com o Tutor, resumidas.",
+    roteiro: [
+      { quem: "u", html: "Exagerei no pão de queijo no jantar e agora, na hora de dormir, estou com refluxo. O que eu faço?", hora: "22:41" },
+      { quem: "t", html: "<p>Foi uma digestão pesada e ácida ao mesmo tempo. O queijo é denso e, à noite, a comida tende a subir em vez de descer.</p><p>Agora não deite reto: fique com o tronco elevado e tome um <strong>chá morno de erva-doce</strong> em pequenos goles. Você está estufada também?</p>", hora: "22:41" },
+      { quem: "u", html: "Sim, estufada e com gases.", hora: "22:43" },
+      { quem: "t", html: "<p>Então tem comida parada fermentando. Não coma mais nada hoje e, se vier arroto ou gás, não segure: é o corpo tirando o que ficou preso.</p><p>Amanhã, a primeira refeição tem que ser <strong>simples e quente</strong>, sem queijo e sem café.</p>", hora: "22:43" },
+      { quem: "u", html: "E de manhã, como o quê? Meu Vata é agravado. Em casa tenho aveia, banana-prata, manga e tâmara.", hora: "22:46" },
+      { quem: "t", html: "<p>Com o que você tem aí, eu faria um <strong>mingau de aveia com meia banana-prata amassada</strong> e um pedacinho de tâmara para adoçar. Ele aquece, desce fácil e segura o Vata.</p><p>A manga fica para outro dia, porque com a digestão sensível ela solta o intestino. Separei a receita para você:</p>", hora: "22:46",
+        cartao: { titulo: "Mingau Antivata Cremoso", imagem: FOTOS_BASE + "receita-mingau-antivata-cremoso.webp", link: "/receita/mingau-antivata-cremoso" } },
+      { quem: "u", html: "Perfeito, amanhã de manhã eu faço!", hora: "22:47" },
+    ] as { quem: "u" | "t"; html: string; hora: string; cartao?: { titulo: string; imagem: string; link: string } }[],
+  },
 };

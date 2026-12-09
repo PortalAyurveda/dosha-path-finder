@@ -1,17 +1,17 @@
 import type { CourseTestimonial } from "@/data/courses/courseTypes";
-import { Cartao, LARANJA, NAVY, SERIF, Secao, TERRA, TEXTO, Titulo } from "./ui";
+import { APOIO, Cartao, FOLHA_VERDE, NAVY, SANS, SERIF, Secao, TERRA, Titulo } from "./ui";
 
 export default function Depoimentos({ itens }: { itens: CourseTestimonial[] }) {
   return (
-    <Secao creme>
-      <Titulo className="text-center mb-10">O que nossos alunos dizem</Titulo>
-      <div className="grid md:grid-cols-3 gap-5">
+    <Secao fundo="creme">
+      <Titulo className="!mb-8">O que nossos alunos dizem</Titulo>
+      <div className="grid gap-5 min-[900px]:grid-cols-3">
         {itens.map((t) => (
-          <Cartao key={t.name} className="p-6 flex flex-col">
-            <span aria-hidden className="text-5xl leading-none mb-2" style={{ fontFamily: SERIF, color: LARANJA }}>“</span>
-            <h3 className="uppercase font-semibold mb-3" style={{ fontFamily: SERIF, color: NAVY, fontSize: 15 }}>{t.highlight}</h3>
-            <p className="text-sm flex-1" style={{ color: TEXTO }}>{t.quote}</p>
-            <p className="mt-4 text-sm font-semibold" style={{ color: TERRA }}>{t.name}</p>
+          <Cartao key={t.name} className="flex flex-col gap-2.5">
+            <span aria-hidden className="h-[22px] text-[44px] font-semibold leading-[0.7]" style={{ fontFamily: SERIF, color: FOLHA_VERDE }}>“</span>
+            <h3 className="text-[17px] font-bold leading-[1.35]" style={{ fontFamily: SANS, color: NAVY }}>{t.highlight}</h3>
+            <p className="flex-1 text-[15px]" style={{ color: APOIO }}>{t.quote}</p>
+            <span className="mt-2 text-[14px] font-bold" style={{ color: TERRA }}>{t.name}</span>
           </Cartao>
         ))}
       </div>

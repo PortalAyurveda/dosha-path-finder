@@ -1,33 +1,29 @@
 import type { CourseProblemData } from "@/data/courses/courseTypes";
+import { alimentacaoVisual as V } from "@/data/courses/alimentacao";
 import AulaRapida from "./AulaRapida";
-import { Cartao, FOLHA, LARANJA, NAVY, Quebras, SERIF, Secao, TEXTO, Titulo } from "./ui";
+import { FOLHA_VERDE, NAVY, NAVY2, NomeItem, RAIO, RV, RV_CLS, Secao, Selo, Sub, Titulo } from "./ui";
 
 export default function Problema({ data }: { data: CourseProblemData }) {
   return (
-    <Secao>
-      <div className="grid md:grid-cols-2 gap-10 items-start">
-        <div>
-          <Titulo className="mb-5"><Quebras texto={data.title} /></Titulo>
-          <p className="mb-6 whitespace-pre-line" style={{ color: TEXTO }}>{data.intro}</p>
-          <AulaRapida className="mb-6" titulo="Aula rápida: café em jejum" video="https://api.portalayurveda.com/storage/v1/object/public/portal_images/landing-alimentacao/aula-rapida-2-cafe.mp4" capa="https://api.portalayurveda.com/storage/v1/object/public/portal_images/landing-alimentacao/aula-rapida-2-cafe.webp" evento="aula_rapida_2" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {data.bullets.map((b) => (
-              <Cartao key={b} className="p-4 flex gap-3 items-start">
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: LARANJA }} />
-                <span className="text-sm" style={{ color: NAVY }}>{b}</span>
-              </Cartao>
-            ))}
-          </div>
-        </div>
-        <div className="p-7 md:p-9" style={{ background: NAVY, borderRadius: FOLHA }}>
-          <h3 className="text-xl md:text-2xl font-semibold text-white mb-5" style={{ fontFamily: SERIF }}>{data.closing}</h3>
-          {data.examples?.map((e) => (
-            <p key={e} className="py-4 border-t text-white/85" style={{ borderColor: "rgba(255,255,255,0.15)" }}>{e}</p>
+    <Secao fundo="branco">
+      <Titulo>{data.title.replace("\n", " ")}</Titulo>
+      <Sub>{data.intro.replace(/\s*\n+\s*/g, " ")}</Sub>
+      <div className="mt-8 grid gap-10 min-[900px]:grid-cols-2 min-[900px]:items-center">
+        <AulaRapida {...V.aulas.cafe} />
+        <ul className="m-0 grid list-none gap-3.5 p-0">
+          {data.bullets.map((b) => (
+            <li key={b} className="flex items-start gap-3"><Selo />{b}</li>
           ))}
-          {data.finalNote && (
-            <p className="pt-5 border-t text-lg" style={{ borderColor: "rgba(255,255,255,0.15)", fontFamily: SERIF, color: "#F5B9A8" }}>{data.finalNote}</p>
-          )}
+        </ul>
+      </div>
+      <div {...RV} className={`${RV_CLS} mt-9 p-6 min-[400px]:p-8 text-white`} style={{ background: NAVY, borderRadius: RAIO }}>
+        <NomeItem cor="#fff" className="mb-5 text-center">{data.closing}</NomeItem>
+        <div className="grid gap-5 min-[900px]:grid-cols-3">
+          {(data.examples ?? []).map((e) => (
+            <p key={e} className="px-5 py-[18px] text-[15px]" style={{ background: NAVY2, borderRadius: RAIO }}>{e}</p>
+          ))}
         </div>
+        {data.finalNote && <p className="mt-5 text-center font-medium" style={{ color: FOLHA_VERDE }}>{data.finalNote}</p>}
       </div>
     </Secao>
   );
