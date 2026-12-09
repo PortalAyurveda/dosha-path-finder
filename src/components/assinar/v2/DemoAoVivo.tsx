@@ -14,7 +14,6 @@ const ABAS = [
 const DIAS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 const COR_MOMENTO: Record<string, string> = { "Ritual": VERDE, "Café": "#E8A23A", "Almoço": VERDE, "Lanche": OURO, "Jantar": NAVY2, "Tônico": SALMAO_D, "dormir": NAVY };
 const esperar = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const semMovimento = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 const corMomento = (m: string) => Object.entries(COR_MOMENTO).find(([k]) => m.toLowerCase().includes(k.toLowerCase()))?.[1] ?? NAVY2;
 
@@ -31,7 +30,6 @@ function Converse({ perfil, ativo, exemplo }: { perfil: PerfilAssinar; ativo: bo
   const msgs = perfil.conversa;
   useEffect(() => {
     if (!ativo) return;
-    if (semMovimento()) { setVistas(msgs.length); setReceitaVista(msgs.length); return; }
     let vivo = true;
     setVistas(0); setReceitaVista(-1);
     (async () => {
@@ -107,7 +105,6 @@ function Pesquise({ perfil, ativo, exemplo }: { perfil: PerfilAssinar; ativo: bo
   const q = perfil.consulta;
   useEffect(() => {
     if (!ativo) return;
-    if (semMovimento()) { setLetras(q.length); setAchados(perfil.achados.length + 1); return; }
     let vivo = true;
     setLetras(0); setAchados(0);
     (async () => {
@@ -146,7 +143,6 @@ function Semana({ perfil, ativo, exemplo }: { perfil: PerfilAssinar; ativo: bool
   const [vistas, setVistas] = useState(0);
   useEffect(() => {
     if (!ativo) return;
-    if (semMovimento()) { setVistas(perfil.semana.length); return; }
     let vivo = true;
     setVistas(0);
     (async () => { for (let i = 1; i <= perfil.semana.length; i++) { await esperar(650); if (!vivo) return; setVistas(i); } })();
@@ -191,7 +187,7 @@ function Revisao({ serie, rotulos, ativo, agravado, resumo }: { serie: Pontos[];
             <XAxis dataKey="mes" tick={{ fill: APOIO, fontSize: 10 }} stroke={LINHA} padding={{ left: 12, right: 12 }} />
             <YAxis domain={[0, Math.ceil(max / 5) * 5]} tick={{ fill: APOIO, fontSize: 10 }} stroke={LINHA} width={26} />
             {(["Vata", "Pitta", "Kapha"] as const).map((d, i) => <Line key={d} type="linear" dataKey={d.toLowerCase()} name={d} stroke={COR_DOSHA[d]} strokeWidth={3}
-              dot={{ r: 3, fill: COR_DOSHA[d] }} isAnimationActive={!semMovimento()} animationBegin={i * 200} animationDuration={1800}>
+              dot={{ r: 3, fill: COR_DOSHA[d] }} isAnimationActive animationBegin={i * 200} animationDuration={1800}>
               <LabelList dataKey={d.toLowerCase()} position="top" offset={8} fill={COR_DOSHA[d]} fontSize={12} fontWeight={700}
                 content={(props: any) => {
                   if (props.index !== 0 && props.index !== dados.length - 1) return null;
@@ -255,7 +251,7 @@ export default function DemoAoVivo({ perfil, exemplo, revisao, rotulosRevisao, r
             style={{ color: atual === i ? NAVY : APOIO, background: atual === i ? "#fff" : "transparent", fontFamily: SANS }}>
             {a.nome}
             {atual === i && aba >= 0 && (
-              <i key={`${i}-${volta}`} className="absolute bottom-0 left-0 h-[3px] motion-reduce:!w-full" style={{ background: SALMAO, animation: `assinarBarra ${a.seg}s linear forwards` }} />
+              <i key={`${i}-${volta}`} className="absolute bottom-0 left-0 h-[3px]" style={{ background: SALMAO, animation: `assinarBarra ${a.seg}s linear forwards` }} />
             )}
           </button>
         ))}
