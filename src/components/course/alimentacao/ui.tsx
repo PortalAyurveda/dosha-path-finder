@@ -78,7 +78,7 @@ export const BotaoCompra = ({ texto, onClick, compacto, className = "" }: { text
     className={`inline-flex items-center justify-center gap-2.5 rounded-full border-0 font-bold tracking-[0.04em] text-white transition hover:-translate-y-px hover:bg-[#B5513C] bg-[#C9614A] ${compacto ? "px-[22px] py-3 text-[14px]" : "px-6 min-[400px]:px-[34px] py-[17px] text-[15px]"} ${className}`}
     style={{ fontFamily: SANS }}
   >
-    {texto} <span aria-hidden>→</span>
+    {texto} <span aria-hidden style={{ color: "inherit" }}>→</span>
   </button>
 );
 

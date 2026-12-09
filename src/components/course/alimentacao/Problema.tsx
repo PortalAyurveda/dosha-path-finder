@@ -20,7 +20,7 @@ export default function Problema({ data }: { data: CourseProblemData }) {
         <NomeItem cor="#fff" className="mb-5 text-center">{data.closing}</NomeItem>
         <div className="grid gap-5 min-[900px]:grid-cols-3">
           {(data.examples ?? []).map((e) => (
-            <p key={e} className="px-5 py-[18px] text-[15px]" style={{ background: NAVY2, borderRadius: RAIO }}>{e}</p>
+            <p key={e} className="px-5 py-[18px] text-[15px]" style={{ background: NAVY2, borderRadius: RAIO, color: "#FFFFFF" }}>{e}</p>
           ))}
         </div>
         {data.finalNote && <p className="mt-5 text-center font-medium" style={{ color: FOLHA_VERDE }}>{data.finalNote}</p>}
