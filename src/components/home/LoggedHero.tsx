@@ -200,13 +200,15 @@ const LoggedHero = () => {
                 <strong style={{ color: `hsl(${DOSHA_HSL[primaryDosha] ?? DOSHA_HSL.Vata})` }}>{primaryDosha}</strong>.
               </p>
 
-              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="min-w-0">
+              <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+                <div className="min-w-0 flex flex-col">
                   <h2 className="font-serif font-bold text-foreground text-base mb-3 text-center">Pontuação</h2>
-                  <div className="h-[220px] w-full">
-                    <Suspense fallback={<div className="h-full w-full rounded-lg bg-muted/20 animate-pulse" />}>
-                      <DoshaPieChart vata={vata} pitta={pitta} kapha={kapha} variant="full" />
-                    </Suspense>
+                  <div className="flex-1 flex items-center justify-center">
+                    <div className="h-[240px] lg:h-[280px] w-full">
+                      <Suspense fallback={<div className="h-full w-full rounded-lg bg-muted/20 animate-pulse" />}>
+                        <DoshaPieChart vata={vata} pitta={pitta} kapha={kapha} variant="full" />
+                      </Suspense>
+                    </div>
                   </div>
                 </div>
                 <div className="min-w-0">
@@ -298,7 +300,7 @@ const LoggedHero = () => {
             )}
 
             {modulosDoDia.length > 0 && (
-              <div className="mt-4 pt-4 border-t border-border flex flex-1 flex-col justify-center gap-2.5">
+              <div className="mt-4 pt-4 border-t border-border flex flex-1 flex-col justify-between gap-2.5">
                 {modulosDoDia.map((mod) => (
                   <div key={mod.chave} dangerouslySetInnerHTML={{ __html: mod.cleanHtml }} />
                 ))}
