@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export type ReceitaCatalogo = {
   id: string; titulo: string; grupo: string; grupo_nome: string;
-  ingredientes: string[]; busca: string;
+  busca: string;
   vata: number | null; pitta: number | null; kapha: number | null;
 };
 export type ReceitaComFoto = ReceitaCatalogo & { imagem: string; slug: string | null; resumo: string };
@@ -14,16 +14,7 @@ export function filtrarCatalogo(lista: ReceitaComFoto[], busca: string, grupo: s
     && (dosha === "todos" || r[dosha as "vata" | "pitta" | "kapha"] === -1));
 }
 export async function buscarCatalogoComFotos(): Promise<ReceitaComFoto[]> {
-  const [catalogo, nuggets] = await Promise.all([
-    supabase.rpc("receitas_catalogo" as never),
-    supabase.from("rotina_nuggets").select("id, slug, titulo, icone_lucide, imagem_url, video_id, video_timestamp, vata, pitta, kapha, nugget_json, frase_cartao"),
-  ]);
-  if (catalogo.error) throw catalogo.error;
-  if (nuggets.error) throw nuggets.error;
-  const fotos = new Map((nuggets.data ?? []).map((n) => [n.id, n]));
-  return ((catalogo.data ?? []) as unknown as ReceitaCatalogo[]).flatMap((r) => {
-    const n = fotos.get(r.id);
-    if (!n?.imagem_url) return [];
-    return [{ ...r, imagem: n.imagem_url, slug: n.slug, resumo: n.frase_cartao ?? "" }];
-  });
+  const { data, error } = await supabase.rpc("assinar_receitas_catalogo" as never);
+  if (error) throw error;
+  return (data ?? []) as unknown as ReceitaComFoto[];
 }

@@ -121,5 +121,7 @@
 
 - [x] Assinar: revisão com dados e HTML do banco, abas reiniciáveis e seis relatos.
 - [x] Assinar: consulta e filtros do catálogo real com busca automática, sem exemplos locais.
-- [ ] Assinar: carregar catálogo para visitante e conferir com login — bloqueado: receitas_catalogo retorna 401/permission denied para visitante; Supabase externo sem sessão disponível.
+- [x] Assinar: catálogo público liberado pelo usuário e conferido como visitante com assinar_receitas_catalogo; não exige login.
 - [x] Assinar: 49 testes e conferência dos gráficos, abas, seis relatos e ausência de rolagem lateral em 1440, 390 e 320 px; compra e FAQ preservados.
+
+- [x] Assinar: 126 receitas por assinar_receitas_catalogo, cartão só foto/título e todas as 18 combinações de filtros conferidas como visitante em 1440/390/320.

@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
-import { filtrarCatalogo, type ReceitaComFoto } from "./catalogoReceitas";
-const base: ReceitaComFoto = { id: "1", titulo: "Purê", grupo: "almoco", grupo_nome: "Almoço", ingredientes: ["inhame"], busca: "pure inhame coentro", vata: -1, pitta: 0, kapha: 1, imagem: "pure.webp", slug: "pure", resumo: "" };
+import { describe, expect, it, vi } from "vitest";
+import { buscarCatalogoComFotos, filtrarCatalogo, type ReceitaComFoto } from "./catalogoReceitas";
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
+const base: ReceitaComFoto = { id: "1", titulo: "Purê", grupo: "almoco", grupo_nome: "Almoço", busca: "pure inhame coentro", vata: -1, pitta: 0, kapha: 1, imagem: "pure.webp", slug: "pure", resumo: "" };
 const lista = [base, { ...base, id: "2", titulo: "Suco", grupo: "bebidas", busca: "suco maca", vata: 1, pitta: -1 }];
 describe("catálogo real de receitas em Assinar", () => {
   it("busca pelo ingrediente com as mesmas regras da rotina", () => {
@@ -13,4 +15,11 @@ describe("catálogo real de receitas em Assinar", () => {
   it("todos retorna o catálogo inteiro com fotos", () => {
     expect(filtrarCatalogo(lista, "", "tudo", "todos")).toEqual(lista);
   });
+});
+
+it("usa só assinar_receitas_catalogo e preserva a imagem recebida", async () => {
+  rpc.mockResolvedValueOnce({ data: lista, error: null });
+  expect(await buscarCatalogoComFotos()).toEqual(lista);
+  expect(rpc).toHaveBeenCalledWith("assinar_receitas_catalogo");
+  expect(rpc).toHaveBeenCalledTimes(1);
 });
