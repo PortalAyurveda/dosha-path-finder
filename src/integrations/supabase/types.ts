@@ -3262,6 +3262,71 @@ export type Database = {
         }
         Relationships: []
       }
+      assinar_perfis: {
+        Row: {
+          atualizado_em: string
+          chave: string
+          consulta: string
+          conversa: NonNullable<Json>
+          dosha: string
+          faixa: string
+          ref_pontos: number
+          semana_fixa: NonNullable<Json>
+          videos: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          chave: string
+          consulta: string
+          conversa: NonNullable<Json>
+          dosha: string
+          faixa: string
+          ref_pontos: number
+          semana_fixa?: NonNullable<Json>
+          videos: NonNullable<Json>
+        }
+        Update: {
+          atualizado_em?: string
+          chave?: string
+          consulta?: string
+          conversa?: NonNullable<Json>
+          dosha?: string
+          faixa?: string
+          ref_pontos?: number
+          semana_fixa?: NonNullable<Json>
+          videos?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      assinar_relatos: {
+        Row: {
+          assinatura: string
+          ativo: boolean
+          doshas: string[]
+          id: number
+          ordem: number
+          texto: string
+        }
+        ComputedFields: never
+        Insert: {
+          assinatura: string
+          ativo?: boolean
+          doshas?: string[]
+          id?: number
+          ordem?: number
+          texto: string
+        }
+        Update: {
+          assinatura?: string
+          ativo?: boolean
+          doshas?: string[]
+          id?: number
+          ordem?: number
+          texto?: string
+        }
+        Relationships: []
+      }
       assinatura_cancelamentos_admin: {
         Row: {
           acesso_ate: string | null
@@ -19303,6 +19368,15 @@ export type Database = {
           slug: string
           titulo: string
         }[]
+      }
+      assinar_perfil_do_usuario: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      assinar_receita_json: { Args: { p_slug: string }; Returns: Json }
+      assinar_video_json: {
+        Args: { p_id: string; p_minuto: string; p_titulo: string }
+        Returns: Json
       }
       atividade_abas_lista: {
         Args: { p_curso_id?: string; p_escola_modulo_id?: string }
