@@ -2,4 +2,4 @@
 - The 4 plan cards share one feature list in v2/planos.ts (included first, excluded last); checkout, Pix, upgrade and tracking stay in src/pages/Assinar.tsx.
 - Text inside main.assinar-v2 inherits size/color (scoped reset in index.css) because the global p/span/li base rule would override the page's scale.
 
-- DemoAoVivo remounts the selected panel on every tab click and never rotates tabs automatically. Why: each action starts when requested without interrupting the visitor.
+- DemoAoVivo starts on Converse when it scrolls into view, plays each tab's action and auto-advances to the next tab when its progress bar ends (looping); a tab click remounts that panel and restarts the cycle from it. Why: the owner wants the hero demo alive like the mockup.

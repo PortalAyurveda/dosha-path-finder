@@ -239,6 +239,12 @@ export default function DemoAoVivo({ perfil, exemplo, revisao, rotulosRevisao, r
     return () => io.disconnect();
   }, []);
   const escolher = (i: number) => { setAba(i); setVolta((v) => v + 1); };
+  // Como no mockup: cada aba roda a sua ação e passa sozinha para a próxima ao fim da barra.
+  useEffect(() => {
+    if (aba < 0) return;
+    const t = setTimeout(() => escolher((aba + 1) % ABAS.length), ABAS[aba].seg * 1000);
+    return () => clearTimeout(t);
+  }, [aba, volta]);
   const atual = Math.max(aba, 0);
   return (
     <div ref={caixa} className="overflow-hidden rounded-[20px] border bg-white shadow-[0_30px_60px_-30px_rgba(53,47,84,.45)]" style={{ borderColor: LINHA }} id="demo">
