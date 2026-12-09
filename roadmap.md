@@ -127,3 +127,4 @@
 - [x] Assinar: 126 receitas por assinar_receitas_catalogo, cartão só foto/título e todas as 18 combinações de filtros conferidas como visitante em 1440/390/320.
 
 - [x] Assinar: gráfico do meio removido, receitas em 6/2 colunas com foto quadrada/título e lotes de 12; 13 testes e conferência visitante em 1440/390/320, sem rolagem lateral.
+- [x] Assinar: seção de catálogo e código exclusivo removidos, Sua semana por dentro preservada; 8 testes e conferência visitante em 1440/390/320, sem espaço residual, consultas do catálogo ou rolagem lateral.

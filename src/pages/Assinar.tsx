@@ -18,7 +18,6 @@ import {
   Botao, BarraFixa, Jornada, Professor, Recebe, Relatos, RodapeFinal, Rotulo, SeloOk, SemanaPorDentro, Sub, Titulo, Videos,
 } from "@/components/assinar/v2/Blocos";
 import { PERFIL_GERAL, useAssinarPerfil, revisaoDaPagina, fraseDoQuadro, type Pontos } from "@/lib/assinarPerfil";
-import ReceitasCatalogo from "@/components/assinar/v2/ReceitasCatalogo";
 import { linhasDoPlano, type PlanoCard } from "@/components/assinar/v2/planos";
 
 import {
@@ -624,7 +623,6 @@ const Assinar = () => {
         <Jornada />
         <Recebe onPlanos={irParaPlanos} />
         <SemanaPorDentro perfil={perfil} />
-        <ReceitasCatalogo perfil={perfil} />
         <Videos perfil={perfil} />
         <Relatos perfil={perfil} />
 
