@@ -1,0 +1,3 @@
+- /assinar content (chat, searches, week, recipes, videos, testimonials, review history) comes only from the assinar_perfil_do_usuario RPC via src/lib/assinarPerfil.ts, normalized over PERFIL_GERAL; "Exemplo" shows unless the user is logged in with a test and the RPC returns personalizado. Why: one source, and the page works before the RPC exists.
+- The 4 plan cards share one feature list in v2/planos.ts (included first, excluded last); checkout, Pix, upgrade and tracking stay in src/pages/Assinar.tsx.
+- Text inside main.assinar-v2 inherits size/color (scoped reset in index.css) because the global p/span/li base rule would override the page's scale.
