@@ -11,9 +11,11 @@ interface Props {
   pitta: number;
   kapha: number;
   variant?: "compact" | "full";
+  /** Classe das etiquetas das fatias (só na variante full). */
+  labelClassName?: string;
 }
 
-const CustomPieLabel = ({ cx, cy, midAngle, outerRadius, name, value }: any) => {
+const CustomPieLabel = ({ cx, cy, midAngle, outerRadius, name, value, labelClassName }: any) => {
   const RADIAN = Math.PI / 180;
   const radius = outerRadius + 14;
   const x = cx + radius * Math.cos(-midAngle * RADIAN);
@@ -25,14 +27,14 @@ const CustomPieLabel = ({ cx, cy, midAngle, outerRadius, name, value }: any) => 
       fill="hsl(var(--foreground))"
       textAnchor={x > cx ? "start" : "end"}
       dominantBaseline="central"
-      className="text-[11px] font-semibold"
+      className={labelClassName ?? "text-[11px] font-semibold"}
     >
       {name} {value}
     </text>
   );
 };
 
-const DoshaPieChart = ({ vata, pitta, kapha, variant = "compact" }: Props) => {
+const DoshaPieChart = ({ vata, pitta, kapha, variant = "compact", labelClassName }: Props) => {
   const data = [
     { name: "Vata", value: vata },
     { name: "Pitta", value: pitta },
@@ -53,7 +55,7 @@ const DoshaPieChart = ({ vata, pitta, kapha, variant = "compact" }: Props) => {
             dataKey="value"
             startAngle={90}
             endAngle={-270}
-            label={CustomPieLabel}
+            label={(p: any) => <CustomPieLabel {...p} labelClassName={labelClassName} />}
             labelLine={false}
             strokeWidth={2}
             stroke="hsl(var(--card))"

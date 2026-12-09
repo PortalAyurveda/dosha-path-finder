@@ -58,7 +58,7 @@ export function getLevel(score: number, levels: typeof VATA_LEVELS) {
 
 const LEVEL_LABELS = ['Fixado', 'Adoecido', 'Acúmulo', 'Normal', 'Pouco'];
 
-export const ClinicalThermometer = ({ doshaScores, variant = "default" }: { doshaScores: { name: string; score: number }[]; variant?: "default" | "compact" }) => {
+export const ClinicalThermometer = ({ doshaScores, variant = "default" }: { doshaScores: { name: string; score: number }[]; variant?: "default" | "compact" | "home" }) => {
   const doshaData = doshaScores.map(d => {
     const levels = DOSHA_LEVELS[d.name] || VATA_LEVELS;
     const currentLevel = getLevelIndex(d.score, levels);
@@ -66,10 +66,11 @@ export const ClinicalThermometer = ({ doshaScores, variant = "default" }: { dosh
     return { ...d, currentLevel, colors, levels };
   });
 
-  const compact = variant === "compact";
+  const home = variant === "home";
+  const compact = variant === "compact" || home;
   const rowH = compact ? "h-5" : "h-14";
   const yLabelH = compact ? "h-5" : "h-14";
-  const rowText = compact ? "text-[9px]" : "text-[11px]";
+  const rowText = home ? "text-[10px]" : compact ? "text-[9px]" : "text-[11px]";
   const yLabelText = compact ? "text-[10px]" : "text-xs";
 
   return (
@@ -99,7 +100,7 @@ export const ClinicalThermometer = ({ doshaScores, variant = "default" }: { dosh
             <div key={label} className="contents">
               {/* Y-axis label */}
               <div className={cn("flex flex-col justify-center items-end pr-2", yLabelH)}>
-                <span className={cn("font-semibold text-muted-foreground leading-none", yLabelText)}>{label}</span>
+                <span className={cn(home ? "font-bold" : "font-semibold", "text-muted-foreground leading-none", yLabelText)}>{label}</span>
               </div>
 
               {/* 3 dosha columns — each with its own range inside */}
@@ -121,7 +122,7 @@ export const ClinicalThermometer = ({ doshaScores, variant = "default" }: { dosh
                     style={isFilled ? { backgroundColor: bgColor } : undefined}
                   >
                     <span className={cn(
-                      "font-semibold",
+                      home ? "font-bold" : "font-semibold",
                       rowText,
                       isFilled ? "text-foreground/80" : "text-muted-foreground/40"
                     )}>
