@@ -7187,6 +7187,37 @@ export type Database = {
         }
         Relationships: []
       }
+      conversoes_enviadas: {
+        Row: {
+          atribuicao: Json | null
+          criado_em: string
+          event_id: string
+          ga4_status: number | null
+          meta_status: number | null
+          tipo: string
+          valor: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          atribuicao?: Json | null
+          criado_em?: string
+          event_id: string
+          ga4_status?: number | null
+          meta_status?: number | null
+          tipo?: string
+          valor?: number | null
+        }
+        Update: {
+          atribuicao?: Json | null
+          criado_em?: string
+          event_id?: string
+          ga4_status?: number | null
+          meta_status?: number | null
+          tipo?: string
+          valor?: number | null
+        }
+        Relationships: []
+      }
       corte_teste: {
         Row: {
           chars: number | null
