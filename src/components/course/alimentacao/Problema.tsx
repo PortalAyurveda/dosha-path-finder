@@ -1,4 +1,5 @@
 import type { CourseProblemData } from "@/data/courses/courseTypes";
+import AulaRapida from "./AulaRapida";
 import { Cartao, FOLHA, LARANJA, NAVY, Quebras, SERIF, Secao, TEXTO, Titulo } from "./ui";
 
 export default function Problema({ data }: { data: CourseProblemData }) {
@@ -8,6 +9,7 @@ export default function Problema({ data }: { data: CourseProblemData }) {
         <div>
           <Titulo className="mb-5"><Quebras texto={data.title} /></Titulo>
           <p className="mb-6 whitespace-pre-line" style={{ color: TEXTO }}>{data.intro}</p>
+          <AulaRapida className="mb-6" titulo="Aula rápida: café em jejum" video="https://api.portalayurveda.com/storage/v1/object/public/portal_images/landing-alimentacao/aula-rapida-2-cafe.mp4" capa="https://api.portalayurveda.com/storage/v1/object/public/portal_images/landing-alimentacao/aula-rapida-2-cafe.webp" evento="aula_rapida_2" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {data.bullets.map((b) => (
               <Cartao key={b} className="p-4 flex gap-3 items-start">

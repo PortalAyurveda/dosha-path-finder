@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useUser } from "@/contexts/UserContext";
 import { toast } from "@/hooks/use-toast";
+import { registrarEvento } from "@/lib/eventosCurso";
 import { alimentacaoData } from "@/data/courses/alimentacao";
 import type { MetodoCurso } from "@/components/cashblack/CashBlackCurso";
 import Hero from "@/components/course/alimentacao/Hero";
@@ -26,6 +27,7 @@ const Alimentacao = () => {
     (origin: string, metodo?: MetodoCurso) => async () => {
       // eslint-disable-next-line no-console
       console.log("[course-cta]", { course: data.meta.slug, origin, ts: Date.now() });
+      registrarEvento("clique_comprar", { curso: data.meta.slug, secao: origin });
       if (!user || isAnonymous) {
         navigate(`/entrar?redirect=/curso/alimentacao`);
         return;
@@ -68,12 +70,12 @@ const Alimentacao = () => {
       </Helmet>
 
       <main>
-        <Hero data={data.hero} logo={data.branding.logo} fotos={data.fotos.hero} onCta={handleCtaClick("hero")} />
+        <Hero data={data.hero} logo={data.branding.logo} fotos={data.fotos.hero} onCta={handleCtaClick("topo")} />
         <Problema data={data.problem} />
         {data.opportunity && <Oportunidade data={data.opportunity} />}
         <Solucao data={data.solution} fotos={data.fotos.solucao} />
         <Modulos data={data.modules} receitas={data.fotos.receitas} />
-        <IncluidoPreco bonus={data.bonus} pricing={data.pricing} onCta={handleCtaClick("pricing")} />
+        <IncluidoPreco bonus={data.bonus} pricing={data.pricing} onCta={handleCtaClick("preco")} />
         <Depoimentos itens={data.testimonials} />
         <Publico data={data.audience} fotos={data.fotos.publico} />
         <Professor data={data.professor} />
