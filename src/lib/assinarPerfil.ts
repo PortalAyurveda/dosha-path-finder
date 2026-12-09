@@ -50,6 +50,8 @@ export type PerfilAssinar = {
   revisoes: Pontos[];
   rotulos_revisao: string[];
   revisao_exemplo: boolean;
+  revisao_resumo: string;
+  revisao_grafico_html: string;
 };
 
 const SOPA: ReceitaMini = {
@@ -118,15 +120,11 @@ export const PERFIL_GERAL: PerfilAssinar = {
     { texto: "Aquela fome do diabetes eu não sinto mais. Fome zerada, comendo nos horários normais. Que bom que conheci Tâmaras e Ayurveda.", credencial: "Premium · 801 conversas com a Akasha" },
     { texto: "Fiz consultas com o Edson, era Vata e Pitta agravadíssimo, com alergias de 8 anos. Em 6 meses de tratamento disciplinado saí do quadro alérgico e emagreci uns 10 kg. Agora estou seguindo com a Akasha.", credencial: "Premium e paciente da clínica · 33 conversas com a Akasha" },
   ],
+  revisao_resumo: "",
+  revisao_grafico_html: "",
   revisao_exemplo: true,
-  rotulos_revisao: ["Mês 1", "Mês 2", "Mês 3", "Mês 4", "Mês 5"],
-  revisoes: [
-    { vata: 48, pitta: 22, kapha: 15 },
-    { vata: 42, pitta: 22, kapha: 14 },
-    { vata: 36, pitta: 20, kapha: 15 },
-    { vata: 30, pitta: 19, kapha: 13 },
-    { vata: 24, pitta: 18, kapha: 14 },
-  ],
+  rotulos_revisao: [],
+  revisoes: [],
 };
 
 const lista = <T,>(v: unknown, ok: (x: any) => unknown): T[] | null =>
@@ -189,8 +187,9 @@ export function normalizarPerfil(raw: unknown): PerfilAssinar {
   const r = raw as Record<string, any>;
   const dosha = doshaNome(r.dosha) ?? g.dosha_agravado;
   const t = r.teste && typeof r.teste === "object" ? r.teste : null;
-  const teste: TesteAssinar | null = t && texto(t.id_publico) && num(t.vata) !== null && num(t.pitta) !== null && num(t.kapha) !== null
-    ? { id_publico: t.id_publico, vata: num(t.vata)!, pitta: num(t.pitta)!, kapha: num(t.kapha)! } : null;
+  const scores = pontos(t);
+  const teste: TesteAssinar | null = t && texto(t.id_publico) && scores
+    ? { id_publico: t.id_publico, ...scores } : null;
   const conversa = semNulos<Mensagem>(r.conversa, (x) => {
     const de = x?.papel ?? x?.de;
     if ((de !== "u" && de !== "t") || !texto(x?.texto)) return null;
@@ -199,7 +198,10 @@ export function normalizarPerfil(raw: unknown): PerfilAssinar {
     return { de, texto: x.texto, receita: rc };
   });
   const rev = r.revisao && typeof r.revisao === "object" ? r.revisao : null;
-  const meses = rev && Array.isArray(rev.meses) ? rev.meses.filter((m: any) => pontos(m)) : [];
+  const meses = rev && Array.isArray(rev.meses) ? rev.meses.flatMap((m: any, i: number) => {
+    const valores = pontos(m);
+    return valores ? [{ valores, rotulo: texto(m.rotulo) ?? `Mês ${i + 1}` }] : [];
+  }) : [];
   const hoje = new Date().getDay();
   return {
     personalizado: r.modo === "personalizado",
@@ -219,9 +221,11 @@ export function normalizarPerfil(raw: unknown): PerfilAssinar {
     videos: semNulos<Video>(r.videos, (x) => (texto(x?.titulo) && texto(x?.capa)
       ? { titulo: x.titulo, aula: texto(x.aula) ?? "", minuto: texto(x.minuto) ?? "", capa: x.capa, reserva: texto(x.capa_reserva), dosha, url: texto(x.url) } : null)) ?? g.videos,
     relatos: semNulos<Relato>(r.relatos, (x) => (texto(x?.texto) ? { texto: x.texto, credencial: texto(x.assinatura) ?? texto(x.credencial) ?? "", parecido: x.parecido === true } : null)) ?? g.relatos,
-    revisoes: meses.length ? meses.map((m: any) => pontos(m)!) : g.revisoes,
-    rotulos_revisao: meses.length ? meses.map((m: any, i: number) => texto(m.rotulo) ?? `Mês ${i + 1}`) : g.rotulos_revisao,
+    revisoes: meses.map((m) => m.valores),
+    rotulos_revisao: meses.map((m) => m.rotulo),
     revisao_exemplo: meses.length ? rev.exemplo !== false : true,
+    revisao_resumo: texto(rev?.resumo) ?? "",
+    revisao_grafico_html: texto(rev?.grafico_html) ?? "",
   };
 }
 

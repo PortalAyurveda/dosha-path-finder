@@ -46,3 +46,25 @@ describe("dados da função assinar_perfil_do_usuario", () => {
     expect(revisaoDaPagina(PERFIL_GERAL).real).toBe(false);
   });
 });
+
+
+describe("revisão e relatos sem substituir dados do banco", () => {
+  it("preserva os seis meses, os três doshas, o resumo e o HTML", () => {
+    const meses = Array.from({ length: 6 }, (_, i) => ({ rotulo: `Mês ${i + 1}`, vata: 47 - i * 4, pitta: 23 - i, kapha: 13 - i }));
+    const resumo = "Resumo devolvido pela função";
+    const html = '<section><h3>Seu acompanhamento regular</h3></section>';
+    const p = normalizarPerfil({ revisao: { meses, resumo, grafico_html: html } });
+    expect(p.revisoes).toEqual(meses.map(({ vata, pitta, kapha }) => ({ vata, pitta, kapha })));
+    expect(p.rotulos_revisao).toEqual(meses.map((m) => m.rotulo));
+    expect(p.revisao_resumo).toBe(resumo);
+    expect(p.revisao_grafico_html).toBe(html);
+  });
+  it("mantém os seis relatos na ordem recebida", () => {
+    const relatos = Array.from({ length: 6 }, (_, i) => ({ texto: `Relato ${i}`, assinatura: `Pessoa ${i}`, parecido: true }));
+    expect(normalizarPerfil({ relatos }).relatos.map((r) => r.texto)).toEqual(relatos.map((r) => r.texto));
+  });
+  it("não inventa números quando a revisão não foi recebida", () => {
+    expect(normalizarPerfil({}).revisoes).toEqual([]);
+    expect(PERFIL_GERAL.revisoes).toEqual([]);
+  });
+});

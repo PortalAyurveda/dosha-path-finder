@@ -15,10 +15,11 @@ import PixAssinaturaDialog from "@/components/assinar/PixAssinaturaDialog";
 import FaixaAviso from "@/components/FaixaAviso";
 import DemoAoVivo from "@/components/assinar/v2/DemoAoVivo";
 import {
-  Botao, BarraFixa, Jornada, Professor, Receitas, Recebe, Relatos, RodapeFinal, Rotulo, SeloOk, SemanaPorDentro, Sub, Titulo, Videos,
+  Botao, BarraFixa, Jornada, Professor, Recebe, Relatos, RodapeFinal, Rotulo, Secao, SeloOk, SemanaPorDentro, Sub, Titulo, Videos,
 } from "@/components/assinar/v2/Blocos";
 import { PERFIL_GERAL, useAssinarPerfil, revisaoDaPagina, fraseDoQuadro, type Pontos } from "@/lib/assinarPerfil";
-import GraficoMeses from "@/components/meudosha/v2/GraficoMeses";
+import { Html } from "@/components/atividades/base";
+import ReceitasCatalogo from "@/components/assinar/v2/ReceitasCatalogo";
 import { linhasDoPlano, type PlanoCard } from "@/components/assinar/v2/planos";
 
 import {
@@ -621,15 +622,19 @@ const Assinar = () => {
           </div>
         </section>
 
-        {perfil.teste && (
-          <section className="px-5 py-8 md:px-6" style={{ background: "#fff" }}>
-            <div className="mx-auto max-w-[760px]"><GraficoMeses idPublico={perfil.teste.id_publico} /></div>
-          </section>
+        {perfil.revisao_grafico_html && (
+          <Secao fundo="branco">
+            <Titulo>Todo mês o seu corpo é medido de novo</Titulo>
+            <Sub>Você vê onde começou, o que mudou e para onde a rotina leva o seu quadro.</Sub>
+            <div data-testid="assinar-acompanhamento" className="mx-auto max-w-[900px] rounded-2xl border border-border bg-card p-4 md:p-6">
+              <Html html={perfil.revisao_grafico_html} />
+            </div>
+          </Secao>
         )}
         <Jornada />
         <Recebe onPlanos={irParaPlanos} />
         <SemanaPorDentro perfil={perfil} />
-        <Receitas perfil={perfil} />
+        <ReceitasCatalogo perfil={perfil} />
         <Videos perfil={perfil} />
         <Relatos perfil={perfil} />
 

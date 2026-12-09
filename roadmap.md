@@ -118,3 +118,8 @@
 - [x] Crédito: esclarecer reserva, valores e retorno do pagamento; testes e telas 390/computador com respostas simuladas.
 - [x] WhatsApp nas compras e carrinho, preservando Akasha/tutor; 47 testes e telas públicas/carrinho em 390 e 1366 px, sem cobrir botões.
 - [x] Restaurar o visual compacto da home logada com gráficos, folha e banner atualidades; 20 testes e telas 1214/390 com conta simulada e CMS público (cartão 436,5 px; conjunto 578,5 px).
+
+- [x] Assinar: revisão com dados e HTML do banco, abas reiniciáveis e seis relatos.
+- [x] Assinar: consulta e filtros do catálogo real com busca automática, sem exemplos locais.
+- [ ] Assinar: carregar catálogo para visitante e conferir com login — bloqueado: receitas_catalogo retorna 401/permission denied para visitante; Supabase externo sem sessão disponível.
+- [x] Assinar: 49 testes e conferência dos gráficos, abas, seis relatos e ausência de rolagem lateral em 1440, 390 e 320 px; compra e FAQ preservados.

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { LineChart, Line, XAxis, YAxis, ReferenceArea, ResponsiveContainer } from "recharts";
-import { DOSHA_LEVELS, getLevel } from "@/components/charts/ClinicalThermometer";
+import { LineChart, Line, XAxis, YAxis, ReferenceArea, ResponsiveContainer, LabelList } from "recharts";
+import { DOSHA_LEVELS } from "@/components/charts/ClinicalThermometer";
 import type { PerfilAssinar, Pontos } from "@/lib/assinarPerfil";
 import { AKASHA_LOGO, APOIO, COR_DOSHA, CREME, LINHA, NAVY, NAVY2, SALMAO, SALMAO_D, SANS, SERIF, VERDE, VERDE_BG, OURO, negrito, usarReserva } from "./estilo";
 import { SeloModo } from "./Blocos";
@@ -26,19 +26,21 @@ function Negrito({ t }: { t: string }) {
 function Converse({ perfil, ativo, exemplo }: { perfil: PerfilAssinar; ativo: boolean; exemplo: boolean }) {
   const [vistas, setVistas] = useState(0);
   const [digitando, setDigitando] = useState(false);
+  const [receitaVista, setReceitaVista] = useState(-1);
   const caixa = useRef<HTMLDivElement>(null);
   const msgs = perfil.conversa;
   useEffect(() => {
     if (!ativo) return;
-    if (semMovimento()) { setVistas(msgs.length); return; }
+    if (semMovimento()) { setVistas(msgs.length); setReceitaVista(msgs.length); return; }
     let vivo = true;
-    setVistas(0);
+    setVistas(0); setReceitaVista(-1);
     (async () => {
       for (let i = 0; i < msgs.length; i++) {
         if (msgs[i].de === "t") { setDigitando(true); await esperar(1300); if (!vivo) return; setDigitando(false); }
         else await esperar(700);
         if (!vivo) return;
         setVistas(i + 1);
+        if (msgs[i].receita) { await esperar(650); if (!vivo) return; setReceitaVista(i); }
         await esperar(msgs[i].de === "t" ? 4200 : 900);
         if (!vivo) return;
       }
@@ -48,7 +50,7 @@ function Converse({ perfil, ativo, exemplo }: { perfil: PerfilAssinar; ativo: bo
   useEffect(() => {
     const c = caixa.current;
     if (c) c.scrollTo({ top: c.scrollHeight, behavior: "smooth" });
-  }, [vistas, digitando]);
+  }, [vistas, digitando, receitaVista]);
   return (
     <>
       <Cabeca titulo={perfil.teste ? `A Akasha conhece o seu ${perfil.dosha_agravado}` : "A Akasha conhece o seu dosha"} exemplo={exemplo} />
@@ -69,7 +71,7 @@ function Converse({ perfil, ativo, exemplo }: { perfil: PerfilAssinar; ativo: bo
                 style={{ background: m.de === "t" ? "hsl(280 30% 56% / .1)" : "hsl(252 29% 26% / .2)", color: "hsl(252 29% 26%)" }}
               >
                 <Negrito t={m.texto} />
-                {m.receita && (
+                {m.receita && receitaVista >= i && (
                   <div className="mt-2 flex items-center gap-2.5 rounded-xl border bg-white p-1.5" style={{ borderColor: "hsl(220 20% 88%)" }}>
                     <img src={m.receita.imagem} alt="" className="h-[46px] w-[46px] rounded-[9px] object-cover" loading="lazy" />
                     <div>
@@ -175,48 +177,36 @@ function Semana({ perfil, ativo, exemplo }: { perfil: PerfilAssinar; ativo: bool
 }
 
 /* ---------- 4. Revisão ---------- */
-function Revisao({ serie, rotulos, real, ativo, exemplo, agravado }: { serie: Pontos[]; rotulos: string[]; real: boolean; ativo: boolean; exemplo: boolean; agravado: "Vata" | "Pitta" | "Kapha" }) {
-  const chave = agravado.toLowerCase() as keyof Pontos;
+function Revisao({ serie, rotulos, ativo, agravado, resumo }: { serie: Pontos[]; rotulos: string[]; ativo: boolean; agravado: "Vata" | "Pitta" | "Kapha"; resumo: string }) {
   const faixa = DOSHA_LEVELS[agravado].find((l) => l.label === "Normal");
   const dados = serie.map((p, i) => ({ mes: rotulos[i] ?? `Mês ${i + 1}`, ...p }));
-  const primeiro = serie[0][chave], ultimo = serie[serie.length - 1][chave];
   const max = Math.max(50, ...serie.flatMap((p) => [p.vata, p.pitta, p.kapha]));
-  return (
-    <>
-      <Cabeca titulo={real ? "Sua revisão · os 3 doshas" : "Revisão mensal · os 3 doshas"} exemplo={exemplo} />
-      <div className="rounded-xl border bg-white p-3" style={{ borderColor: LINHA }}>
-        <div className="h-[172px] w-full">
-          {ativo && (
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={dados} margin={{ top: 14, right: 14, left: -8, bottom: 0 }}>
-                {faixa && <ReferenceArea y1={faixa.min} y2={faixa.max} fill={VERDE_BG} fillOpacity={1} />}
-                <XAxis dataKey="mes" tick={{ fill: APOIO, fontSize: 10 }} stroke={LINHA} padding={{ left: 12, right: 12 }} />
-                <YAxis domain={[0, Math.ceil(max / 5) * 5]} tick={{ fill: APOIO, fontSize: 10 }} stroke={LINHA} width={30} />
-                {(["Vata", "Pitta", "Kapha"] as const).map((d, i) => (
-                  <Line key={d} type="linear" dataKey={d.toLowerCase()} name={d} stroke={COR_DOSHA[d]} strokeWidth={3}
-                    dot={{ r: 4.2, fill: "#fff", stroke: COR_DOSHA[d], strokeWidth: 2.5 }}
-                    isAnimationActive={!semMovimento()} animationBegin={200 + i * 250} animationDuration={2400} />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
-          )}
-        </div>
-        <div className="mt-1 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[12px] font-semibold" style={{ color: NAVY }}>
-          {(["Vata", "Pitta", "Kapha"] as const).map((d) => (
-            <span key={d} className="inline-flex items-center"><i className="mr-1.5 inline-block h-[9px] w-[9px] rounded-full" style={{ background: COR_DOSHA[d] }} />{d}</span>
-          ))}
-          {faixa && <span className="inline-flex items-center"><i className="mr-1.5 inline-block h-[9px] w-[9px] rounded-[3px] border" style={{ background: VERDE_BG, borderColor: "#BFD8C5" }} />Faixa normal do {agravado}</span>}
-        </div>
+  return <>
+    <div className="mb-3 text-[14px] font-bold" style={{ color: NAVY }}>Revisão mensal · os 3 doshas</div>
+    <div className="rounded-xl border bg-white p-3" style={{ borderColor: LINHA }}>
+      <div className="h-[220px] w-full">
+        {ativo && dados.length > 0 && <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={dados} margin={{ top: 22, right: 22, left: 0, bottom: 0 }}>
+            {faixa && <ReferenceArea y1={faixa.min} y2={faixa.max} fill={VERDE_BG} fillOpacity={1} />}
+            <XAxis dataKey="mes" tick={{ fill: APOIO, fontSize: 10 }} stroke={LINHA} padding={{ left: 12, right: 12 }} />
+            <YAxis domain={[0, Math.ceil(max / 5) * 5]} tick={{ fill: APOIO, fontSize: 10 }} stroke={LINHA} width={26} />
+            {(["Vata", "Pitta", "Kapha"] as const).map((d, i) => <Line key={d} type="linear" dataKey={d.toLowerCase()} name={d} stroke={COR_DOSHA[d]} strokeWidth={3}
+              dot={{ r: 3, fill: COR_DOSHA[d] }} isAnimationActive={!semMovimento()} animationBegin={i * 200} animationDuration={1800}>
+              <LabelList dataKey={d.toLowerCase()} position="top" offset={8} fill={COR_DOSHA[d]} fontSize={12} fontWeight={700}
+                content={(props: any) => {
+                  if (props.index !== 0 && props.index !== dados.length - 1) return null;
+                  return <text x={props.x} y={Number(props.y) - 10} textAnchor="middle" fill={COR_DOSHA[d]} fontSize={12} fontWeight={700}>{props.value}</text>;
+                }} />
+            </Line>)}
+          </LineChart>
+        </ResponsiveContainer>}
       </div>
-      <div className="mt-2.5 rounded-xl border px-3.5 py-2.5 text-[14px] animate-in fade-in duration-500" style={{ background: VERDE_BG, borderColor: "#CFE3D3", color: NAVY }}>
-        {serie.length === 1 ? (
-          <><b>Seu {agravado} hoje: {ultimo} ({getLevel(ultimo, DOSHA_LEVELS[agravado])}).</b> A cada revisão, um ponto novo entra no gráfico e a rotina se ajusta.</>
-        ) : (
-          <><b>{agravado} de {primeiro} ({getLevel(primeiro, DOSHA_LEVELS[agravado])}) para {ultimo} ({getLevel(ultimo, DOSHA_LEVELS[agravado])}) em {serie.length} revisões.</b> Todo mês a rotina é ajustada ao seu novo quadro.</>
-        )}
+      <div className="mt-1 flex flex-wrap justify-center gap-4 text-[12px] font-semibold" style={{ color: NAVY }}>
+        {(["Vata", "Pitta", "Kapha"] as const).map((d) => <span key={d}><i className="mr-1.5 inline-block h-2 w-2 rounded-full" style={{ background: COR_DOSHA[d] }} />{d}</span>)}
       </div>
-    </>
-  );
+    </div>
+    {resumo && <p className="mt-3 rounded-xl border px-3.5 py-2.5 text-[14px]" style={{ background: VERDE_BG, borderColor: LINHA, color: NAVY }}>{resumo}</p>}
+  </>;
 }
 
 function Cabeca({ titulo, exemplo }: { titulo: string; exemplo: boolean }) {
@@ -248,11 +238,6 @@ export default function DemoAoVivo({ perfil, exemplo, revisao, rotulosRevisao, r
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  useEffect(() => {
-    if (aba < 0 || semMovimento()) return;
-    const t = setTimeout(() => setAba((a) => (a + 1) % ABAS.length), ABAS[aba].seg * 1000);
-    return () => clearTimeout(t);
-  }, [aba, volta]);
   const escolher = (i: number) => { setAba(i); setVolta((v) => v + 1); };
   const atual = Math.max(aba, 0);
   return (
@@ -272,11 +257,11 @@ export default function DemoAoVivo({ perfil, exemplo, revisao, rotulosRevisao, r
       <style>{`@keyframes assinarBarra{from{width:0}to{width:100%}}`}</style>
       <div className="relative h-[520px] md:h-[470px]">
         {[0, 1, 2, 3].filter((i) => i === atual).map((i) => (
-          <div key={i} role="tabpanel" className="absolute inset-0 flex flex-col bg-white p-4 animate-in fade-in duration-300">
+          <div key={`${i}-${volta}`} role="tabpanel" className="absolute inset-0 flex flex-col bg-white p-4 animate-in fade-in duration-300">
             {i === 0 && <Converse perfil={perfil} ativo={aba === 0} exemplo={exemplo} />}
             {i === 1 && <Pesquise perfil={perfil} ativo={aba === 1} exemplo={exemplo} />}
             {i === 2 && <Semana perfil={perfil} ativo={aba === 2} exemplo={exemplo} />}
-            {i === 3 && <Revisao serie={revisao} rotulos={rotulosRevisao} real={revisaoReal} ativo={aba === 3} exemplo={!revisaoReal} agravado={agravadoRevisao} />}
+            {i === 3 && <Revisao serie={revisao} rotulos={rotulosRevisao} ativo={aba === 3} agravado={agravadoRevisao} resumo={perfil.revisao_resumo} />}
           </div>
         ))}
       </div>

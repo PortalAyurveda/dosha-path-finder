@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import type { PerfilAssinar, ReceitaGrade } from "@/lib/assinarPerfil";
+import type { PerfilAssinar } from "@/lib/assinarPerfil";
 import { APOIO, COR_DOSHA, CREME, LILAS, LINHA, LOGO_BRANCO, NAVY, NAVY2, OURO_BG, OURO_D, SALMAO, SALMAO_D, SANS, SERIF, TEXTO, VERDE, VERDE_BG, ilustra, usarReserva } from "./estilo";
 
 /** Selo do canto: "Exemplo" no modo geral, "Montado para o seu teste" no personalizado. */
@@ -193,66 +193,6 @@ export function SemanaPorDentro({ perfil }: { perfil: PerfilAssinar }) {
   );
 }
 
-/* ---------- 127 receitas ---------- */
-type Filtro = "todas" | ReceitaGrade["refeicao"];
-const FILTROS: { k: Filtro; t: string }[] = [
-  { k: "todas", t: "Todas" }, { k: "cafe", t: "Café" }, { k: "almoco", t: "Almoço" }, { k: "jantar", t: "Jantar" }, { k: "bebida", t: "Bebidas" },
-];
-const REDUZ = [
-  { k: "vata" as const, t: "Reduz Vata", bg: "#E6ECFF", bd: "#B8C6FF", cor: COR_DOSHA.Vata },
-  { k: "pitta" as const, t: "Reduz Pitta", bg: "#FFE6E6", bd: "#FFB8B8", cor: COR_DOSHA.Pitta },
-  { k: "kapha" as const, t: "Reduz Kapha", bg: "#E6F4E1", bd: "#BCDDB2", cor: COR_DOSHA.Kapha },
-];
-export function filtrarReceitas(lista: ReceitaGrade[], refeicao: Filtro, dosha: "vata" | "pitta" | "kapha" | null, semLeite: boolean) {
-  return lista.filter((r) => (refeicao === "todas" || r.refeicao === refeicao) && (!dosha || r.reduz.includes(dosha)) && (!semLeite || r.sem_leite));
-}
-export function Receitas({ perfil }: { perfil: PerfilAssinar }) {
-  const [refeicao, setRefeicao] = useState<Filtro>("todas");
-  const [dosha, setDosha] = useState<"vata" | "pitta" | "kapha" | null>(null);
-  const [semLeite, setSemLeite] = useState(false);
-  const lista = filtrarReceitas(perfil.receitas, refeicao, dosha, semLeite).slice(0, 8);
-  const chip = (on: boolean, extra?: { bg: string; bd: string }) => (on ? { background: NAVY, color: "#fff", borderColor: NAVY } : { background: extra?.bg ?? CREME, borderColor: extra?.bd ?? LINHA, color: NAVY });
-  return (
-    <Secao fundo="branco">
-      <div className="mb-3 text-center"><SeloModo personalizado={perfil.personalizado} /></div>
-      <Titulo>{perfil.total_receitas} receitas com foto, e você filtra pelo seu dosha.</Titulo>
-      <Sub>Busque por refeição ou por dosha. {perfil.total_sem_leite} delas não levam leite.</Sub>
-      <div className="mb-6 flex flex-wrap items-center justify-center gap-2">
-        {FILTROS.map((f) => <button key={f.k} type="button" aria-pressed={refeicao === f.k} onClick={() => setRefeicao(f.k)} className="rounded-full border px-[15px] py-2 text-[13px] font-bold" style={chip(refeicao === f.k)}>{f.t}</button>)}
-        <span aria-hidden className="mx-1 h-6 w-px" style={{ background: LINHA }} />
-        {REDUZ.map((f) => <button key={f.k} type="button" aria-pressed={dosha === f.k} onClick={() => setDosha(dosha === f.k ? null : f.k)} className="rounded-full border px-[15px] py-2 text-[13px] font-bold" style={chip(dosha === f.k, f)}>{f.t}</button>)}
-        <button type="button" aria-pressed={semLeite} onClick={() => setSemLeite(!semLeite)} className="rounded-full border px-[15px] py-2 text-[13px] font-bold" style={chip(semLeite)}>Sem leite</button>
-      </div>
-      {lista.length === 0 ? (
-        <p className="text-center text-[15px]" style={{ color: APOIO }}>Nenhum exemplo com esses filtros aqui. No Portal, a lista completa tem muito mais.</p>
-      ) : (
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
-          {lista.map((r) => {
-            const corpo = (
-              <>
-                <img src={r.imagem} alt="" loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
-                <div className="px-3 pb-4 pt-3 md:px-4 md:pt-3.5">
-                  <span className="mb-1.5 inline-block text-[11px] font-bold uppercase tracking-[.1em]" style={{ color: SALMAO_D }}>{r.categoria}</span>
-                  <h3 className="mb-1 text-[15px] font-semibold leading-snug md:text-[16px]" style={{ fontFamily: SERIF, color: NAVY }}>{r.titulo}</h3>
-                  <p className="text-[13px] md:text-[14px]" style={{ color: APOIO }}>{r.resumo}</p>
-                </div>
-              </>
-            );
-            const cls = "flex flex-col overflow-hidden rounded-2xl border";
-            const st = { background: CREME, borderColor: LINHA };
-            return r.slug
-              ? <Link key={r.titulo} to={`/receita/${r.slug}`} className={cls} style={st}>{corpo}</Link>
-              : <div key={r.titulo} className={cls} style={st}>{corpo}</div>;
-          })}
-        </div>
-      )}
-      <p className="mt-[18px] text-center text-[14px]" style={{ color: APOIO }}>
-        {perfil.personalizado ? `Exemplos reais do Portal, escolhidos para o seu ${perfil.dosha_agravado}.` : "Exemplos reais do Portal. Receitas filtradas por Vata, as outras seguem o mesmo padrão."}
-      </p>
-    </Secao>
-  );
-}
-
 /* ---------- Vídeos ---------- */
 export function Videos({ perfil }: { perfil: PerfilAssinar }) {
   return (
@@ -297,7 +237,6 @@ export function Relatos({ perfil }: { perfil: PerfilAssinar }) {
         {perfil.relatos.map((r) => (
           <Revela key={r.texto} className="h-full">
             <Cartao fundo={CREME} className="flex h-full flex-col gap-3">
-              {r.parecido && <span className="w-fit rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[.08em]" style={{ color: OURO_D, background: OURO_BG }}>Perfil parecido com o seu</span>}
               <span aria-hidden className="h-5 text-[40px] font-semibold leading-[0.6]" style={{ fontFamily: SERIF, color: SALMAO }}>“</span>
               <p className="flex-1 whitespace-pre-line text-[15px]" style={{ color: TEXTO }}>{r.texto}</p>
               <small className="text-[11px] font-bold uppercase leading-[1.4] tracking-[.06em]" style={{ color: VERDE }}>{r.credencial}</small>
