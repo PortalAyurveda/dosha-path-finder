@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Save } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import TabelaUnidades from "../TabelaUnidades";
+import NovoUnidadesDialog from "../NovoUnidadesDialog";
+import { Campo } from "../edicao";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -14,9 +16,7 @@ import {
 } from "@/components/ui/table";
 import { samkhyaSupabase } from "@/integrations/supabase/samkhya-client";
 import {
-  SemaforoDot,
   mesesEstoqueSemaforo,
-  mesesEstoque,
   SEMAFORO_ORDEM,
   SEMAFORO_BG_LIGHT,
 } from "../semaforo";
@@ -24,18 +24,14 @@ import { useEstoqueCtx } from "../EstoqueContext";
 
 interface EtRow {
   id: number;
-  produto_id: number;
+  produto_id: number | null;
   produto_nome: string;
   qnt_estoque: number;
   estimativa_mensal: number | null;
   atualizado_em: string | null;
 }
 
-const fmtDate = (s: string | null) =>
-  s ? new Date(s).toLocaleDateString("pt-BR") : "—";
-
 export default function TabEtiquetas() {
-  const qc = useQueryClient();
   const { qtdProduzir } = useEstoqueCtx();
 
   const { data = [] } = useQuery({
@@ -49,7 +45,18 @@ export default function TabEtiquetas() {
     },
   });
 
-  const [edit, setEdit] = useState<Record<number, string>>({});
+  const [novo, setNovo] = useState(false);
+  const [produtoId, setProdutoId] = useState("nenhum");
+
+  const { data: produtos = [] } = useQuery({
+    queryKey: ["sk-v2", "produtos-etiqueta"],
+    queryFn: async () => {
+      const { data, error } = await samkhyaSupabase.from("produtos").select("id,nome").order("nome");
+      if (error) throw error;
+      return (data ?? []) as { id: number; nome: string }[];
+    },
+  });
+  const nomeProduto = new Map(produtos.map((p) => [p.id, p.nome]));
 
   const rows = useMemo(() => {
     return [...data].sort((a, b) => {
@@ -62,7 +69,7 @@ export default function TabEtiquetas() {
   const planejados = useMemo(() => {
     return rows
       .map((r) => {
-        const nec = qtdProduzir[r.produto_id] ?? 0;
+        const nec = (r.produto_id ? qtdProduzir[r.produto_id] : 0) ?? 0;
         return {
           ...r,
           necessario: nec,
@@ -73,90 +80,46 @@ export default function TabEtiquetas() {
       .filter((r) => r.necessario > 0);
   }, [rows, qtdProduzir]);
 
-  const salvar = async (r: EtRow) => {
-    const v = edit[r.id];
-    if (v === undefined) return;
-    try {
-      const { error } = await samkhyaSupabase
-        .from("etiquetas_estoque")
-        .update({ qnt_estoque: Number(v) || 0 })
-        .eq("id", r.id);
-      if (error) throw error;
-      toast.success("Salvo");
-      setEdit((s) => {
-        const n = { ...s };
-        delete n[r.id];
-        return n;
-      });
-      qc.invalidateQueries({ queryKey: ["sk-v2"] });
-    } catch (e: any) {
-      toast.error(e?.message ?? "Erro");
-    }
-  };
-
   return (
     <div className="space-y-4">
-      <div className="rounded border bg-card overflow-x-auto">
-        <Table className="min-w-[820px]">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-10"></TableHead>
-              <TableHead>Etiqueta (produto)</TableHead>
-              <TableHead className="text-right">Estoque (unid.)</TableHead>
-              <TableHead className="text-right">Estimativa /mês</TableHead>
-              <TableHead className="text-right">Meses</TableHead>
-              <TableHead>Atualizado</TableHead>
-              <TableHead className="w-16"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((r) => {
-              const s = mesesEstoqueSemaforo(r.qnt_estoque, r.estimativa_mensal);
-              const m = mesesEstoque(r.qnt_estoque, r.estimativa_mensal);
-              const v = edit[r.id];
-              return (
-                <TableRow key={r.id}>
-                  <TableCell>
-                    <SemaforoDot s={s} />
-                  </TableCell>
-                  <TableCell className="font-medium">{r.produto_nome}</TableCell>
-                  <TableCell className="text-right">
-                    <Input
-                      type="number"
-                      className="h-8 w-24 text-right ml-auto"
-                      value={v !== undefined ? v : String(r.qnt_estoque ?? 0)}
-                      onChange={(ev) =>
-                        setEdit((s) => ({ ...s, [r.id]: ev.target.value }))
-                      }
-                    />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {Number(r.estimativa_mensal ?? 0).toLocaleString("pt-BR")}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {m == null ? "—" : m.toFixed(1)}
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">
-                    {fmtDate(r.atualizado_em)}
-                  </TableCell>
-                  <TableCell>
-                    {v !== undefined && (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-7 w-7"
-                        onClick={() => salvar(r)}
-                      >
-                        <Save className="size-3.5" />
-                      </Button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+      <div className="flex items-center justify-between">
+        <div className="text-sm text-muted-foreground">{rows.length} etiqueta(s)</div>
+        <Button size="sm" onClick={() => setNovo(true)}>
+          <Plus className="size-4 mr-1" /> Nova etiqueta
+        </Button>
       </div>
+      <TabelaUnidades
+        tabela="etiquetas_estoque"
+        campoNome="produto_nome"
+        tituloNome="Etiqueta"
+        rows={rows.map((r) => ({
+          ...r,
+          nome: r.produto_nome,
+          sub: r.produto_id ? `Produto: ${nomeProduto.get(r.produto_id) ?? "#" + r.produto_id}` : null,
+        }))}
+      />
+      <NovoUnidadesDialog
+        open={novo}
+        onOpenChange={setNovo}
+        titulo="Nova etiqueta"
+        tabela="etiquetas_estoque"
+        campoNome="produto_nome"
+        valoresExtras={{ produto_id: produtoId === "nenhum" ? null : Number(produtoId) }}
+        aoFechar={() => setProdutoId("nenhum")}
+        extras={
+          <Campo rotulo="Produto ligado">
+            <Select value={produtoId} onValueChange={setProdutoId}>
+              <SelectTrigger aria-label="Produto ligado"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="nenhum">Nenhum</SelectItem>
+                {produtos.map((p) => (
+                  <SelectItem key={p.id} value={String(p.id)}>{p.nome}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Campo>
+        }
+      />
 
       <div className="rounded border bg-card">
         <div className="px-3 py-2 border-b font-medium text-sm">

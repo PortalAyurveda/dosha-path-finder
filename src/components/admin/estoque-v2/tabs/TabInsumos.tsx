@@ -19,6 +19,7 @@ import {
   SEMAFORO_ORDEM,
   type Semaforo,
 } from "../semaforo";
+import { textoErro } from "../edicao";
 import IngredienteFormDialog from "../IngredienteFormDialog";
 
 interface Row {
@@ -69,11 +70,12 @@ export default function TabInsumos() {
   });
   const [editing, setEditing] = useState<number | null>(null);
   const [edit, setEdit] = useState<{
+    nome: string;
     qnt_estoque_g: string;
     preco_kg: string;
     categoria: string;
     notas: string;
-  }>({ qnt_estoque_g: "", preco_kg: "", categoria: "", notas: "" });
+  }>({ nome: "", qnt_estoque_g: "", preco_kg: "", categoria: "", notas: "" });
   const [dialogOpen, setDialogOpen] = useState(false);
 
   const rows = useMemo(() => {
@@ -109,6 +111,7 @@ export default function TabInsumos() {
       .single();
     setEditing(r.id);
     setEdit({
+      nome: r.nome,
       qnt_estoque_g: String(Math.round(Number(r.qnt_estoque_g ?? 0))),
       preco_kg: String(Number(r.preco_kg ?? 0)),
       categoria: r.categoria ?? "",
@@ -122,6 +125,7 @@ export default function TabInsumos() {
       const { error } = await samkhyaSupabase
         .from("ingredientes")
         .update({
+          ...(edit.nome.trim() ? { nome: edit.nome.trim() } : {}),
           qnt_estoque_g: Number(edit.qnt_estoque_g) || 0,
           preco_kg: Number(edit.preco_kg) || 0,
           categoria: edit.categoria.trim() || null,
@@ -133,7 +137,7 @@ export default function TabInsumos() {
       setEditing(null);
       qc.invalidateQueries({ queryKey: ["sk-v2"] });
     } catch (e: any) {
-      toast.error(e?.message ?? "Erro");
+      toast.error(textoErro(e));
     }
   };
 
@@ -189,7 +193,16 @@ export default function TabInsumos() {
                     <SemaforoDot s={semaforoDeLinha(r)} />
                   </TableCell>
                   <TableCell>
-                    <div className="font-medium">{r.nome}</div>
+                    {isEditing ? (
+                      <Input
+                        aria-label="Nome do ingrediente"
+                        className="h-8 text-sm"
+                        value={edit.nome}
+                        onChange={(e) => setEdit((s) => ({ ...s, nome: e.target.value }))}
+                      />
+                    ) : (
+                      <div className="font-medium">{r.nome}</div>
+                    )}
                     {isEditing ? (
                       <Input
                         className="h-7 mt-1 text-xs"

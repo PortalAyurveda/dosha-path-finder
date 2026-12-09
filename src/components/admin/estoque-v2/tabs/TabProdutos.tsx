@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowRight, Pencil, Save, X } from "lucide-react";
+import { Campo, atualizar, numero } from "../edicao";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -29,6 +30,19 @@ import ResultadoProducaoModal from "../ResultadoProducaoModal";
 export default function TabProdutos() {
   const { qtdProduzir, setQtd } = useEstoqueCtx();
   const [resultadoOpen, setResultadoOpen] = useState(false);
+  const qc = useQueryClient();
+  const [editando, setEditando] = useState<number | null>(null);
+  const [ed, setEd] = useState({ estoque: "", estimativa: "" });
+  const salvarProduto = async (id: number) => {
+    const ok = await atualizar("produtos", id, {
+      estoque_atual: Math.round(numero(ed.estoque)),
+      estimativa_mensal: numero(ed.estimativa),
+    });
+    if (ok) {
+      setEditando(null);
+      qc.invalidateQueries({ queryKey: ["sk-v2"] });
+    }
+  };
 
   const { data: produtos = [] } = useQuery({
     queryKey: ["sk-v2", "produtos"],
@@ -140,7 +154,10 @@ export default function TabProdutos() {
         </div>
         <div className="flex-1 overflow-y-auto p-3 space-y-2">
           {rows.map((p) => {
-            const s = mesesEstoqueSemaforo(p.estoque_atual ?? 0, p.estimativa_mensal);
+            const isEd = editando === p.id;
+            const s = isEd
+              ? mesesEstoqueSemaforo(numero(ed.estoque), numero(ed.estimativa))
+              : mesesEstoqueSemaforo(p.estoque_atual ?? 0, p.estimativa_mensal);
             const unid = qtdProduzir[p.id] ?? 0;
             return (
               <div
@@ -151,10 +168,56 @@ export default function TabProdutos() {
                   <SemaforoDot s={s} />
                   <div className="flex-1 min-w-0">
                     <div className="font-medium truncate">{p.nome}</div>
-                    <div className="text-xs text-muted-foreground">
-                      Estoque atual: {p.estoque_atual ?? 0} un.
-                    </div>
+                    {isEd ? (
+                      <div className="mt-1 grid grid-cols-2 gap-2">
+                        <Campo rotulo="Estoque atual (un.)">
+                          <Input
+                            type="number"
+                            inputMode="numeric"
+                            className="h-9"
+                            value={ed.estoque}
+                            onChange={(e) => setEd((v) => ({ ...v, estoque: e.target.value }))}
+                          />
+                        </Campo>
+                        <Campo rotulo="Estimativa por mês">
+                          <Input
+                            type="number"
+                            inputMode="numeric"
+                            className="h-9"
+                            value={ed.estimativa}
+                            onChange={(e) => setEd((v) => ({ ...v, estimativa: e.target.value }))}
+                          />
+                        </Campo>
+                      </div>
+                    ) : (
+                      <div className="text-xs text-muted-foreground">
+                        Estoque atual: {p.estoque_atual ?? 0} un. · Estimativa: {Number(p.estimativa_mensal ?? 0).toLocaleString("pt-BR")} /mês
+                      </div>
+                    )}
                   </div>
+                  {isEd ? (
+                    <div className="flex gap-1 shrink-0">
+                      <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Salvar" onClick={() => salvarProduto(p.id)}>
+                        <Save className="size-4" />
+                      </Button>
+                      <Button size="icon" variant="ghost" className="h-8 w-8" aria-label="Cancelar" onClick={() => setEditando(null)}>
+                        <X className="size-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      className="h-8 w-8 shrink-0"
+                      aria-label={`Editar ${p.nome}`}
+                      onClick={() => {
+                        setEditando(p.id);
+                        setEd({ estoque: String(p.estoque_atual ?? 0), estimativa: String(p.estimativa_mensal ?? 0) });
+                      }}
+                    >
+                      <Pencil className="size-4" />
+                    </Button>
+                  )}
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground block mb-1">

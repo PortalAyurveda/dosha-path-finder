@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Save } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
+import TabelaUnidades from "../TabelaUnidades";
+import NovoUnidadesDialog from "../NovoUnidadesDialog";
+import { Campo } from "../edicao";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -17,9 +19,7 @@ import {
   type SkProduto,
 } from "@/integrations/supabase/samkhya-client";
 import {
-  SemaforoDot,
   mesesEstoqueSemaforo,
-  mesesEstoque,
   SEMAFORO_ORDEM,
   SEMAFORO_BG_LIGHT,
 } from "../semaforo";
@@ -34,11 +34,7 @@ interface PoteRow {
   atualizado_em: string | null;
 }
 
-const fmtDate = (s: string | null) =>
-  s ? new Date(s).toLocaleDateString("pt-BR") : "—";
-
 export default function TabPotes() {
-  const qc = useQueryClient();
   const { qtdProduzir } = useEstoqueCtx();
 
   const { data = [] } = useQuery({
@@ -65,7 +61,8 @@ export default function TabPotes() {
     },
   });
 
-  const [edit, setEdit] = useState<Record<number, string>>({});
+  const [novo, setNovo] = useState(false);
+  const [tipo, setTipo] = useState("");
 
   const rows = useMemo(() => {
     return [...data].sort((a, b) => {
@@ -101,93 +98,35 @@ export default function TabPotes() {
       .filter((r) => r.necessario > 0);
   }, [rows, consumoPorPote]);
 
-  const salvar = async (r: PoteRow) => {
-    const v = edit[r.id];
-    if (v === undefined) return;
-    try {
-      const { error } = await samkhyaSupabase
-        .from("potes_estoque")
-        .update({ qnt_estoque: Number(v) || 0 })
-        .eq("id", r.id);
-      if (error) throw error;
-      toast.success("Salvo");
-      setEdit((s) => {
-        const n = { ...s };
-        delete n[r.id];
-        return n;
-      });
-      qc.invalidateQueries({ queryKey: ["sk-v2"] });
-    } catch (e: any) {
-      toast.error(e?.message ?? "Erro");
-    }
-  };
-
   return (
     <div className="space-y-4">
-      <div className="rounded border bg-card overflow-x-auto">
-        <Table className="min-w-[820px]">
-          <TableHeader>
-            <TableRow>
-              <TableHead className="w-10"></TableHead>
-              <TableHead>Tipo de pote</TableHead>
-              <TableHead className="text-right">Estoque (unid.)</TableHead>
-              <TableHead className="text-right">Estimativa /mês</TableHead>
-              <TableHead className="text-right">Meses</TableHead>
-              <TableHead>Atualizado</TableHead>
-              <TableHead className="w-16"></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((r) => {
-              const s = mesesEstoqueSemaforo(r.qnt_estoque, r.estimativa_mensal);
-              const m = mesesEstoque(r.qnt_estoque, r.estimativa_mensal);
-              const v = edit[r.id];
-              return (
-                <TableRow key={r.id}>
-                  <TableCell>
-                    <SemaforoDot s={s} />
-                  </TableCell>
-                  <TableCell>
-                    <div className="font-medium">{r.label}</div>
-                    <div className="text-xs text-muted-foreground">{r.tipo}</div>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Input
-                      type="number"
-                      className="h-8 w-24 text-right ml-auto"
-                      value={v !== undefined ? v : String(r.qnt_estoque ?? 0)}
-                      onChange={(ev) =>
-                        setEdit((s) => ({ ...s, [r.id]: ev.target.value }))
-                      }
-                    />
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {Number(r.estimativa_mensal ?? 0).toLocaleString("pt-BR")}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {m == null ? "—" : m.toFixed(1)}
-                  </TableCell>
-                  <TableCell className="text-xs text-muted-foreground">
-                    {fmtDate(r.atualizado_em)}
-                  </TableCell>
-                  <TableCell>
-                    {v !== undefined && (
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-7 w-7"
-                        onClick={() => salvar(r)}
-                      >
-                        <Save className="size-3.5" />
-                      </Button>
-                    )}
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
+      <div className="flex items-center justify-between">
+        <div className="text-sm text-muted-foreground">{rows.length} pote(s)</div>
+        <Button size="sm" onClick={() => setNovo(true)}>
+          <Plus className="size-4 mr-1" /> Novo pote
+        </Button>
       </div>
+      <TabelaUnidades
+        tabela="potes_estoque"
+        campoNome="label"
+        tituloNome="Pote"
+        rows={rows.map((r) => ({ ...r, nome: r.label, sub: r.tipo }))}
+      />
+      <NovoUnidadesDialog
+        open={novo}
+        onOpenChange={setNovo}
+        titulo="Novo pote"
+        tabela="potes_estoque"
+        campoNome="label"
+        valoresExtras={{ tipo: tipo.trim() }}
+        podeSalvar={!!tipo.trim()}
+        aoFechar={() => setTipo("")}
+        extras={
+          <Campo rotulo="Tipo">
+            <Input value={tipo} onChange={(e) => setTipo(e.target.value)} placeholder="ex.: vidro 200 ml" />
+          </Campo>
+        }
+      />
 
       <div className="rounded border bg-card">
         <div className="px-3 py-2 border-b font-medium text-sm">
