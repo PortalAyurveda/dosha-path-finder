@@ -18688,6 +18688,10 @@ export type Database = {
             Returns: Json
           }
       _pedidos_expirar: { Args: Record<PropertyKey, never>; Returns: undefined }
+      _preco_curso_usuario: {
+        Args: { p_curso_id: string; p_uid: string }
+        Returns: number
+      }
       _rag2_recanon_lote: { Args: { p_n?: number }; Returns: number }
       _reserva_devolver: {
         Args: { p_id: string; p_motivo: string; p_status?: string }
@@ -20765,6 +20769,7 @@ export type Database = {
       }
       meus_pedidos_consulta: { Args: Record<PropertyKey, never>; Returns: Json }
       meus_pontos_atencao: { Args: Record<PropertyKey, never>; Returns: Json }
+      meus_precos_cursos: { Args: Record<PropertyKey, never>; Returns: Json }
       minha_folha: { Args: { p_id: string }; Returns: Json }
       minha_rotina_por_teste: {
         Args: { p_teste_id: string }
