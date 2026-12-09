@@ -19374,6 +19374,16 @@ export type Database = {
         Returns: Json
       }
       assinar_receita_json: { Args: { p_slug: string }; Returns: Json }
+      assinar_revisao: {
+        Args: {
+          p_dosha: string
+          p_k: number
+          p_p: number
+          p_ref: number
+          p_v: number
+        }
+        Returns: Json
+      }
       assinar_video_json: {
         Args: { p_id: string; p_minuto: string; p_titulo: string }
         Returns: Json
