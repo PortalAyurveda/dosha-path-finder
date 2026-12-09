@@ -80,13 +80,21 @@ const UsarCredito = () => {
     queryKey: ["usar_credito_cursos", user?.id],
     enabled: logado,
     queryFn: async () => {
-      const [{ data: cs }, { data: mats }] = await Promise.all([
+      if (!user) return [];
+      const [{ data: cs }, { data: mats }, precosUsuario] = await Promise.all([
         supabase.from("cursos").select("id,slug,titulo,capa_url,preco,acesso_meses,acesso_ate").eq("ativo", true).neq("slug", EXCLUIDO).order("ordem"),
-        supabase.from("curso_matriculas").select("curso_id,expira_em,status").eq("user_id", user!.id),
+        supabase.from("curso_matriculas").select("curso_id,expira_em,status").eq("user_id", user.id),
+        Promise.resolve(supabase.rpc("meus_precos_cursos" as never)).catch(() => ({ data: null, error: true })),
       ]);
+      const precos = !precosUsuario.error && precosUsuario.data && typeof precosUsuario.data === "object" && !Array.isArray(precosUsuario.data)
+        ? precosUsuario.data as Record<string, unknown>
+        : {};
       const agora = Date.now();
       const tem = new Set((mats ?? []).filter((m) => m.status === "ativa" && (!m.expira_em || new Date(m.expira_em).getTime() > agora)).map((m) => m.curso_id));
-      return ((cs ?? []) as CursoCredito[]).filter((c) => !tem.has(c.id));
+      return ((cs ?? []) as CursoCredito[]).filter((c) => !tem.has(c.id)).map((c) => {
+        const preco = precos[c.id];
+        return { ...c, preco: typeof preco === "number" && Number.isFinite(preco) && preco >= 0 ? preco : c.preco };
+      });
     },
   });
 

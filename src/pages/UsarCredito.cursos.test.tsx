@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   saldo: { total: 200, so_portal: 200, samkhya_e_portal: 0 } as Record<string, number>,
   cursos: [] as unknown[],
+  cursosTabela: [] as unknown[],
+  buscarCursos: undefined as undefined | (() => Promise<unknown[]>),
   rpc: vi.fn(), invoke: vi.fn(), invalidate: vi.fn(),
 }));
 
@@ -12,20 +14,30 @@ vi.mock("@/contexts/UserContext", () => ({ useUser: () => ({ user: { id: "pessoa
 vi.mock("@/lib/cashBlack", async (original) => ({ ...await original<typeof import("@/lib/cashBlack")>(), useMeuCashback: () => ({ data: mocks.saldo }) }));
 vi.mock("@/hooks/useFreteGratisConfig", () => ({ useFreteGratisConfig: () => ({ data: { frete_gratis_ativo: false } }) }));
 vi.mock("@tanstack/react-query", () => ({
-  useQuery: ({ queryKey }: { queryKey: string[] }) => ({
+  useQuery: ({ queryKey, queryFn }: { queryKey: string[]; queryFn: () => Promise<unknown[]> }) => {
+    if (queryKey[0] === "usar_credito_cursos") mocks.buscarCursos = queryFn;
+    return ({
     data: queryKey[0] === "usar_credito_cursos" ? mocks.cursos
       : queryKey[0] === "usar_credito_loja" ? []
       : queryKey[0] === "meu_status_assinatura" ? null : [],
-  }),
+  }); },
   useQueryClient: () => ({ invalidateQueries: mocks.invalidate }),
 }));
 vi.mock("@/integrations/supabase/loja-client", () => ({ lojaSupabase: {} }));
 vi.mock("@/contexts/CartContext", () => ({ useCart: () => ({ atualizarQuantidade: vi.fn(), removerItem: vi.fn() }) }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: {
   rpc: mocks.rpc, functions: { invoke: mocks.invoke },
-  from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: {
+  from: (tabela: string) => {
+    const consulta = {
+      select: () => consulta, eq: () => consulta, neq: () => consulta,
+      order: async () => ({ data: mocks.cursosTabela }),
+      then: (resolve: (value: unknown) => unknown) => Promise.resolve({ data: tabela === "curso_matriculas" ? [] : mocks.cursosTabela }).then(resolve),
+      maybeSingle: async () => ({ data: {
     endereco: { cep: "01001000", rua: "Rua", numero: "1", bairro: "Centro", cidade: "São Paulo", uf: "SP" }, nome_completo: "Pessoa Teste", cpf: "52998224725", telefone: "11999999999",
-  } }) }) }) }),
+      } }),
+    };
+    return consulta;
+  },
 } }));
 import UsarCredito from "./UsarCredito";
 
@@ -36,6 +48,8 @@ const abrir = (rota: string) => render(<MemoryRouter initialEntries={[rota]}><Ro
 
 beforeEach(() => {
   mocks.cursos = [CURSO];
+  mocks.cursosTabela = [CURSO];
+  mocks.buscarCursos = undefined;
   mocks.saldo = { total: 200, so_portal: 200, samkhya_e_portal: 0 };
   Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, writable: true, value: vi.fn() });
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
@@ -44,6 +58,43 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllGlobals(); sessionStorage.clear(); });
 
 describe("?curso= na tela Usar meu crédito", () => {
+  const carregarPrecos = async () => {
+    abrir("/usar-credito");
+    if (!mocks.buscarCursos) throw new Error("Consulta de cursos não encontrada");
+    mocks.cursos = await mocks.buscarCursos();
+    cleanup();
+  };
+
+  it("Premium com 650 paga Dravya por 592,45, sobra 57,55 e resgata sem Mercado Pago", async () => {
+    mocks.cursosTabela = [{ ...CURSO, id: "dravya", slug: "dravya", titulo: "Dravya", preco: 697 }];
+    mocks.saldo = { total: 650, so_portal: 650, samkhya_e_portal: 0 };
+    mocks.rpc.mockImplementation(async (nome: string) => ({ data: nome === "meus_precos_cursos" ? { dravya: 592.45 } : {}, error: null }));
+    await carregarPrecos();
+    expect(mocks.rpc.mock.calls.filter(([nome]) => nome === "meus_precos_cursos")).toHaveLength(1);
+    expect(mocks.cursos).toEqual([expect.objectContaining({ preco: 592.45 })]);
+    const view = abrir("/usar-credito?curso=dravya");
+    await waitFor(() => expect(view.getByRole("button", { name: "Tirar" })).toBeInTheDocument());
+    expect(view.getAllByText(/R\$\s*592,45/).length).toBeGreaterThanOrEqual(2);
+    expect(view.getByText(/R\$\s*57,55/)).toBeInTheDocument();
+    expect(view.queryByRole("button", { name: "Usar crédito e pagar o resto" })).not.toBeInTheDocument();
+    fireEvent.click(view.getAllByRole("button", { name: "Usar meu crédito" })[0]);
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledWith("cashback_usar_cursos", { p_curso_ids: ["dravya"] }));
+    expect(mocks.invoke).not.toHaveBeenCalledWith("create-cartao-curso", expect.anything());
+  });
+
+  it("mantém o preço de tabela para quem recebe o mesmo preço sem Premium", async () => {
+    mocks.rpc.mockResolvedValue({ data: { c1: 299 }, error: null });
+    await carregarPrecos();
+    expect(mocks.cursos).toEqual([expect.objectContaining({ preco: 299 })]);
+  });
+
+  it.each(["erro", "exceção", "sem preço"])("usa o preço de tabela em caso de %s", async (falha) => {
+    if (falha === "exceção") mocks.rpc.mockRejectedValue(new Error("Indisponível"));
+    else mocks.rpc.mockResolvedValue({ data: falha === "erro" ? { c1: 100 } : {}, error: falha === "erro" ? { message: "Indisponível" } : null });
+    await carregarPrecos();
+    expect(mocks.cursos).toEqual([expect.objectContaining({ preco: 299 })]);
+  });
+
   it("não escolhe o curso quando o crédito não cobre e mostra a saída de pagar o resto", async () => {
     mocks.invoke.mockResolvedValue({ data: {}, error: null });
     const view = abrir("/usar-credito?curso=alimentacao");
