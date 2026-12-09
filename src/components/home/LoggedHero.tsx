@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { ClinicalThermometer } from "@/components/charts/ClinicalThermometer";
+import { ClinicalThermometer, DOSHA_LEVELS, getLevel } from "@/components/charts/ClinicalThermometer";
 const DoshaPieChart = lazy(() => import("@/components/charts/DoshaPieChart"));
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -34,18 +34,25 @@ type ItemDia = { slot: string; rotulo: string; nugget_id: string; slug: string |
 
 type Objetivo = { verbo: "Acalmar" | "Nutrir"; dosha: "Vata" | "Pitta" | "Kapha" };
 
-function calcObjetivos(v: number, p: number, k: number): Objetivo[] {
-  const arr = [
+export function calcObjetivos(v: number, p: number, k: number): Objetivo[] {
+  const scores = [
     { dosha: "Vata" as const, score: v },
     { dosha: "Pitta" as const, score: p },
     { dosha: "Kapha" as const, score: k },
-  ].sort((a, b) => b.score - a.score);
+  ];
+  const arr = [...scores].sort((a, b) => b.score - a.score);
   const [top, mid, low] = arr;
   const out: Objetivo[] = [{ verbo: "Acalmar", dosha: top.dosha }];
   if (top.score > 0 && mid.score >= 0.8 * top.score) {
     out.push({ verbo: "Acalmar", dosha: mid.dosha });
   }
-  out.push({ verbo: "Nutrir", dosha: low.dosha });
+  const poucos = scores.filter(({ dosha, score }) => getLevel(score, DOSHA_LEVELS[dosha]) === "Pouco");
+  const nutrir = poucos.length > 0 ? poucos : [low];
+  for (const { dosha } of nutrir) {
+    if (!out.some((objetivo) => objetivo.dosha === dosha)) {
+      out.push({ verbo: "Nutrir", dosha });
+    }
+  }
   return out;
 }
 
