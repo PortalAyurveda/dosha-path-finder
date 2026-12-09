@@ -36,7 +36,7 @@ type Fundo = "creme" | "branco" | "navy";
 const FUNDOS: Record<Fundo, string> = { creme: CREME, branco: "#FFFFFF", navy: NAVY };
 
 export const Secao = ({ fundo = "creme", children, id, className = "" }: { fundo?: Fundo; children: ReactNode; id?: string; className?: string }) => (
-  <section id={id} style={{ background: FUNDOS[fundo], fontFamily: SANS, color: fundo === "navy" ? "#fff" : TEXTO }} className={`py-12 min-[900px]:py-[60px] text-[17px] leading-[1.6] ${className}`}>
+  <section id={id} style={{ background: FUNDOS[fundo], fontFamily: SANS, color: fundo === "navy" ? "#fff" : TEXTO }} className={`py-9 min-[900px]:py-11 text-[17px] leading-[1.6] ${className}`}>
     <div className="mx-auto max-w-[1120px] px-5 min-[400px]:px-6">{children}</div>
   </section>
 );
@@ -58,14 +58,14 @@ export const Sub = ({ children }: { children: ReactNode }) => (
 );
 
 export const NomeItem = ({ children, className = "", cor = NAVY, style }: { children: ReactNode; className?: string; cor?: string; style?: CSSProperties }) => (
-  <h3 className={`text-[20px] leading-[1.3] font-semibold ${className}`} style={{ fontFamily: SERIF, color: cor, ...style }}>{children}</h3>
+  <h3 className={`text-[18px] leading-[1.3] font-semibold ${className}`} style={{ fontFamily: SERIF, color: cor, ...style }}>{children}</h3>
 );
 
 export const Cartao = ({ children, className = "", emBranco }: { children: ReactNode; className?: string; emBranco?: boolean }) => (
   <div
     {...RV}
-    className={`${RV_CLS} h-full border p-6 shadow-[0_1px_2px_rgba(53,47,84,.05)] hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-18px_rgba(53,47,84,.35)] ${className}`}
-    style={{ background: emBranco ? CREME : "#FFFFFF", borderColor: LINHA, borderRadius: RAIO }}
+    className={`${RV_CLS} h-full border p-4 md:p-5 shadow-[0_1px_2px_rgba(53,47,84,.05)] hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-18px_rgba(53,47,84,.35)] ${className}`}
+    style={{ background: emBranco ? CREME : FUNDOS.branco, borderColor: LINHA, borderRadius: RAIO }}
   >
     {children}
   </div>
@@ -98,6 +98,6 @@ export const Selo = ({ pequeno }: { pequeno?: boolean }) => (
 
 /** Ilustração PNG com altura reservada e carregamento lazy. */
 export const Ilustracao = ({ src, tamanho = "grande", className = "" }: { src: string; tamanho?: "grande" | "pequena" | "publico"; className?: string }) => {
-  const dim = tamanho === "pequena" ? { width: 76, height: 76 } : tamanho === "publico" ? { width: 150, height: 96 } : { width: 150, height: 92 };
-  return <img src={src} alt="" loading="lazy" decoding="async" width={dim.width} height={dim.height} className={`block shrink-0 object-contain ${tamanho === "grande" ? "object-left" : ""} ${className}`} style={{ height: dim.height, width: tamanho === "pequena" ? 76 : "auto", maxWidth: tamanho === "pequena" ? undefined : 150 }} />;
+  const dim = tamanho === "pequena" ? { width: 72, height: 72 } : tamanho === "publico" ? { width: 112, height: 72 } : { width: 150, height: 92 };
+  return <img src={src} alt="" loading="lazy" decoding="async" width={dim.width} height={dim.height} className={`block shrink-0 object-contain ${tamanho === "grande" ? "object-left" : ""} ${className}`} style={{ height: dim.height, width: tamanho === "pequena" ? dim.width : "auto", maxWidth: dim.width }} />;
 };
