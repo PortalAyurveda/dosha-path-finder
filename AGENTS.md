@@ -48,4 +48,3 @@
 - Rooms keep three always-mounted tabs (Ficha, Anotar, Indicações) and the board as a video-bar overlay; IndicacoesSala reuses the indications Editor in `sala` mode (training never writes) so nothing leaves the room.
 - Consultation requests use consulta_solicitacoes via src/lib/terapiaPedidos.ts, holding slots in horario_reservas; consultas rows exist only after confirmation, so agenda functions stay unchanged.
 - Dosha bands: only getFaixa by score (old reviews agree).
-- Keep the signed-in home charts in LoggedHero using the shared compact ClinicalThermometer and lazy full DoshaPieChart without modifying their variants; scope compact CMS sizing to the home so clinical and subscription pages stay unchanged.
