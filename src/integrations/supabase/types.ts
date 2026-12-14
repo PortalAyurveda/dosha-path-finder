@@ -6779,6 +6779,126 @@ export type Database = {
         }
         Relationships: []
       }
+      comentario_denuncias: {
+        Row: {
+          comentario_id: string
+          created_at: string
+          motivo: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comentario_id: string
+          created_at?: string
+          motivo?: string | null
+          user_id: string
+        }
+        Update: {
+          comentario_id?: string
+          created_at?: string
+          motivo?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comentario_denuncias_comentario_id_fkey"
+            columns: ["comentario_id"]
+            isOneToOne: false
+            referencedRelation: "comentarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comentario_likes: {
+        Row: {
+          comentario_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comentario_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          comentario_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comentario_likes_comentario_id_fkey"
+            columns: ["comentario_id"]
+            isOneToOne: false
+            referencedRelation: "comentarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comentarios: {
+        Row: {
+          autor_avatar: string | null
+          autor_nome: string
+          content_key: string
+          content_type: string
+          created_at: string
+          data_aproximada: boolean
+          id: string
+          is_professor: boolean
+          likes_count: number
+          oculto: boolean
+          origem: string
+          parent_id: string | null
+          texto: string
+          user_id: string | null
+          youtube_comment_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          autor_avatar?: string | null
+          autor_nome?: string
+          content_key: string
+          content_type: string
+          created_at?: string
+          data_aproximada?: boolean
+          id?: string
+          is_professor?: boolean
+          likes_count?: number
+          oculto?: boolean
+          origem?: string
+          parent_id?: string | null
+          texto: string
+          user_id?: string | null
+          youtube_comment_id?: string | null
+        }
+        Update: {
+          autor_avatar?: string | null
+          autor_nome?: string
+          content_key?: string
+          content_type?: string
+          created_at?: string
+          data_aproximada?: boolean
+          id?: string
+          is_professor?: boolean
+          likes_count?: number
+          oculto?: boolean
+          origem?: string
+          parent_id?: string | null
+          texto?: string
+          user_id?: string | null
+          youtube_comment_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comentarios_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "comentarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comunicacao_config: {
         Row: {
           chave: string
