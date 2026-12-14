@@ -370,6 +370,7 @@ const Video = () => {
                 )}
               </div>
 
+              <Comments contentType="video" contentKey={canonicalSlug} exibir="celular" />
 
               {/* Timestamps */}
               {timestamps.length > 0 && (
@@ -445,7 +446,7 @@ const Video = () => {
             </div>
 
             <aside className="lg:col-span-1 lg:sticky lg:top-4">
-              <Comments slug={canonicalSlug} title="O que você achou do vídeo?" />
+              <Comments contentType="video" contentKey={canonicalSlug} exibir="pc" />
             </aside>
           </div>
         </div>

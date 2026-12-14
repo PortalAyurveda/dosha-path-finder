@@ -193,6 +193,7 @@ const Conteudo = ({ aluno }: { aluno: AlunoRow }) => {
             >
               {aula.titulo}
             </h1>
+            <Comments contentType="aula" contentKey={aula.id} exibir="celular" className="mt-4" />
             {aula.descricao && (
               <p className="text-sm text-foreground/80 whitespace-pre-line mt-3 leading-relaxed">
                 {aula.descricao}
@@ -253,7 +254,7 @@ const Conteudo = ({ aluno }: { aluno: AlunoRow }) => {
         </div>
 
         <aside className="lg:col-span-1 lg:sticky lg:top-4">
-          <Comments slug={`escola-aula-${aula.id}`} title="Comentários da turma" />
+          <Comments contentType="aula" contentKey={aula.id} exibir="pc" />
         </aside>
       </div>
     </div>

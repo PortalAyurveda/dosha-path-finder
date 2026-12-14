@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { supabase } from "@/integrations/supabase/client";
 import { getTransformedImageUrl } from "@/lib/imageTransform";
 import BannerSlot from "@/components/banners/BannerSlot";
+import Comments from "@/components/Comments";
 
 const PRIMARY = "#352F54";
 const SALMAO = "#E8806A";
@@ -253,6 +254,8 @@ const Receita = () => {
               </div>
             </section>
           ) : null}
+
+          <Comments contentType="receita" contentKey={canonicalSlug} className="mt-8" />
 
           <BannerSlot slot="receita_fim" minHeight={0} className="[&:empty]:hidden mt-8" />
         </div>

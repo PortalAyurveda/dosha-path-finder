@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { buscarRedirecionamento, aplicarRedirecionamento } from "@/lib/redirecionamentos";
 import { Badge } from "@/components/ui/badge";
 import HeartButton from "@/components/HeartButton";
+import Comments from "@/components/Comments";
 import BannerSlot from "@/components/banners/BannerSlot";
 import LeiaTambem from "@/components/LeiaTambem";
 import { useUser } from "@/contexts/UserContext";
@@ -239,6 +240,8 @@ const BlogArticle = () => {
           <span className="text-sm text-muted-foreground">Isso te fez bem?</span>
           <HeartButton contentType="artigo" contentId={article.id} />
         </div>
+
+        <Comments contentType="artigo" contentKey={String(article.id)} className="mb-8" />
 
         {(() => {
           const curso = cursoDoArtigo(article.tags, article.title);
