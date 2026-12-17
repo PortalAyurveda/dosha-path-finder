@@ -5095,6 +5095,46 @@ export type Database = {
         }
         Relationships: []
       }
+      banners_bkp_v4_20261217: {
+        Row: {
+          ativo: boolean | null
+          atualizado_em: string | null
+          campanha: string | null
+          criado_em: string | null
+          html: string | null
+          id: string | null
+          ordem: number | null
+          slot: string | null
+          tags: string[] | null
+          titulo_admin: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean | null
+          atualizado_em?: string | null
+          campanha?: string | null
+          criado_em?: string | null
+          html?: string | null
+          id?: string | null
+          ordem?: number | null
+          slot?: string | null
+          tags?: string[] | null
+          titulo_admin?: string | null
+        }
+        Update: {
+          ativo?: boolean | null
+          atualizado_em?: string | null
+          campanha?: string | null
+          criado_em?: string | null
+          html?: string | null
+          id?: string | null
+          ordem?: number | null
+          slot?: string | null
+          tags?: string[] | null
+          titulo_admin?: string | null
+        }
+        Relationships: []
+      }
       banners_molde: {
         Row: {
           atualizado_em: string
