@@ -86,6 +86,41 @@ function lembrarSlot(slot: string, tinha: boolean) {
   }
 }
 
+const impressoesSemArmazenamento = new Set<string>();
+
+function diaEmBrasilia(agora = new Date()): string {
+  const partes = new Intl.DateTimeFormat("en", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(agora);
+  const valor = (tipo: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === tipo)?.value ?? "";
+  return `${valor("year")}-${valor("month")}-${valor("day")}`;
+}
+
+function chaveImpressao(bannerId: string, dia: string): string {
+  return `banner_impressao:${bannerId}:${dia}`;
+}
+
+function impressaoJaContada(chave: string): boolean {
+  if (impressoesSemArmazenamento.has(chave)) return true;
+  try {
+    return window.localStorage.getItem(chave) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function lembrarImpressao(chave: string) {
+  impressoesSemArmazenamento.add(chave);
+  try {
+    window.localStorage.setItem(chave, "1");
+  } catch {
+    /* sem armazenamento, a memória desta sessão evita repetição */
+  }
+}
+
 const BannerSlot = ({ slot, className, fallback, minHeight, rotacao = "diaria", fallbackWhileLoading }: BannerSlotProps) => {
   const { user, profile, doshaResult } = useUser();
 
@@ -231,12 +266,46 @@ const BannerSlot = ({ slot, className, fallback, minHeight, rotacao = "diaria", 
 
   const impressaoRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!escolhido?.id) return;
-    if (impressaoRef.current === escolhido.id) return;
-    impressaoRef.current = escolhido.id;
-    registrarEvento("impressao");
+    const bannerId = escolhido?.id;
+    const elemento = bannerRef.current;
+    if (!bannerId || !elemento || !cleanHtml) return;
+
+    const chave = chaveImpressao(bannerId, diaEmBrasilia());
+    if (impressaoRef.current === chave || impressaoJaContada(chave)) return;
+    if (typeof IntersectionObserver === "undefined") return;
+
+    let timer: number | undefined;
+    const cancelarTimer = () => {
+      if (timer === undefined) return;
+      window.clearTimeout(timer);
+      timer = undefined;
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      const visivel = entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5);
+      if (!visivel) {
+        cancelarTimer();
+        return;
+      }
+      if (timer !== undefined) return;
+
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        if (impressaoJaContada(chave)) return;
+        impressaoRef.current = chave;
+        lembrarImpressao(chave);
+        registrarEvento("impressao");
+      }, 1000);
+    }, { threshold: [0, 0.5] });
+
+    observer.observe(elemento);
+    return () => {
+      cancelarTimer();
+      observer.disconnect();
+    };
+    // O clique e a impressão usam o mesmo registro; o efeito só recomeça ao trocar o banner.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [escolhido?.id]);
+  }, [escolhido?.id, cleanHtml]);
 
   const alturaReservada = minHeight ?? SLOT_MIN_HEIGHT[slot] ?? DEFAULT_MIN_HEIGHT;
 

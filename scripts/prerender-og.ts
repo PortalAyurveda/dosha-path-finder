@@ -169,7 +169,7 @@ const staticRoutes: Route[] = [
     description: "Assine o Akasha Premium e tenha acesso ilimitado à biblioteca, rotinas personalizadas e à inteligência Akasha do Portal Ayurveda.",
     jsonld: ASSINAR_FAQ_JSONLD,
   },
-  { path: "/curso/alimentacao", title: "Curso de Alimentação Ayurvédica — Portal Ayurveda", description: "Aprenda a base da alimentação ayurvédica: rasas, qualidades, como cozinhar para seu dosha e equilibrar agni." },
+  { path: "/curso/alimentacao", title: "Alimentação Ayurvédica: aprenda do zero | Portal Ayurveda", description: "Aprenda a escolher alimentos, horários e combinações de acordo com seu corpo e leve a sabedoria da Ayurveda para sua rotina." },
   { path: "/curso/formacao", title: "Formação em Ayurveda — Portal Ayurveda", description: "Conheça a formação completa em Ayurveda do Portal: estrutura, módulos, certificação e próximos passos." },
   { path: "/curso/rotinas", title: "Rotinas Ayurvédicas (Dinacharya) — Portal Ayurveda", description: "Construa sua rotina diária ayurvédica passo a passo: despertar, higiene, alimentação, trabalho, sono." },
   { path: "/terapeutas-do-brasil", title: "Terapeutas do Brasil — Portal Ayurveda", description: "Encontre terapeutas ayurvédicos no Brasil. Filtre por estado, cidade e especialidade." },

@@ -12,9 +12,9 @@ export interface AlimentacaoFotos {
 export const alimentacaoData: CourseData & { fotos: AlimentacaoFotos } = {
   meta: {
     slug: "alimentacao",
-    title: "Curso de Alimentação Ayurveda | Portal Ayurveda",
+    title: "Alimentação Ayurvédica: aprenda do zero | Portal Ayurveda",
     description:
-      "Aprenda a lógica da Alimentação Ayurveda em mais de 60 aulas. Sistema completo com Tutor de IA, receitas e certificado de 40h.",
+      "Aprenda a escolher alimentos, horários e combinações de acordo com seu corpo e leve a sabedoria da Ayurveda para sua rotina.",
   },
   branding: {
     logo: "https://api.portalayurveda.com/storage/v1/object/public/portal_images/logo-alimentacao-extenso.svg",
@@ -28,7 +28,7 @@ export const alimentacaoData: CourseData & { fotos: AlimentacaoFotos } = {
     headline: "Não siga uma dieta.\nSiga um caminho.",
     subheadline: "",
     description:
-      "Aprenda a lógica da Alimentação Ayurveda e nunca mais dependa de cardápio pronto para cuidar da sua saúde.",
+      "Aprenda do zero a fazer escolhas à mesa de acordo com seu corpo, sua natureza e sua rotina.",
     priceOld: "R$ 697",
     priceNew: "R$ 299",
     installments: "em até 5x sem juros de R$ 59,80",

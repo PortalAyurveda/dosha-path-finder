@@ -12,6 +12,9 @@ export default function Hero({ data, logo, onCta }: { data: CourseHeroData; logo
       <img src={logo} alt="Curso de Alimentação Ayurveda" width={240} height={52} className="mx-auto mb-6 block h-auto w-[200px] max-w-[70%] min-[900px]:mb-8 min-[900px]:w-[240px]" />
       <div className="grid gap-x-12 gap-y-6 min-[900px]:grid-cols-2 min-[900px]:items-center">
         <h1 className="min-[900px]:col-start-1 min-[900px]:row-start-1 min-[900px]:self-end text-[34px] min-[900px]:text-[42px] leading-[1.12] tracking-[-0.01em] font-semibold" style={{ fontFamily: SERIF, color: NAVY }}>
+          <span className="mb-2 block text-[13px] font-bold uppercase tracking-[0.14em]" style={{ color: TERRA, fontFamily: SANS }}>
+            Alimentação Ayurvédica
+          </span>
           {l1}
           {resto.length > 0 && (<><br /><span style={{ color: TERRA, fontFamily: "inherit", fontSize: "inherit", fontWeight: "inherit", lineHeight: "inherit" }}>{resto.join(" ")}</span></>)}
         </h1>

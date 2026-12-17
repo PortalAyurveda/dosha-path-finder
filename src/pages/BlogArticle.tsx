@@ -241,8 +241,6 @@ const BlogArticle = () => {
           <HeartButton contentType="artigo" contentId={article.id} />
         </div>
 
-        <Comments contentType="artigo" contentKey={String(article.id)} className="mb-8" />
-
         {(() => {
           const curso = cursoDoArtigo(article.tags, article.title);
           return (
@@ -253,6 +251,8 @@ const BlogArticle = () => {
             </aside>
           );
         })()}
+
+        <Comments contentType="artigo" contentKey={String(article.id)} className="mb-8" />
 
         <LeiaTambem slug={article.link_do_artigo} />
 
