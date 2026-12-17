@@ -27,6 +27,7 @@ describe("impressão visível do BannerSlot", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-18T02:00:00Z")); // 23h do dia 17 em Brasília
     window.localStorage.clear();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
     mocks.insert.mockReset().mockResolvedValue({ data: null, error: null });
     mocks.from.mockReset();
     observe.mockClear();
@@ -148,6 +149,48 @@ describe("impressão visível do BannerSlot", () => {
     expect(window.localStorage.getItem("banner_impressao:banner-diario:2026-12-17")).toBe("1");
     primeira.unmount();
 
+    abrirBanner();
+    await vi.waitFor(() => {
+      expect(screen.getByText("Banner teste")).toBeInTheDocument();
+    });
+    mostrar(1);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(mocks.insert).toHaveBeenCalledTimes(1);
+  });
+
+  it("exige um novo segundo contínuo ao voltar de uma aba oculta", async () => {
+    prepararBanner("banner-aba-oculta");
+    abrirBanner();
+    await vi.waitFor(() => {
+      expect(screen.getByText("Banner teste")).toBeInTheDocument();
+    });
+    mostrar(1);
+    act(() => { vi.advanceTimersByTime(500); });
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    act(() => { vi.advanceTimersByTime(2000); });
+    expect(mocks.insert).not.toHaveBeenCalled();
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    act(() => { document.dispatchEvent(new Event("visibilitychange")); });
+    act(() => { vi.advanceTimersByTime(999); });
+    expect(mocks.insert).not.toHaveBeenCalled();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(mocks.insert).toHaveBeenCalledTimes(1);
+  });
+
+  it("usa o dia da impressão quando o segundo atravessa a meia-noite de Brasília", async () => {
+    prepararBanner("banner-meia-noite");
+    const primeira = abrirBanner();
+    await vi.waitFor(() => {
+      expect(screen.getByText("Banner teste")).toBeInTheDocument();
+    });
+    vi.setSystemTime(new Date("2026-12-18T02:59:59.500Z"));
+    mostrar(1);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(mocks.insert).toHaveBeenCalledTimes(1);
+    expect(window.localStorage.getItem("banner_impressao:banner-meia-noite:2026-12-18")).toBe("1");
+    expect(window.localStorage.getItem("banner_impressao:banner-meia-noite:2026-12-17")).toBeNull();
+    primeira.unmount();
     abrirBanner();
     await vi.waitFor(() => {
       expect(screen.getByText("Banner teste")).toBeInTheDocument();

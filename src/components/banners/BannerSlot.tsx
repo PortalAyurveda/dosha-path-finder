@@ -270,20 +270,18 @@ const BannerSlot = ({ slot, className, fallback, minHeight, rotacao = "diaria", 
     const elemento = bannerRef.current;
     if (!bannerId || !elemento || !cleanHtml) return;
 
-    const chave = chaveImpressao(bannerId, diaEmBrasilia());
-    if (impressaoRef.current === chave || impressaoJaContada(chave)) return;
     if (typeof IntersectionObserver === "undefined") return;
 
     let timer: number | undefined;
+    let intersectando = false;
     const cancelarTimer = () => {
       if (timer === undefined) return;
       window.clearTimeout(timer);
       timer = undefined;
     };
 
-    const observer = new IntersectionObserver((entries) => {
-      const visivel = entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5);
-      if (!visivel) {
+    const iniciarTimer = () => {
+      if (!intersectando || document.visibilityState !== "visible") {
         cancelarTimer();
         return;
       }
@@ -291,16 +289,24 @@ const BannerSlot = ({ slot, className, fallback, minHeight, rotacao = "diaria", 
 
       timer = window.setTimeout(() => {
         timer = undefined;
-        if (impressaoJaContada(chave)) return;
+        if (!intersectando || document.visibilityState !== "visible") return;
+        const chave = chaveImpressao(bannerId, diaEmBrasilia());
+        if (impressaoRef.current === chave || impressaoJaContada(chave)) return;
         impressaoRef.current = chave;
         lembrarImpressao(chave);
         registrarEvento("impressao");
       }, 1000);
+    };
+    const observer = new IntersectionObserver((entries) => {
+      intersectando = entries.some((entry) => entry.isIntersecting && entry.intersectionRatio >= 0.5);
+      iniciarTimer();
     }, { threshold: [0, 0.5] });
 
+    document.addEventListener("visibilitychange", iniciarTimer);
     observer.observe(elemento);
     return () => {
       cancelarTimer();
+      document.removeEventListener("visibilitychange", iniciarTimer);
       observer.disconnect();
     };
     // O clique e a impressão usam o mesmo registro; o efeito só recomeça ao trocar o banner.
